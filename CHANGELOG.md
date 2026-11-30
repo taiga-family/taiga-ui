@@ -3,6 +3,40 @@
 All notable changes to this project will be documented in this file. See
 [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.35.0](https://github.com/taiga-family/taiga-ui/compare/v5.34.1...v5.35.0) (2026-11-30)
+
+### 🐞 Bug Fixes
+
+- **addon-mobile:** restore variable mobile calendar height
+  ([#14983](https://github.com/taiga-family/taiga-ui/issues/14983))
+  ([9763e54](https://github.com/taiga-family/taiga-ui/commit/9763e54a854032e038c7cbf8376b51a24bb01676))
+- **core:** center the Safari password Caps Lock indicator
+  ([#15514](https://github.com/taiga-family/taiga-ui/issues/15514))
+  ([5529f97](https://github.com/taiga-family/taiga-ui/commit/5529f970c367653bcd9e07899c26be91d1e36512))
+- **core:** preserve modals during native video fullscreen
+  ([#15475](https://github.com/taiga-family/taiga-ui/issues/15475))
+  ([3dabeed](https://github.com/taiga-family/taiga-ui/commit/3dabeedfaf769029492a026c33f1c417d8a638dd))
+- **core:** show focus on chips during keyboard navigation in Safari
+  ([#15432](https://github.com/taiga-family/taiga-ui/issues/15432))
+  ([62ad589](https://github.com/taiga-family/taiga-ui/commit/62ad589afc04cc50f9f267af210fd70c0e44397a))
+- **kit:** `InputDateRange` prevent preset text overlap
+  ([#15476](https://github.com/taiga-family/taiga-ui/issues/15476))
+  ([f7c65d7](https://github.com/taiga-family/taiga-ui/commit/f7c65d783a85e96f2591869074c9af02bf9f1db2))
+- **kit:** disable `Pagination` arrows when disabled or empty
+  ([#15421](https://github.com/taiga-family/taiga-ui/issues/15421))
+  ([882c061](https://github.com/taiga-family/taiga-ui/commit/882c061285337ab6ac12bfc7135679d8622a784d))
+- **kit:** make `InputDateMulti` imports statically analyzable
+  ([#15507](https://github.com/taiga-family/taiga-ui/issues/15507))
+  ([d3e3a48](https://github.com/taiga-family/taiga-ui/commit/d3e3a48292749f9177f1f9d891e7e4a4b04d2ff2))
+
+### 🚀 Features
+
+- **core:** `Hint` show on longtap on mobile if host is an interactive element with its own clicks
+  ([#15513](https://github.com/taiga-family/taiga-ui/issues/15513))
+  ([343809d](https://github.com/taiga-family/taiga-ui/commit/343809d9c42fee9301dae4ce4dc8f5a458f8ea1f))
+- **kit:** `File`, `InputFiles` update design spec ([#15286](https://github.com/taiga-family/taiga-ui/issues/15286))
+  ([4ac1a4c](https://github.com/taiga-family/taiga-ui/commit/4ac1a4c83608ee571aff4bb68df8d61ed59a6500))
+
 ### [5.34.1](https://github.com/taiga-family/taiga-ui/compare/v5.34.0...v5.34.1) (2026-11-24)
 
 ### 🐞 Bug Fixes
