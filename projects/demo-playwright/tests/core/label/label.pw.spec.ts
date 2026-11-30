@@ -7,25 +7,42 @@ test.describe('TuiLabel', () => {
         await tuiGoto(page, DemoRoute.Label);
     });
 
-    test('keeps the switch spacing when reversed', async ({page}) => {
-        const labels = new TuiDocumentationPagePO(page)
-            .getExample('#reverse')
-            .locator('label');
+    for (const dir of ['ltr', 'rtl']) {
+        test(`keeps the switch spacing in both directions (${dir})`, async ({page}) => {
+            const labels = new TuiDocumentationPagePO(page)
+                .getExample('#reverse')
+                .locator('label');
 
-        const regular = labels.first();
-        const small = labels.last();
+            for (const [label, expectedGap] of [
+                [labels.first(), 12],
+                [labels.last(), 8],
+            ] as const) {
+                const gaps = await label.evaluate((element, direction) => {
+                    const control = element.querySelector('input')!;
+                    const text = element.querySelector('span, small')!;
 
-        for (const [label, margin] of [
-            [regular, '8px'],
-            [small, '4px'],
-        ] as const) {
-            const control = label.locator('input');
+                    const measureGap = (controlOnLeft: boolean): number => {
+                        const inputRect = control.getBoundingClientRect();
+                        const textRect = text.getBoundingClientRect();
 
-            await expect(label).toHaveCSS('flex-direction', 'row-reverse');
-            await expect(control).toHaveCSS('margin-inline-start', margin);
-            await expect(control).toHaveCSS('margin-inline-end', '0px');
-        }
-    });
+                        return controlOnLeft
+                            ? textRect.left - inputRect.right
+                            : inputRect.left - textRect.right;
+                    };
+
+                    element.setAttribute('dir', direction);
+
+                    const reversed = measureGap(direction === 'rtl');
+
+                    element.style.flexDirection = 'row';
+
+                    return [reversed, measureGap(direction === 'ltr')];
+                }, dir);
+
+                expect(gaps).toEqual([expectedGap, expectedGap]);
+            }
+        });
+    }
 
     test('keeps the gap between text and a link in a regular label', async ({page}) => {
         const label = new TuiDocumentationPagePO(page)
