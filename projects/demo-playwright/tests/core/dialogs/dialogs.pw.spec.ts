@@ -197,20 +197,29 @@ test.describe('Dialogs', () => {
             await expect(page.locator('tui-dialog')).toHaveCount(0);
         });
 
-        test('closeable = true, dismissible = false and force close', async ({page}) => {
+        test('can reopen a dialog after closing it with the close button', async ({
+            page,
+        }) => {
             await tuiGoto(
                 page,
                 `${DemoRoute.Dialog}/API?closeable=true&dismissible=false`,
             );
 
-            await page.locator('tui-doc-page button[data-appearance="primary"]').click();
+            const open = page.locator('tui-doc-page button[data-appearance="primary"]');
+            const dialog = page.locator('tui-dialog');
+
+            await open.click();
             await page.mouse.click(100, 100);
 
-            await expect(page.locator('tui-dialog')).toHaveCount(1);
+            await expect(dialog).toHaveCount(1);
 
             await page.locator('[automation-id="tui-dialog__close"]').click();
 
-            await expect(page.locator('tui-dialog')).toHaveCount(0);
+            await expect(dialog).toHaveCount(0);
+
+            await open.click();
+
+            await expect(dialog).toBeVisible();
         });
 
         test('dismissible = true, fullscreen', async ({page}) => {
