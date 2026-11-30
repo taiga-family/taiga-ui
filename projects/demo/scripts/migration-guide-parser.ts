@@ -316,7 +316,6 @@ class MigrationGuideParser {
 
         const labelRegex = /<label[^>]*tuiLabel[^>]*>([\s\S]*?)<\/label>/g;
 
-        match = null;
         const processedLabels = new Set<string>();
 
         const labelExampleRegex2 =
@@ -329,8 +328,6 @@ class MigrationGuideParser {
                 processedLabels.add(labelContent);
             }
         }
-
-        match = null;
 
         while ((match = labelRegex.exec(html)) !== null) {
             const labelContent = match[1] ?? '';

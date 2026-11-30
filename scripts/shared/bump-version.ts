@@ -2,7 +2,7 @@ import {parseVersion} from './parse-version';
 import {type TuiReleaseMode} from './release-mode';
 
 export function bumpVersion(version: string, mode: TuiReleaseMode): string {
-    let {major, minor, patch, rc} = parseVersion(version);
+    const {major, minor, patch, rc} = parseVersion(version);
 
     if (rc !== -1 && mode !== 'major' && mode !== 'prerelease') {
         throw new Error(
@@ -12,13 +12,13 @@ export function bumpVersion(version: string, mode: TuiReleaseMode): string {
 
     switch (mode) {
         case 'major':
-            return `${rc === -1 ? ++major : major}.0.0`;
+            return `${rc === -1 ? major + 1 : major}.0.0`;
         case 'minor':
-            return `${major}.${++minor}.0`;
+            return `${major}.${minor + 1}.0`;
         case 'patch':
-            return `${major}.${minor}.${++patch}`;
+            return `${major}.${minor}.${patch + 1}`;
         case 'prerelease':
-            return `${major}.0.0-rc.${++rc}`;
+            return `${major}.0.0-rc.${rc + 1}`;
         default:
             return version;
     }
