@@ -1,1 +1,1 @@
-export const TUI_VERSION = '4.110.0';
+export const TUI_VERSION = '4.111.0';

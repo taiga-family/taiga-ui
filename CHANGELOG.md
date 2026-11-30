@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file. See
 [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.111.0](https://github.com/taiga-family/taiga-ui/compare/v4.110.0...v4.111.0) (2026-11-30)
+
+### 🐞 Bug Fixes
+
+- **layout:** `BlockStatus` do not resize images inside nested components
+  ([#15510](https://github.com/taiga-family/taiga-ui/issues/15510))
+  ([bc23759](https://github.com/taiga-family/taiga-ui/commit/bc23759c03eaa86c7568b23d5d8702cff8bef733))
+
 ## [4.110.0](https://github.com/taiga-family/taiga-ui/compare/v4.109.0...v4.110.0) (2026-11-23)
 
 ### 🚀 Features
