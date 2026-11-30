@@ -40,6 +40,12 @@ jobs:
       CYPRESS_BASELINE_SNAPSHOTS: 'projects/demo-cypress/tests-results/snapshots/baseline'
       CYPRESS_BASELINE_SNAPSHOTS_KEY: 'cy_baseline_${{ github.event.pull_request.head.sha }}'
     steps:
+      - uses: browser-actions/setup-chrome@v2.2.0
+        id: chrome
+        with:
+          # Cypress 13 stops on the second spec with Chrome 158 (cypress-io/cypress#35195).
+          chrome-version: '157'
+
       - uses: actions/checkout@v4.3.0
         with:
           ref: ${{ github.base_ref }}
