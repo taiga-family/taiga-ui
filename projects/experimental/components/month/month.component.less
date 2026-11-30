@@ -100,18 +100,22 @@
         background: var(--tui-background-accent-1);
     }
 
-    &_start::before {
+    &_first::before {
         clip-path: inset(
             0 calc(-10rem - var(--tui-inline) * 10rem) 0 calc(-10rem + var(--tui-inline) * 10rem) round
                 var(--tui-radius-s)
         );
     }
 
-    &_end::before {
+    &:last-child::before {
         clip-path: inset(
             0 calc(-10rem + var(--tui-inline) * 10rem) 0 calc(-10rem - var(--tui-inline) * 10rem) round
                 var(--tui-radius-s)
         );
+    }
+
+    &_first:last-child::before {
+        clip-path: inset(0 round var(--tui-radius-s));
     }
 
     &[data-range='single'],
