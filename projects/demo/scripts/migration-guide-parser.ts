@@ -315,7 +315,6 @@ class MigrationGuideParser {
         }
 
         const labelRegex = /<label[^>]*tuiLabel[^>]*>([\s\S]*?)<\/label>/g;
-
         const processedLabels = new Set<string>();
 
         const labelExampleRegex2 =
