@@ -113,10 +113,10 @@
         "workerIdleMemoryLimit": "256MB"
     },
     "overrides": {
-        "rxjs": "$rxjs",
         "nx": {
             "smol-toml": "1.7.1"
-        }
+        },
+        "rxjs": "$rxjs"
     },
     "devDependencies": {
         "@angular-devkit/build-angular": "19.2.27",
