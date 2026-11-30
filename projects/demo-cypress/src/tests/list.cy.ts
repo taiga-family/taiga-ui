@@ -3,6 +3,7 @@ import {TuiRoot} from '@taiga-ui/core';
 import {TuiList} from '@taiga-ui/layout';
 
 @Component({
+    standalone: true,
     imports: [TuiList, TuiRoot],
     template: `
         <tui-root>
