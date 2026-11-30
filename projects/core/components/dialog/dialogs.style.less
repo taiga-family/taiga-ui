@@ -1,5 +1,11 @@
 @import '@taiga-ui/core/styles/taiga-ui-local';
 
+@keyframes safariNonsense {
+    from {
+        transform: var(--t-safari-nonsense);
+    }
+}
+
 :host {
     .fullsize(fixed);
     .scrollbar-hidden();
@@ -9,6 +15,9 @@
     overscroll-behavior: none;
     overflow-wrap: break-word;
     margin-block-start: var(--t-root-top);
+    animation: safariNonsense 1000s infinite reverse;
+
+    --t-safari-nonsense: safari-sucks;
 
     &:has(section) {
         pointer-events: auto;
