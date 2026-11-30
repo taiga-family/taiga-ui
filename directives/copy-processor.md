@@ -11,7 +11,7 @@ Directive is used to processed text when coping
 
 **Template:**
 ```html
-<tui-textfield class="tui-space_bottom-2">
+<tui-textfield>
 <label tuiLabel>Copy this</label>
 <input tuiInputNumber [tuiCopyProcessor]="numberProcessor()" [(ngModel)]="value" />
 </tui-textfield>
@@ -31,6 +31,7 @@ import {TuiInputNumber} from '@taiga-ui/kit';
 @Component({
     imports: [FormsModule, TuiCopyProcessor, TuiInputNumber, TuiTextfield],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
     host: {'(copy)': 'onCopy($event)'},
@@ -53,5 +54,12 @@ export default class Example {
 
     protected readonly textProcessor: TuiStringHandler<string> = (text) =>
         text.toUpperCase();
+}
+```
+
+**CSS:**
+```css
+tui-textfield {
+    margin-block-end: 0.5rem;
 }
 ```

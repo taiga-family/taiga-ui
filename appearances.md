@@ -44,7 +44,7 @@ Don't forget to import
 <label tuiLabel>Input example</label>
 <input minlength="5" tuiInput [(ngModel)]="value" />
 </tui-textfield>
-<label tuiLabel class="tui-space_vertical-4" >
+<label tuiLabel class="checkbox" >
 <input size="s" tuiCheckbox type="checkbox" [(ngModel)]="checkbox" />
 <small>Checkbox example</small>
 </label>
@@ -210,5 +210,9 @@ tui-wrapper-example-1 {
         background: var(--tui-background-accent-1);
         border-color: transparent;
     }
+}
+
+tui-wrapper-example-1 .checkbox {
+    margin-block: 1rem;
 }
 ```

@@ -205,7 +205,7 @@ export default class Example {
 <tui-axes class="axes" [horizontalLines]="3" [verticalLines]="5" >
 <tui-line-chart [height]="200" [tuiHintContent]="hint" [value]="value" [width]="400" [x]="0" [y]="0" />
 </tui-axes>
-<tui-axes class="axes tui-space_top-10" [horizontalLines]="2" [verticalLines]="4" >
+<tui-axes class="axes secondary-chart" [horizontalLines]="2" [verticalLines]="4" >
 <tui-line-chart tuiHintAppearance="error" [dots]="true" [height]="200" [tuiHintContent]="hintContent" [value]="singleValue" [width]="400" [x]="0" [y]="0" />
 </tui-axes>
 <ng-template #hintContent let-index="index" let-value >
@@ -255,6 +255,10 @@ export default class Example {
     block-size: 12.5rem;
     inline-size: 25rem;
     color: #bc71c9;
+}
+
+.secondary-chart {
+    margin-block-start: 2.5rem;
 }
 ```
 

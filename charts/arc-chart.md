@@ -31,10 +31,10 @@
 <input tuiInputNumber [max]="value.length - 1" [min]="0" [ngModel]="activeItemIndex" [step]="1" [tuiNumberFormat]="{precision: 0}" (ngModelChange)="onTextfieldChange($event)" />
 </tui-textfield>
 <div class="wrapper">
-<tui-arc-chart size="m" class="tui-space_right-4" [value]="value" [(activeItemIndex)]="activeItemIndex" > Total value </tui-arc-chart>
-<tui-arc-chart size="l" class="tui-space_right-4" [value]="value" [(activeItemIndex)]="activeItemIndex" > Total value <div>Label</div>
+<tui-arc-chart size="m" [value]="value" [(activeItemIndex)]="activeItemIndex" > Total value </tui-arc-chart>
+<tui-arc-chart size="l" [value]="value" [(activeItemIndex)]="activeItemIndex" > Total value <div>Label</div>
 </tui-arc-chart>
-<tui-arc-chart size="xl" class="tui-space_right-4" [value]="value" [(activeItemIndex)]="activeItemIndex" >
+<tui-arc-chart size="xl" [value]="value" [(activeItemIndex)]="activeItemIndex" >
 <span>{{ 123456 | tuiAmount: 'RUB' }}</span>
 <div>Not bad!</div>
 </tui-arc-chart>
@@ -91,6 +91,10 @@ export default class Example {
 
 .index-controller {
     max-inline-size: 20rem;
+}
+
+tui-arc-chart {
+    margin-inline-end: 1rem;
 }
 ```
 

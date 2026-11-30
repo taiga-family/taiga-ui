@@ -29,9 +29,9 @@
 **Template:**
 ```html
 <tui-pager [count]="count" [index]="index" />
-<div class="tui-space_top-3">
+<div class="controls">
 <button size="xs" tuiButton type="button" (click)="prev()" > prev </button>
-<button size="xs" tuiButton type="button" class="tui-space_left-3" (click)="next()" > next </button>
+<button size="xs" tuiButton type="button" (click)="next()" > next </button>
 </div>
 ```
 
@@ -46,6 +46,7 @@ import {TuiPager} from '@taiga-ui/kit';
 @Component({
     imports: [TuiButton, TuiPager],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -63,15 +64,24 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+.controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+}
+```
+
 #### Icons
 
 **Template:**
 ```html
 <tui-pager [count]="count" [index]="activeIndex" [valueContent]="content" />
 <ng-template #content let-index > @if (index === count - 2) { <tui-icon icon="@tui.view" /> } @if (index === count - 1) { <tui-icon icon="@tui.square-plus" /> } </ng-template>
-<div class="tui-space_top-3">
+<div class="controls">
 <button size="xs" tuiButton type="button" (click)="prev()" > prev </button>
-<button size="xs" tuiButton type="button" class="tui-space_left-3" (click)="next()" > next </button>
+<button size="xs" tuiButton type="button" (click)="next()" > next </button>
 </div>
 ```
 
@@ -86,6 +96,7 @@ import {TuiPager} from '@taiga-ui/kit';
 @Component({
     imports: [TuiButton, TuiIcon, TuiPager],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -103,6 +114,15 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+.controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+}
+```
+
 #### Dynamic width
 
 **Template:**
@@ -111,9 +131,9 @@ export default class Example {
 <ng-template #content let-index >
 <progress max="100" size="s" tuiProgressBar class="progress" [class.progress_active]="activeIndex() === index" [value]="activeIndex() === index | tuiMapper: toProgress | async" ></progress>
 </ng-template>
-<div class="tui-space_top-3">
+<div class="controls">
 <button size="xs" tuiButton type="button" (click)="prev()" > prev </button>
-<button size="xs" tuiButton type="button" class="tui-space_left-3" (click)="next()" > next </button>
+<button size="xs" tuiButton type="button" (click)="next()" > next </button>
 </div>
 ```
 
@@ -171,5 +191,11 @@ export default class Example {
 .progress:not(.progress_active) {
     inline-size: 0.5rem;
     color: transparent;
+}
+
+.controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
 }
 ```

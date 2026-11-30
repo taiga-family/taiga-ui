@@ -89,9 +89,9 @@ export default class Example {
 ```html
 <button tuiButton type="button" (click)="open = true" > Show </button>
 <ng-template let-observer [tuiSheetDialogOptions]="options" [(tuiSheetDialog)]="open" >
-<div>
-<a appearance="secondary" href="mailto:alexander@inkin.ru" iconStart="@tui.mail" size="m" tuiIconButton class="tui-space_right-2" > Email </a>
-<a appearance="secondary" href="https://t.me/waterplea" iconStart="@tui.phone-forwarded" size="m" tuiIconButton class="tui-space_right-2" > Telegram </a>
+<div class="contacts">
+<a appearance="secondary" href="mailto:alexander@inkin.ru" iconStart="@tui.mail" size="m" tuiIconButton > Email </a>
+<a appearance="secondary" href="https://t.me/waterplea" iconStart="@tui.phone-forwarded" size="m" tuiIconButton > Telegram </a>
 <a appearance="secondary" href="https://waterplea.bandcamp.com/" iconStart="@tui.music" size="m" tuiIconButton > Music </a>
 </div>
 <p>Passionate Angular dev, musician and OSS author.</p>
@@ -114,6 +114,7 @@ import {TuiFloatingContainer} from '@taiga-ui/layout';
 @Component({
     imports: [TuiButton, TuiFloatingContainer, TuiSheetDialog],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -124,6 +125,14 @@ export default class Example {
         label: 'Alexander Inkin',
         closable: false,
     };
+}
+```
+
+**CSS:**
+```css
+.contacts {
+    display: inline-flex;
+    gap: 0.5rem;
 }
 ```
 
@@ -568,9 +577,9 @@ export default class Example {
 ```html
 <button tuiButton type="button" (click)="open = true" > Show </button>
 <ng-template let-observer [tuiSheetDialogOptions]="options" [(tuiSheetDialog)]="open" >
-<span>
-<a appearance="secondary" href="mailto:alexander@inkin.ru" iconStart="@tui.mail" size="m" tuiIconButton class="tui-space_right-2" > Email </a>
-<a appearance="secondary" href="https://t.me/waterplea" iconStart="@tui.phone-forwarded" size="m" tuiIconButton class="tui-space_right-2" > Telegram </a>
+<span class="contacts">
+<a appearance="secondary" href="mailto:alexander@inkin.ru" iconStart="@tui.mail" size="m" tuiIconButton > Email </a>
+<a appearance="secondary" href="https://t.me/waterplea" iconStart="@tui.phone-forwarded" size="m" tuiIconButton > Telegram </a>
 <a appearance="secondary" href="https://waterplea.bandcamp.com/" iconStart="@tui.music" size="m" tuiIconButton > Music </a>
 </span>
 <p [style.flex-grow]="1">Passionate Angular dev, musician and OSS author.</p>
@@ -593,6 +602,7 @@ import {TuiFloatingContainer} from '@taiga-ui/layout';
 @Component({
     imports: [TuiButton, TuiFloatingContainer, TuiSheetDialog],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -604,6 +614,14 @@ export default class Example {
         closable: true,
         appearance: 'fullscreen',
     };
+}
+```
+
+**CSS:**
+```css
+.contacts {
+    display: inline-flex;
+    gap: 0.5rem;
 }
 ```
 

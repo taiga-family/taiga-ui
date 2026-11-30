@@ -208,7 +208,7 @@ export default class Example {
 <form [formGroup]="form">
 <tui-filter formControlName="filters" [content]="content" [items]="items" />
 </form>
-<ng-template #content let-item > {{ item }} <tui-icon class="tui-space_left-2" [icon]="getItemIcon(item)" />
+<ng-template #content let-item > {{ item }} <tui-icon [icon]="getItemIcon(item)" />
 </ng-template>
 <div>
 <pre>Form value: {{ form.value | json }}</pre>
@@ -268,15 +268,19 @@ export default class Example {
 .tag {
     margin: 0 0.25rem 0.25rem 0;
 }
+
+tui-icon {
+    margin-inline-start: 0.5rem;
+}
 ```
 
 #### With all button
 
 **Template:**
 ```html
-<div class="tui-space_bottom-4">Choose a department:</div>
+<div class="prompt">Choose a department:</div>
 <div class="filters-with-all">
-<button appearance="outline-grayscale" size="m" tuiButton type="button" class="item tui-space_right-1 tui-space_bottom-1" [tuiAppearanceMode]="checked$ | async" (click)="toggleAll()" > All </button>
+<button appearance="outline-grayscale" size="m" tuiButton type="button" class="item" [tuiAppearanceMode]="checked$ | async" (click)="toggleAll()" > All </button>
 <tui-filter size="m" class="item" [items]="items" [ngModel]="model$ | async" (ngModelChange)="onModelChange($event)" />
 </div>
 ```
@@ -343,5 +347,14 @@ export default class Example {
 .item {
     display: inline;
     vertical-align: bottom;
+}
+
+.prompt {
+    margin-block-end: 1rem;
+}
+
+button {
+    margin-inline-end: 0.25rem;
+    margin-block-end: 0.25rem;
 }
 ```

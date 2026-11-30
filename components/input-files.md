@@ -11,7 +11,7 @@ An input for uploading one or several files using native input file capabilities
 <label [tuiInputFiles]="size">
 <input #validator="tuiInputFilesValidator" tuiInputFiles [accept]="accept" [formControl]="control" [invalid]="controlDoc.invalid" [maxFileSize]="maxFileSize" [multiple]="multiple" [tuiDisabled]="controlDoc.disabled" (reject)="updateRejected($event); reject.emitEvent($event)" />
 </label>
-<tui-files class="tui-space_top-2" [max]="maxFilesCount" [(expanded)]="expanded" > @for (file of files$ | async; track file) { <tui-file *tuiItem [file]="file" [showDelete]="showDelete" [showSize]="showSize" [size]="size" (remove)="removeFile(file); remove.emitEvent($event)" /> } @for (file of rejected; track file) { <tui-file *tuiItem state="error" [file]="(file | tuiFileRejected: validator | async) || file" [showDelete]="showDelete" [showSize]="showSize" [size]="size" (remove)="removeFile(file); remove.emitEvent($event)" /> } </tui-files>
+<tui-files [max]="maxFilesCount" [(expanded)]="expanded" > @for (file of files$ | async; track file) { <tui-file *tuiItem [file]="file" [showDelete]="showDelete" [showSize]="showSize" [size]="size" (remove)="removeFile(file); remove.emitEvent($event)" /> } @for (file of rejected; track file) { <tui-file *tuiItem state="error" [file]="(file | tuiFileRejected: validator | async) || file" [showDelete]="showDelete" [showSize]="showSize" [size]="size" (remove)="removeFile(file); remove.emitEvent($event)" /> } </tui-files>
 ```
 
 ### API - Inputs
@@ -62,7 +62,7 @@ Selecting one file at a time
 ```html
 @if (!control.value) { <label tuiInputFiles>
 <input accept="image/*" tuiInputFiles [formControl]="control" />
-</label> } <tui-files class="tui-space_top-1"> @if (control.value | tuiFileRejected: {accept: 'image/*'} | async; as file) { <tui-file state="error" [file]="file" (remove)="removeFile()" /> } @if (loadedFiles$ | async; as file) { <tui-file size="l" [file]="file" (remove)="removeFile()" /> } @if (failedFiles$ | async; as file) { <tui-file state="error" [file]="file" (remove)="removeFile()" /> } @if (loadingFiles$ | async; as file) { <tui-file state="loading" [file]="file" (remove)="removeFile()" /> } </tui-files>
+</label> } <tui-files> @if (control.value | tuiFileRejected: {accept: 'image/*'} | async; as file) { <tui-file state="error" [file]="file" (remove)="removeFile()" /> } @if (loadedFiles$ | async; as file) { <tui-file size="l" [file]="file" (remove)="removeFile()" /> } @if (failedFiles$ | async; as file) { <tui-file state="error" [file]="file" (remove)="removeFile()" /> } @if (loadingFiles$ | async; as file) { <tui-file state="loading" [file]="file" (remove)="removeFile()" /> } </tui-files>
 ```
 
 **TypeScript:**
@@ -78,6 +78,7 @@ import {finalize, map, type Observable, of, Subject, switchMap, timer} from 'rxj
 @Component({
     imports: [AsyncPipe, ReactiveFormsModule, TuiFiles],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -123,6 +124,13 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+tui-files {
+    margin-block-start: 0.25rem;
+}
+```
+
 #### Multiple
 
 Selecting and processing multiple files at once
@@ -132,7 +140,7 @@ Selecting and processing multiple files at once
 <label tuiInputFiles>
 <input #validator="tuiInputFilesValidator" accept="image/*" tuiInputFiles [formControl]="control" [multiple]="true" (reject)="onReject($event)" />
 </label>
-<tui-files class="tui-space_top-1"> @for (file of accepted$ | async; track file) { <tui-file [file]="file" (remove)="onRemove(file)" /> } @for (file of rejected; track file) { <tui-file state="error" [file]="(file | tuiFileRejected: validator | async) || file" (remove)="onRemove(file)" /> } </tui-files>
+<tui-files> @for (file of accepted$ | async; track file) { <tui-file [file]="file" (remove)="onRemove(file)" /> } @for (file of rejected; track file) { <tui-file state="error" [file]="(file | tuiFileRejected: validator | async) || file" (remove)="onRemove(file)" /> } </tui-files>
 <tui-error [formControl]="control" [order]="['maxLength']" />
 ```
 
@@ -156,6 +164,7 @@ import {map} from 'rxjs';
 @Component({
     imports: [AsyncPipe, ReactiveFormsModule, TuiError, TuiFiles],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -189,6 +198,13 @@ export function maxFilesLength(maxLength: number): ValidatorFn {
                   ),
               }
             : null;
+}
+```
+
+**CSS:**
+```css
+tui-files {
+    margin-block-start: 0.25rem;
 }
 ```
 
@@ -339,9 +355,9 @@ Customizing drop area
 </div>
 <div class="types">PNG, JPG, JPEG, PNG, etc</div> } </ng-template>
 </label>
-<tui-files class="tui-space_top-4">
+<tui-files>
 <tui-file [file]="file" [leftContent]="content" >
-<span class="tui-text_body-s-2">file is on checking</span>
+<span>file is on checking</span>
 </tui-file>
 </tui-files>
 <ng-template #content>
@@ -382,6 +398,14 @@ export default class Example {
     color: var(--tui-text-secondary);
     font-size: 0.6875rem;
 }
+
+tui-files {
+    margin-block-start: 1rem;
+}
+
+span {
+    font: var(--tui-typography-ui-s);
+}
 ```
 
 #### Camera capture
@@ -392,7 +416,7 @@ The capture attribute works only on mobile browsers
 ```html
 @if (!control.value) { <label tuiInputFiles>
 <input accept="image/*" capture="user" title="Choose files (no limits)" tuiInputFiles [formControl]="control" />
-</label> } <tui-files class="tui-space_top-1"> @if (control.valueChanges | async; as file) { <tui-file [file]="file" (remove)="removeFile()" /> } </tui-files>
+</label> } <tui-files> @if (control.valueChanges | async; as file) { <tui-file [file]="file" (remove)="removeFile()" /> } </tui-files>
 ```
 
 **TypeScript:**
@@ -407,6 +431,7 @@ import {type TuiFileLike, TuiFiles} from '@taiga-ui/kit';
 @Component({
     imports: [AsyncPipe, ReactiveFormsModule, TuiFiles],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -419,6 +444,13 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+tui-files {
+    margin-block-start: 0.25rem;
+}
+```
+
 #### Model
 
 Using template driven forms
@@ -428,7 +460,7 @@ Using template driven forms
 <label tuiInputFiles>
 <input #validator="tuiInputFilesValidator" accept="image/*" tuiInputFiles [multiple]="true" [ngModel]="files" (ngModelChange)="onChange($event)" (reject)="onReject($event)" />
 </label>
-<tui-files class="tui-space_top-1"> @for (file of rejected; track file) { <tui-file state="error" [file]="(file | tuiFileRejected: validator | async) || file" (remove)="onRemove(file)" /> } @for (file of files; track file) { <tui-file state="normal" [file]="file" (remove)="onRemove(file)" /> } </tui-files>
+<tui-files> @for (file of rejected; track file) { <tui-file state="error" [file]="(file | tuiFileRejected: validator | async) || file" (remove)="onRemove(file)" /> } @for (file of files; track file) { <tui-file state="normal" [file]="file" (remove)="onRemove(file)" /> } </tui-files>
 ```
 
 **TypeScript:**
@@ -443,6 +475,7 @@ import {TuiFiles} from '@taiga-ui/kit';
 @Component({
     imports: [AsyncPipe, FormsModule, TuiFiles],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -465,6 +498,13 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+tui-files {
+    margin-block-start: 0.25rem;
+}
+```
+
 #### Accept
 
 Uploading files with accept attribute containing multiple extensions separated by spaces
@@ -474,7 +514,7 @@ Uploading files with accept attribute containing multiple extensions separated b
 <label tuiInputFiles>
 <input #validator="tuiInputFilesValidator" tuiInputFiles [formControl]="control" [multiple]="true" (reject)="onReject($event)" />
 </label>
-<tui-files class="tui-space_top-1"> @for (file of accepted$ | async; track file) { <tui-file [file]="file" (remove)="onRemove(file)" /> } @for (file of rejected; track file) { <tui-file state="error" [file]="(file | tuiFileRejected: validator | async) || file" (remove)="onRemove(file)" /> } </tui-files>
+<tui-files> @for (file of accepted$ | async; track file) { <tui-file [file]="file" (remove)="onRemove(file)" /> } @for (file of rejected; track file) { <tui-file state="error" [file]="(file | tuiFileRejected: validator | async) || file" (remove)="onRemove(file)" /> } </tui-files>
 ```
 
 **TypeScript:**
@@ -491,6 +531,7 @@ import {map, startWith} from 'rxjs';
     standalone: true,
     imports: [AsyncPipe, ReactiveFormsModule, TuiFiles],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
     providers: [
@@ -522,5 +563,12 @@ export default class Example {
             this.control.value?.filter((current) => current !== file) ?? [],
         );
     }
+}
+```
+
+**CSS:**
+```css
+tui-files {
+    margin-block-start: 0.25rem;
 }
 ```

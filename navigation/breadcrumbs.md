@@ -25,7 +25,7 @@ Navigation element that shows a path from root page to the current
 **Template:**
 ```html
 <tui-breadcrumbs> @for (item of items; track item) { <a *tuiItem tuiLink [routerLink]="item.routerLink" > {{ item.caption }} </a> } </tui-breadcrumbs>
-<tui-breadcrumbs size="l" class="tui-space_top-2" > @for (item of items; track item) { <a *tuiItem tuiLink [routerLink]="item.routerLink" > {{ item.caption }} </a> } </tui-breadcrumbs>
+<tui-breadcrumbs size="l" class="large-breadcrumbs" > @for (item of items; track item) { <a *tuiItem tuiLink [routerLink]="item.routerLink" > {{ item.caption }} </a> } </tui-breadcrumbs>
 ```
 
 **TypeScript:**
@@ -41,6 +41,7 @@ import {TuiBreadcrumbs} from '@taiga-ui/kit';
 @Component({
     imports: [RouterLink, TuiBreadcrumbs, TuiItem, TuiLink],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -64,6 +65,13 @@ export default class Example {
             routerLinkActiveOptions: {exact: true},
         },
     ];
+}
+```
+
+**CSS:**
+```css
+.large-breadcrumbs {
+    margin-block-start: 0.5rem;
 }
 ```
 

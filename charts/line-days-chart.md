@@ -140,7 +140,7 @@ export default class Example {
 <input tuiInputDateRange [maxLength]="maxLength" [(ngModel)]="data" />
 <tui-calendar-range *tuiDropdown />
 </tui-textfield>
-<tui-textfield class="tui-space_left-4" [tuiTextfieldCleaner]="false" >
+<tui-textfield class="range" [tuiTextfieldCleaner]="false" >
 <label tuiLabel>Visible range</label>
 <input tuiInputDateRange [maxLength]="maxLength" [(ngModel)]="show" />
 <tui-calendar-range *tuiDropdown />
@@ -151,7 +151,7 @@ export default class Example {
 </span> } </p>
 <tui-axes class="axes" [axisXLabels]="labels()" [horizontalLines]="5" [tuiLineChartHint]="hint" [verticalLines]="labels().length" > @if (getWidth(show()) > 90) { @for (chart of days(); track chart) { <tui-line-days-chart class="chart" [height]="200" [value]="chart | tuiFilter: filter : range()" /> } } @else { @for (chart of days(); track chart) { <tui-line-chart class="chart" [height]="200" [value]="chart | tuiFilter: filter : range() | tuiMapper: toNumbers : range()" [width]="getWidth(range())" /> } } </tui-axes>
 <ng-template #hint let-data >
-<div class="tui-space_bottom-2">
+<div class="dates">
 <strong>{{ getDate(data[0][0], range().from) }}</strong>
 </div>
 <div> @for (point of data; track point) { <div class="item">
@@ -394,5 +394,13 @@ function even<T>(array: readonly T[]): readonly T[] {
     &:last-child {
         color: var(--tui-chart-categorical-12);
     }
+}
+
+.range {
+    margin-inline-start: 1rem;
+}
+
+.dates {
+    margin-block-end: 0.5rem;
 }
 ```

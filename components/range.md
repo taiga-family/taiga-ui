@@ -69,7 +69,7 @@ Use mixin `tui-slider-ticks-labels` to place labels strictly below ticks
 <tui-range id="range-with-segments" size="m" class="range" [max]="max" [min]="min" [segments]="segments" [step]="step" [(ngModel)]="value" />
 <div class="ticks-labels"> @for (label of labels; track label) { <div> @if (label !== 75) { {{ label | i18nPlural: pluralMap }} } @else { <tui-icon icon="@tui.arrow-up" />
 <div>3/4</div> } </div> } </div>
-<p class="tui-space_top-12 tui-space_bottom-0"> Control value: <output for="range-with-segments">
+<p> Control value: <output for="range-with-segments">
 <code>{{ value | json }}</code>
 </output>
 </p>
@@ -131,6 +131,11 @@ export default class Example {
 tui-icon::before {
     font-size: 1rem;
 }
+
+p {
+    margin-block-start: 3rem;
+    margin-block-end: 0;
+}
 ```
 
 #### KeySteps
@@ -141,7 +146,7 @@ Key steps – anchor points of non-uniform format between control's value and sl
 ```html
 <tui-range id="range-with-key-steps" size="m" class="range" [keySteps]="keySteps" [segments]="segments" [step]="stepPercentage" [(ngModel)]="value" />
 <div class="ticks-labels"> @for (label of ticksLabels; track label) { <span>{{ label }}</span> } </div>
-<p class="tui-space_top-12 tui-space_bottom-0"> Control value: <output for="range-with-key-steps">
+<p> Control value: <output for="range-with-key-steps">
 <code>{{ value | json }}</code>
 </output>
 </p>
@@ -198,5 +203,10 @@ export default class Example {
 
 .ticks-labels {
     .tui-slider-ticks-labels();
+}
+
+p {
+    margin-block-start: 3rem;
+    margin-block-end: 0;
 }
 ```

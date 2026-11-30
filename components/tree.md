@@ -185,7 +185,7 @@ export default class Example {
 <tui-tree [childrenHandler]="handler" [content]="content" [map]="map" [tuiTreeController]="false" [value]="data" />
 <ng-template #content let-item > {{ item.text }} </ng-template>
 <p>
-<button size="s" tuiButton type="button" class="programmatic tui-space_right-2" (click)="toggleTopmost()" > Toggle Topmost </button>
+<button size="s" tuiButton type="button" class="programmatic toggle" (click)="toggleTopmost()" > Toggle Topmost </button>
 </p>
 <p>
 <button size="s" tuiButton type="button" class="programmatic" (click)="toggleLevel(0)" > Toggle Top level 1 </button>
@@ -210,6 +210,7 @@ interface TreeNode {
 @Component({
     imports: [TuiButton, TuiTree],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -255,6 +256,13 @@ export default class Example {
             this.map = new Map(this.map.set(key, !this.map.get(key)));
         }
     }
+}
+```
+
+**CSS:**
+```css
+.toggle {
+    margin-inline-end: 0.5rem;
 }
 ```
 
@@ -336,7 +344,7 @@ tui-tree {
 **Template:**
 ```html
 @for (item of data.children; track item) { <tui-tree [childrenHandler]="handler" [content]="content" [tuiTreeController]="true" [value]="item" /> } <ng-template #content let-item >
-<label tuiLabel class="tui-space_vertical-2 tui-space_left-1" >
+<label tuiLabel>
 <input size="s" tuiCheckbox type="checkbox" [ngModel]="item | tuiMapper: getValue : map" (ngModelChange)="onChecked(item, $event)" />
 <small>{{ item.text }}</small>
 </label>
@@ -367,6 +375,7 @@ function flatten(item: TreeNode): readonly TreeNode[] {
 @Component({
     imports: [FormsModule, TuiCheckbox, TuiLabel, TuiMapperPipe, TuiTree],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -426,6 +435,14 @@ export default class Example {
 
         this.map = new Map(this.map.entries());
     }
+}
+```
+
+**CSS:**
+```css
+label {
+    margin-block: 0.5rem;
+    margin-inline-start: 0.25rem;
 }
 ```
 

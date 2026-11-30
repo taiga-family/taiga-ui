@@ -35,7 +35,7 @@ Component for the main app header
 </div>
 </tui-app-bar>
 </section>
-<h3 class="tui-space_top-8">Android</h3>
+<h3 class="platform-heading">Android</h3>
 <section tuiPlatform="android">
 <tui-app-bar> Taiga UI <button tuiButton tuiSlot="end" type="button" > Action </button>
 </tui-app-bar>
@@ -85,6 +85,10 @@ tui-app-bar {
     box-shadow: var(--tui-shadow-small);
     inline-size: 20rem;
     margin-block-end: 1rem;
+}
+
+.platform-heading {
+    margin-block-start: 2rem;
 }
 ```
 
@@ -157,7 +161,7 @@ tui-app-bar {
 <tui-app-bar class="black">
 <button appearance="" tuiButton tuiSlot="start" type="button" > Cancel </button> Taiga UI <button appearance="" iconStart="@tui.settings" title="Settings" tuiIconButton tuiSlot="end" type="button" ></button>
 </tui-app-bar>
-<h3 class="tui-space_top-8">Centered Android</h3>
+<h3 class="platform-heading">Centered Android</h3>
 <section tuiPlatform="android">
 <tui-app-bar>
 <label tuiTitle>Taiga UI</label>
@@ -234,6 +238,10 @@ section tui-app-bar [tuiTitle] {
     inset: 50% auto auto 50%;
     transform: translate(-50%, -50%);
     text-align: center;
+}
+
+.platform-heading {
+    margin-block-start: 2rem;
 }
 ```
 

@@ -272,7 +272,7 @@ export default class Example {
 **Template:**
 ```html
 <label tuiDropdownAlign="center" tuiDropdownAppearance="round" tuiDropdownDirection="top" tuiLabel [tuiDropdown]="content" [tuiDropdownManual]="open" >
-<input tuiSwitch type="checkbox" class="tui-space_right-2" [showIcons]="false" [(ngModel)]="open" /> Show dropdown <ng-template #content>
+<input tuiSwitch type="checkbox" class="dropdown-switch" [showIcons]="false" [(ngModel)]="open" /> Show dropdown <ng-template #content>
 <blockquote>I'm a customized dropdown!</blockquote>
 </ng-template>
 </label>
@@ -303,6 +303,10 @@ export default class Example {
 tui-dropdown[data-appearance='round'] {
     border-radius: 10rem;
 }
+
+.dropdown-switch {
+    margin-inline-end: 0.5rem;
+}
 ```
 
 #### Mobile
@@ -318,11 +322,11 @@ tui-dropdown[data-appearance='round'] {
 </footer>
 </ng-container>
 </tui-textfield>
-<tui-textfield tuiChevron tuiDropdownSheet="Select user" class="tui-space_vertical-4" [content]="template" >
+<tui-textfield tuiChevron tuiDropdownSheet="Select user" [content]="template" >
 <input placeholder="Select user" tuiSelect [(ngModel)]="user" />
 <tui-data-list-wrapper *tuiDropdown [itemContent]="template" [items]="users" />
 </tui-textfield>
-<tui-textfield multi tuiChevron tuiDropdownMobile class="tui-space_vertical-4" [open]="open()" [stringify]="stringify" (openChange)="open.set($event)" >
+<tui-textfield multi tuiChevron tuiDropdownMobile class="field" [open]="open()" [stringify]="stringify" (openChange)="open.set($event)" >
 <input placeholder="Pick more users" tuiInputChip [(ngModel)]="selected" />
 <tui-input-chip *tuiItem />
 <ng-container *tuiDropdown>
@@ -332,7 +336,7 @@ tui-dropdown[data-appearance='round'] {
 </footer>
 </ng-container>
 </tui-textfield>
-<tui-textfield class="tui-space_vertical-4">
+<tui-textfield class="field">
 <label tuiLabel>Sum</label>
 <input prefix="$" tuiInputNumber [(ngModel)]="sum" />
 </tui-textfield>
@@ -399,6 +403,7 @@ interface User {
         TuiTitle,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -419,5 +424,13 @@ export default class Example {
     ];
 
     protected readonly stringify = ({name}: User): string => name;
+}
+```
+
+**CSS:**
+```css
+.field,
+[tuiDropdownSheet] {
+    margin-block: 1rem;
 }
 ```

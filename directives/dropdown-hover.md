@@ -136,7 +136,7 @@ export default class Example {
 <tui-data-list> @for (item of items; track item) { <button tuiOption type="button" > {{ item }} </button> } </tui-data-list>
 </ng-template>
 <ng-template #content>
-<p class="tui-space_horizontal-2">Nested content!</p>
+<p>Nested content!</p>
 </ng-template>
 ```
 
@@ -161,6 +161,7 @@ import {TuiChevron, TuiDataListWrapper, TuiSelect} from '@taiga-ui/kit';
         TuiTextfield,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -169,6 +170,13 @@ export default class Example {
     protected readonly selectItems = ['Item 1', 'Item 2'];
     protected open = false;
     protected selected = new FormControl<string | null>(null);
+}
+```
+
+**CSS:**
+```css
+p {
+    margin-inline: 0.5rem;
 }
 ```
 

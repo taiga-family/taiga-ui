@@ -137,7 +137,7 @@ export default class Example {
 **Template:**
 ```html
 <progress tuiProgressBar [max]="5" [segments]="5" [value]="3" ></progress>
-<div class="description tui-space_top-2">
+<div class="description">
 <label tuiTitle>
 <span tuiSubtitle>Step</span>
 <span>{{ 100500 | tuiAmount: 'RUB' }}</span>
@@ -170,6 +170,7 @@ export default class Example {}
 ```css
 .description {
     display: flex;
+    margin-block-start: 0.5rem;
     justify-content: space-between;
 
     & > *:first-child {

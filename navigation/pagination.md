@@ -8,13 +8,14 @@ Pagination component enables the user to select a specific page from a range of 
 ### Example
 
 ```html
-<tui-pagination [activePadding]="activePadding" [focusable]="focusable" [length]="length" [sidePadding]="sidePadding" [size]="size" [(index)]="index" />
+<tui-pagination [activePadding]="activePadding" [disabled]="disabled" [focusable]="focusable" [length]="length" [sidePadding]="sidePadding" [size]="size" [(index)]="index" />
 ```
 
 ### API - Inputs
 
 | Property | Type | Description |
 |----------|-----|----------|
+| [disabled] | `boolean` | disables pagination controls |
 | [focusable] | `boolean` | accepts focus with keyboard |
 | [(index)] | `number` | active page index |
 | [length] | `number` | total pages count |

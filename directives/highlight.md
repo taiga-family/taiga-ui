@@ -15,7 +15,7 @@ Directive is used to highlight text in element. You can configure the directive 
 <input tuiInput [(ngModel)]="search" />
 <label tuiLabel>Search</label>
 </tui-textfield>
-<table class="tui-space_top-4">
+<table>
 <thead>
 <tr>
 <th>Member</th>
@@ -63,8 +63,9 @@ export default class Example {
 }
 
 table {
+    margin-block-start: 1rem;
     inline-size: 100%;
-    border-spacing: 0;
+    border-collapse: collapse;
 }
 
 th,

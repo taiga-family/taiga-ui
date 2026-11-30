@@ -11,7 +11,7 @@
 
 **Template:**
 ```html
-<div class="container tui-text_body-l">
+<div class="container">
 <div class="circle" [style.transform]="transform$ | async" (tuiPan)="onPan($event)" ></div>
 </div>
 ```
@@ -63,6 +63,7 @@ export default class Example {
 ```css
 .container {
     display: flex;
+    font: var(--tui-typography-body-l);
     justify-content: center;
     align-items: center;
     inline-size: 12rem;

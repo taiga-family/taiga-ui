@@ -97,7 +97,7 @@ export default class Example {
 
 **Template:**
 ```html
-<button size="m" tuiButton type="button" class="tui-space_bottom-4" (click)="open = !open" > Toggle dropdown </button>
+<button size="m" tuiButton type="button" (click)="open = !open" > Toggle dropdown </button>
 <form [formGroup]="card">
 <tui-input-card-group formControlName="meta" tuiTextfieldSize="m" [(open)]="open" >
 <tui-data-list *tuiDropdown size="l" >
@@ -175,6 +175,10 @@ export default class Example {
 
 .label {
     margin: 0 auto 0 0.75rem;
+}
+
+[tuiButton] {
+    margin-block-end: 1rem;
 }
 ```
 
@@ -291,7 +295,7 @@ export default class Example {
 
 **Template:**
 ```html
-<label tuiLabel class="tui-space_bottom-4" >
+<label tuiLabel>
 <input tuiSwitch type="checkbox" [ngModel]="showLabels()" (ngModelChange)="showLabels.set($event)" /> {{ showLabels() ? 'Hide labels' : 'Show labels' }} </label>
 <tui-input-card-group [formControl]="control" />
 ```
@@ -320,6 +324,7 @@ const texts = computed(() =>
 @Component({
     imports: [FormsModule, ReactiveFormsModule, TuiInputCardGroup, TuiLabel, TuiSwitch],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
     providers: [
         {
@@ -335,6 +340,13 @@ export default class Example {
         card: '558620******2158',
         expire: '12/25',
     });
+}
+```
+
+**CSS:**
+```css
+label {
+    margin-block-end: 1rem;
 }
 ```
 

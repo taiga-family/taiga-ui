@@ -30,11 +30,11 @@ directive to enable hints with
 **Template:**
 ```html
 <div class="wrapper">
-<tui-pie-chart size="xs" class="tui-space_right-4" [value]="value" />
-<tui-pie-chart size="s" class="tui-space_right-4" [value]="value" />
-<tui-pie-chart size="m" class="tui-space_right-4" [value]="value" />
-<tui-pie-chart size="l" class="tui-space_right-4" [value]="value" />
-<tui-pie-chart size="xl" class="tui-space_right-4" [value]="value" />
+<tui-pie-chart size="xs" [value]="value" />
+<tui-pie-chart size="s" [value]="value" />
+<tui-pie-chart size="m" [value]="value" />
+<tui-pie-chart size="l" [value]="value" />
+<tui-pie-chart size="xl" [value]="value" />
 </div>
 ```
 
@@ -63,6 +63,10 @@ export default class Example {
 .wrapper {
     display: flex;
     align-items: center;
+}
+
+tui-pie-chart {
+    margin-inline-end: 1rem;
 }
 ```
 

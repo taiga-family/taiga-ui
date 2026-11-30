@@ -14,7 +14,7 @@ Also available through tuiDateFormatProvider
 **Template:**
 ```html
 <!-- Works in several levels-->
-<div class="wrapper tui-space_top-3" [tuiDateFormat]="{mode: 'yyyy/mm/dd'}" >
+<div class="wrapper" [tuiDateFormat]="{mode: 'yyyy/mm/dd'}" >
 <!-- You can also put directive directly on input-date -->
 <tui-textfield>
 <label tuiLabel>Cool</label>
@@ -36,10 +36,18 @@ import {TuiInputDate} from '@taiga-ui/kit';
 @Component({
     imports: [ReactiveFormsModule, TuiDateFormat, TuiInputDate, TuiTextfield],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {
     protected readonly control = new FormControl();
+}
+```
+
+**CSS:**
+```css
+.wrapper {
+    margin-block-start: 0.75rem;
 }
 ```

@@ -55,7 +55,7 @@ export default class Example {
 <input formControlName="user" tuiComboBox />
 <tui-data-list-wrapper *tuiDropdown [items]="items | tuiFilterByInput: bySurname" />
 </tui-textfield>
-<tui-textfield tuiChevron class="tui-space_top-5" [stringify]="stringify" [tuiTextfieldCleaner]="false" >
+<tui-textfield tuiChevron class="ids" [stringify]="stringify" [tuiTextfieldCleaner]="false" >
 <label tuiLabel>With ids</label>
 <input formControlName="user2" tuiComboBox />
 <tui-data-list-wrapper *tuiDropdown [itemContent]="stringify | tuiStringifyContent" [items]="users | tuiFilterByInput: byId" />
@@ -93,6 +93,7 @@ interface User {
         TuiStringifyContentPipe,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -130,6 +131,13 @@ export default class Example<T extends User = User> {
                       String(user.id).includes(search) ||
                       TUI_DEFAULT_MATCHER(user, search, this.stringify),
               );
+}
+```
+
+**CSS:**
+```css
+.ids {
+    margin-block-start: 1.25rem;
 }
 ```
 

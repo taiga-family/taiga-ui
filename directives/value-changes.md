@@ -56,7 +56,7 @@ export default class Example {
 <label tuiLabel>Value changes on blur</label>
 <input formControlName="name" tuiInput />
 </tui-textfield>
-<tui-textfield class="tui-space_top-4">
+<tui-textfield class="edit">
 <label tuiLabel>Value changes on edit</label>
 <input formControlName="age" tuiInputNumber [step]="1" />
 </tui-textfield>
@@ -76,6 +76,7 @@ import {TuiInputNumber} from '@taiga-ui/kit';
 @Component({
     imports: [ReactiveFormsModule, TuiInput, TuiInputNumber, TuiValueChanges],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -90,5 +91,12 @@ export default class Example {
     protected onChanges(value: string): void {
         this.alerts.open(JSON.stringify(value)).subscribe();
     }
+}
+```
+
+**CSS:**
+```css
+.edit {
+    margin-block-start: 1rem;
 }
 ```

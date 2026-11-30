@@ -29,7 +29,7 @@ Directive to show a hint in accessible way upon keyboard focus
 </p>
 <p>
 <button id="button" appearance="secondary" iconStart="@tui.circle-help" tuiButton type="button" > Hint </button>
-<tui-icon tuiHintDirection="end" tuiTooltip="Or with external tooltip" tuiTooltipDescribe="button" class="tui-space_top-4 tui-space_left-4" />
+<tui-icon tuiHintDirection="end" tuiTooltip="Or with external tooltip" tuiTooltipDescribe="button" />
 </p>
 <tui-textfield>
 <input tuiInput [(ngModel)]="value" />
@@ -49,9 +49,18 @@ import {TuiTooltip} from '@taiga-ui/kit';
 @Component({
     imports: [FormsModule, TuiButton, TuiHint, TuiIcon, TuiInput, TuiTooltip],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Example {
     protected value = '';
+}
+```
+
+**CSS:**
+```css
+[tuiTooltipDescribe] {
+    margin-block-start: 1rem;
+    margin-inline-start: 1rem;
 }
 ```

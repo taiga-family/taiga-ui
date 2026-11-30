@@ -24,10 +24,10 @@
 **Template:**
 ```html
 <div class="wrapper">
-<tui-ring-chart size="s" class="tui-space_right-4" [value]="value" />
-<tui-ring-chart size="m" class="tui-space_right-4" [value]="value" />
-<tui-ring-chart size="l" class="tui-space_right-4" [value]="value" />
-<tui-ring-chart size="xl" class="tui-space_right-4" [value]="value" />
+<tui-ring-chart size="s" [value]="value" />
+<tui-ring-chart size="m" [value]="value" />
+<tui-ring-chart size="l" [value]="value" />
+<tui-ring-chart size="xl" [value]="value" />
 </div>
 ```
 
@@ -55,6 +55,10 @@ export default class Example {
 .wrapper {
     display: flex;
     align-items: center;
+}
+
+tui-ring-chart {
+    margin-inline-end: 1rem;
 }
 ```
 

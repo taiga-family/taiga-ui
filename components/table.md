@@ -382,7 +382,7 @@ Using editable textfield controls inside a table.
 </table>
 </tui-scrollbar>
 <ng-template #template>
-<tui-icon icon="@tui.star" class="tui-space_right-3" /> Star Wars </ng-template>
+<tui-icon icon="@tui.star" /> Star Wars </ng-template>
 ```
 
 **TypeScript:**
@@ -574,6 +574,10 @@ export default class Example {
 .scrollbar {
     max-block-size: 18.75rem;
 }
+
+tui-icon {
+    margin-inline-end: 0.75rem;
+}
 ```
 
 #### Sorting
@@ -617,7 +621,7 @@ Using `SortBy` directive to work with column titles instead of manual sorters.
 <tfoot>
 <tr>
 <td [colSpan]="columns.length">
-<tui-table-pagination class="tui-space_top-2" [page]="(page$ | async) || 0" [total]="(total$ | async) || 0" (paginationChange)="onPagination($event)" />
+<tui-table-pagination [page]="(page$ | async) || 0" [total]="(total$ | async) || 0" (paginationChange)="onPagination($event)" />
 </td>
 </tr>
 </tfoot>
@@ -873,6 +877,10 @@ export default class Example {
 .match {
     background: var(--tui-service-selection-background);
 }
+
+tui-table-pagination {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### Virtual scroll
@@ -1025,8 +1033,8 @@ Using structural directives for dynamic columns.
 **Template:**
 ```html
 <button size="s" tuiButton type="button" (click)="addColumn()" > Add column </button>
-<button size="s" tuiButton type="button" class="tui-space_left-2" (click)="addRows()" > Add row </button>
-<table tuiTable class="table tui-space_top-3" [columns]="columns" >
+<button size="s" tuiButton type="button" class="add-row" (click)="addRows()" > Add row </button>
+<table tuiTable class="table" [columns]="columns" >
 <thead>
 <tr tuiThGroup> @for (col of columns; track col) { <th *tuiHead="col" tuiTh > {{ col }} </th> } </tr>
 </thead> @let sortedData = data | tuiTableSort; <tbody tuiTbody [data]="sortedData" > @for (item of sortedData; track item) { <tr tuiTr> @for (col of columns; track col) { <td *tuiCell="col" tuiTd > {{ item[col] }} </td> } </tr> } </tbody>
@@ -1073,7 +1081,12 @@ export default class Example {
 **CSS:**
 ```css
 .table {
+    margin-block-start: 0.75rem;
     inline-size: 100%;
+}
+
+.add-row {
+    margin-inline-start: 0.5rem;
 }
 ```
 

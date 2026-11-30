@@ -48,7 +48,7 @@ export class MyPortalHost extends TuiPortals {}
 **Template:**
 ```html
 <button iconStart="@tui.plus" size="s" tuiButton type="button" (click)="addTemplate(someTemplate)" > Add </button>
-<button appearance="secondary" iconStart="@tui.trash" size="s" tuiButton type="button" class="tui-space_left-3" (click)="removeTemplate()" > Remove </button>
+<button appearance="secondary" iconStart="@tui.trash" size="s" tuiButton type="button" class="remove" (click)="removeTemplate()" > Remove </button>
 <ng-template #someTemplate>
 <div class="template">
 <div class="greeting"> Hello Taiga UI <tui-icon icon="@tui.heart" class="icon" />
@@ -99,7 +99,7 @@ export default class Example {
     padding: 0.5rem;
     margin: 0.5rem;
     border-radius: 0.25rem;
-    animation: tuiFadeIn var(--tui-duration) var(--tui-duration);
+    animation: tuiFade var(--tui-duration) var(--tui-duration);
     animation-fill-mode: backwards;
     background: var(--tui-chart-categorical-01);
     font: var(--tui-typography-body-m);
@@ -107,6 +107,10 @@ export default class Example {
 
 .icon {
     color: var(--tui-chart-categorical-10);
+}
+
+.remove {
+    margin-inline-start: 0.75rem;
 }
 ```
 

@@ -10,7 +10,7 @@
 **Template:**
 ```html
 <p> Token to observe changes in the current breakpoint. Change the viewport of this window to see changes in breakpoint </p>
-<table class="tui-space_top-4">
+<table>
 <thead>
 <tr>
 <th>CSS</th>
@@ -55,8 +55,9 @@ export default class Example {
 }
 
 table {
+    margin-block-start: 1rem;
     inline-size: 100%;
-    border-spacing: 0;
+    border-collapse: collapse;
 }
 
 th,
@@ -197,33 +198,33 @@ export default class Example {
 <div>Can be customized as: 10/500.33</div>
 <section>
 <h3>Defaults:</h3>
-<ul class="tui-list tui-list_small">
-<li class="tui-list__item"> decimalSeparator = <code>,</code>
+<ul tuiList="s">
+<li> decimalSeparator = <code>,</code>
 </li>
-<li class="tui-list__item"> thousandSeparator = <code>CHAR_NO_BREAK_SPACE</code>
+<li> thousandSeparator = <code>CHAR_NO_BREAK_SPACE</code>
 </li>
-<li class="tui-list__item"> zeroPadding = <code>true</code>
+<li> zeroPadding = <code>true</code>
 </li>
-<li class="tui-list__item"> rounding = <code>truncate</code>
+<li> rounding = <code>truncate</code>
 </li>
 </ul>
 </section>
 <section>
 <h3>Components that are customizable:</h3>
-<ul class="tui-list tui-list_small">
-<li class="tui-list__item">
+<ul tuiList="s">
+<li>
 <a tuiLink [routerLink]="routes.Amount" > TuiAmount </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.FormatNumber" > TuiFormatNumberPipe </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.InputNumber" > TuiInputNumberComponent </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.InputSlider" > TuiInputSliderComponent </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.InputRange" > TuiInputRangeComponent </a>
 </li>
 </ul>
@@ -239,9 +240,10 @@ import {changeDetection} from '@demo/emulate/change-detection';
 import {encapsulation} from '@demo/emulate/encapsulation';
 import {DemoRoute} from '@demo/routes';
 import {TuiLink} from '@taiga-ui/core';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
-    imports: [RouterLink, TuiLink],
+    imports: [RouterLink, TuiLink, TuiList],
     templateUrl: './index.html',
     encapsulation,
     changeDetection,
@@ -265,7 +267,7 @@ export default class Example {
 <dt>
 <code>mode</code>
 </dt>
-<dd class="tui-space_bottom-5"> active date format ( <code>'dd/mm/yyyy' | 'mm/dd/yyyy' | 'yyyy/mm/dd'</code> ) </dd>
+<dd class="date-format"> active date format ( <code>'dd/mm/yyyy' | 'mm/dd/yyyy' | 'yyyy/mm/dd'</code> ) </dd>
 <dt>
 <code>separator</code>
 </dt>
@@ -274,26 +276,26 @@ export default class Example {
 </section>
 <section>
 <h3>Defaults:</h3>
-<ul class="tui-list tui-list_small">
-<li class="tui-list__item"> mode = <code>dd/mm/yyyy</code>
+<ul tuiList="s">
+<li> mode = <code>dd/mm/yyyy</code>
 </li>
-<li class="tui-list__item"> separator = <code>.</code>
+<li> separator = <code>.</code>
 </li>
 </ul>
 </section>
 <section>
 <h3>Components that are customizable:</h3>
-<ul class="tui-list tui-list_small">
-<li class="tui-list__item">
+<ul tuiList="s">
+<li>
 <a tuiLink [routerLink]="routes.InputDate" > TuiInputDate </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.InputDateRange" > TuiInputDateRange </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.InputDateTime" > TuiInputDateTime </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.InputDateMulti" > TuiInputDateMulti </a>
 </li>
 </ul>
@@ -309,14 +311,23 @@ import {changeDetection} from '@demo/emulate/change-detection';
 import {encapsulation} from '@demo/emulate/encapsulation';
 import {DemoRoute} from '@demo/routes';
 import {TuiLink} from '@taiga-ui/core';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
-    imports: [RouterLink, TuiLink],
+    imports: [RouterLink, TuiLink, TuiList],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {
     protected readonly routes = DemoRoute;
+}
+```
+
+**CSS:**
+```css
+.date-format {
+    margin-block-end: 1.25rem;
 }
 ```

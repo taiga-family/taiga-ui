@@ -11,8 +11,8 @@ Directive is used to get a link to a native element as template reference variab
 
 **Template:**
 ```html
-<button #component tuiAvatar type="button" class="tui-space_right-3" > C </button>
-<button #element="elementRef" tuiAvatar tuiElement type="button" class="tui-space_right-3" > E </button>
+<button #component tuiAvatar type="button" > C </button>
+<button #element="elementRef" tuiAvatar tuiElement type="button" > E </button>
 <p> component instanceof <code>TuiAvatar</code> : <b>{{ isLink(component) }}</b>
 </p>
 <p> element instanceof <code>ElementRef</code> : <b>{{ isElement(element) }}</b>
@@ -32,6 +32,7 @@ import {TuiAvatar} from '@taiga-ui/kit';
 @Component({
     imports: [TuiAvatar, TuiButton, TuiElement],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -43,6 +44,13 @@ export default class Example {
     protected isElement(element: unknown): boolean {
         return element instanceof ElementRef;
     }
+}
+```
+
+**CSS:**
+```css
+[tuiAvatar] {
+    margin-inline-end: 0.75rem;
 }
 ```
 

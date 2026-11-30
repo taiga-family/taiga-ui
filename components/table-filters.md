@@ -137,7 +137,7 @@ export default class Example {
 </td>
 </tr> } </tbody>
 </table>
-<button tuiButton type="button" class="tui-space_top-2" (click)="addRow()" > Add </button>
+<button tuiButton type="button" (click)="addRow()" > Add </button>
 </ng-container>
 ```
 
@@ -237,5 +237,9 @@ export default class Example {
 
 .table {
     inline-size: 100%;
+}
+
+button {
+    margin-block-start: 0.5rem;
 }
 ```

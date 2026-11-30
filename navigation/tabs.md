@@ -32,7 +32,7 @@ Component for creating tabs. If you use `routerLink` you must also add `routerLi
 <button disabled iconStart="@tui.phone" tuiTab type="button" (click)="onClick('Calls')" > Calls </button>
 <button iconStart="@tui.settings" tuiTab type="button" (click)="onClick('Settings')" > Settings </button>
 </tui-tabs>
-<tui-textfield class="tui-space_top-4">
+<tui-textfield>
 <label tuiLabel>activeItemIndex</label>
 <input tuiInputNumber [max]="2" [min]="0" [step]="1" [(ngModel)]="activeItemIndex" />
 </tui-textfield>
@@ -50,6 +50,7 @@ import {TuiInputNumber, TuiTabs} from '@taiga-ui/kit';
 @Component({
     imports: [FormsModule, TuiInputNumber, TuiTabs, TuiTextfield],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -64,6 +65,13 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+tui-textfield {
+    margin-block-start: 1rem;
+}
+```
+
 #### TabsWithMore
 
 **Template:**
@@ -75,7 +83,7 @@ export default class Example {
 <button *tuiItem iconStart="@tui.heart" tuiTab type="button" (click)="onClick('Favorite')" > Favorite </button>
 <button *tuiItem iconStart="@tui.trash" tuiTab type="button" (click)="onClick('Trash')" > Trash </button>
 </tui-tabs-with-more>
-<tui-textfield class="tui-space_top-4">
+<tui-textfield>
 <label tuiLabel>activeItemIndex</label>
 <input tuiInputNumber [max]="4" [min]="0" [step]="1" [(ngModel)]="activeItemIndex" />
 </tui-textfield>
@@ -93,6 +101,7 @@ import {TuiInputNumber, TuiTabs} from '@taiga-ui/kit';
 @Component({
     imports: [FormsModule, TuiInputNumber, TuiTabs, TuiTextfield],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -107,12 +116,19 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+tui-textfield {
+    margin-block-start: 1rem;
+}
+```
+
 #### Complex
 
 **Template:**
 ```html
 <div tuiTheme="dark" class="wrapper" >
-<h1 class="tui-text_h3 title">Monty Python</h1>
+<h1 class="title">Monty Python</h1>
 <tui-tabs-with-more underline="#fff" class="tabs" [activeItemIndex]="activeItemIndex" [moreContent]="more" > @for (tab of tabs; track tab) { @if (isString(tab)) { <button *tuiItem tuiTab type="button" (click)="onClick(tab)" > {{ tab }} </button> } @else { <button *tuiItem tuiChevron tuiDropdownAuto tuiTab type="button" [tuiDropdown]="dropdown" (tui-tab-activate)="stop($event)" > Collaborators </button> } } </tui-tabs-with-more>
 </div>
 <section class="content">Currently active: {{ activeElement }}</section>
@@ -203,6 +219,7 @@ export default class Example {
 }
 
 .title {
+    font: var(--tui-typography-heading-h3);
     min-inline-size: 15.625rem;
     margin: 0;
 }
@@ -229,7 +246,7 @@ export default class Example {
 **Template:**
 ```html
 <tui-tabs [(activeItemIndex)]="activeItemIndex"> @for (step of steps; track step) { <button tuiTab type="button" class="step" [disabled]="$last" (click)="onClick(step)" > {{ step }} </button> @if (!$last) { <tui-icon icon="@tui.chevron-right" class="separator" /> } } </tui-tabs>
-<tui-textfield class="tui-space_top-4">
+<tui-textfield>
 <label tuiLabel>activeItemIndex</label>
 <input tuiInputNumber [max]="2" [min]="0" [step]="1" [tuiNumberFormat]="{precision: 0}" [(ngModel)]="activeItemIndex" />
 </tui-textfield>
@@ -296,17 +313,21 @@ export default class Example {
     margin: 0 1rem;
     font-size: 1rem;
 }
+
+tui-textfield {
+    margin-block-start: 1rem;
+}
 ```
 
 #### Closing
 
 **Template:**
 ```html
-<tui-tabs-with-more size="m" [itemsLimit]="3" [(activeItemIndex)]="activeItemIndex" > @for (item of items; track item) { <button *tuiItem tuiTab type="button" (keydown.delete)="remove(item)" > {{ item }} <tui-icon icon="@tui.x" class="tui-space_left-2" [style.font-size.rem]="1" (click.stop)="remove(item)" />
+<tui-tabs-with-more size="m" [itemsLimit]="3" [(activeItemIndex)]="activeItemIndex" > @for (item of items; track item) { <button *tuiItem tuiTab type="button" (keydown.delete)="remove(item)" > {{ item }} <tui-icon icon="@tui.x" [style.font-size.rem]="1" (click.stop)="remove(item)" />
 </button> } </tui-tabs-with-more>
 <p>{{ items[activeItemIndex] }}</p>
 <button tuiButton type="button" (click)="add()" > Add one more </button>
-<tui-textfield class="tui-space_top-4">
+<tui-textfield>
 <label tuiLabel>activeItemIndex</label>
 <input tuiInputNumber [max]="4" [min]="0" [step]="1" [tuiNumberFormat]="{precision: 0}" [(ngModel)]="activeItemIndex" />
 </tui-textfield>
@@ -332,6 +353,7 @@ import {TuiInputNumber, TuiTabs} from '@taiga-ui/kit';
         TuiTextfield,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -353,6 +375,17 @@ export default class Example {
             this.activeItemIndex = Math.max(this.activeItemIndex - 1, 0);
         }
     }
+}
+```
+
+**CSS:**
+```css
+tui-icon {
+    margin-inline-start: 0.5rem;
+}
+
+tui-textfield {
+    margin-block-start: 1rem;
 }
 ```
 

@@ -75,6 +75,8 @@ export default class Example {
 
 #### Customizing
 
+Make sure `*tuiHint` directive is nested inside `tuiHint` directive so that dependency injection works properly
+
 **Template:**
 ```html
 <div size="l" tuiAvatar tuiHint tuiHintDirection="end" [style.background]="'❤️' | tuiAutoColor" > ❤️ <tui-hint *tuiHint class="hint" > You can expose the bubble component with <code>*tuiHint</code> directive to customize it </tui-hint>
@@ -116,7 +118,7 @@ export default class Example {}
 
 **Template:**
 ```html
-<span appearance="accent" size="l" tuiBadge class="badge tui-space_left-2" [tuiHint]="badgeHint" > Hover me <ng-template #badgeHint>
+<span appearance="accent" size="l" tuiBadge class="badge" [tuiHint]="badgeHint" > Hover me <ng-template #badgeHint>
 <a tuiHintAppearance="dark" [tuiHint]="linkHint" > Hover me again <ng-template #linkHint>Nested hint</ng-template>
 </a>
 </ng-template>
@@ -134,10 +136,18 @@ import {TuiBadge} from '@taiga-ui/kit';
 @Component({
     imports: [TuiBadge, TuiHint],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {}
+```
+
+**CSS:**
+```css
+.badge {
+    margin-inline-start: 0.5rem;
+}
 ```
 
 #### Auto
@@ -187,11 +197,11 @@ div {
 </tui-textfield>
 <ng-template #periodHint> You will pay in equal installments on a monthly basis You will pay in equal installments on a monthly basis </ng-template>
 </form>
-<button tuiHintAppearance="floating" tuiHintDirection="top-start" tuiLink type="button" class="tui-space_top-4" [tuiHint]="howToBuyTooltip" > How to buy <ng-template #howToBuyTooltip>
-<ol class="tui-list tui-list_ordered tui-list_small">
-<li class="tui-list__item">Choose an installment plan</li>
-<li class="tui-list__item">Fill in the application</li>
-<li class="tui-list__item"> When the bank approves, sign the contract via SMS or get it delivered to sign </li>
+<button tuiHintAppearance="floating" tuiHintDirection="top-start" tuiLink type="button" [tuiHint]="howToBuyTooltip" > How to buy <ng-template #howToBuyTooltip>
+<ol tuiList="s">
+<li>Choose an installment plan</li>
+<li>Fill in the application</li>
+<li>When the bank approves, sign the contract via SMS or get it delivered to sign</li>
 </ol>
 </ng-template>
 </button>
@@ -217,6 +227,7 @@ import {
     TuiStringifyContentPipe,
     TuiTooltip,
 } from '@taiga-ui/kit';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
     imports: [
@@ -227,12 +238,14 @@ import {
         TuiHint,
         TuiIcon,
         TuiLink,
+        TuiList,
         TuiSelect,
         TuiStringifyContentPipe,
         TuiTextfield,
         TuiTooltip,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -250,5 +263,37 @@ export default class Example {
 
     protected readonly stringify = (item: {name: string; surname: string}): string =>
         `${item.name} ${item.surname}`;
+}
+```
+
+**CSS:**
+```css
+button {
+    margin-block-start: 1rem;
+}
+```
+
+#### Interactive elements
+
+On mobile, a tap activates the button or link immediately. Press and hold to show its hint without obscuring the primary tap action.
+
+**Template:**
+```html
+<button tuiHint="Add to favorites" tuiHintDescribe tuiIconButton type="button" [iconStart]="favorite() ? '@tui.heart-filled' : '@tui.heart'" (click)="favorite.set(!favorite())" > Favorites </button> &ngsp; <a href="https://maskito.dev" iconStart="@tui.drama" rel="noreferrer noopener" target="_blank" tuiHint="Read Maskito documentation" tuiHintDescribe tuiIconButton > Maskito </a>
+```
+
+**TypeScript:**
+```ts
+import {Component, signal} from '@angular/core';
+import {changeDetection} from '@demo/emulate/change-detection';
+import {TuiButton, TuiHint} from '@taiga-ui/core';
+
+@Component({
+    imports: [TuiButton, TuiHint],
+    templateUrl: './index.html',
+    changeDetection,
+})
+export default class Example {
+    protected readonly favorite = signal(false);
 }
 ```

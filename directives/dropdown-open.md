@@ -294,7 +294,7 @@ export default class Example {
 <button iconStart="@tui.arrow-up-right" size="s" topRight tuiDropdownAuto tuiIconButton type="button" [tuiDropdown]="content" > Show details </button>
 <ng-template #content>
 <div class="dropdown">
-<h2 class="tui-text_h6">Custom positioning</h2> You can achieve this with <code>tuiAsPositionAccessor</code> helper and a custom directive </div>
+<h2>Custom positioning</h2> You can achieve this with <code>tuiAsPositionAccessor</code> helper and a custom directive </div>
 </ng-template>
 ```
 
@@ -345,5 +345,9 @@ export default class Example {}
     inline-size: 13rem;
     padding: 0 1rem 1rem;
     line-height: 2;
+}
+
+h2 {
+    font: var(--tui-typography-heading-h6);
 }
 ```

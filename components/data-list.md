@@ -351,11 +351,11 @@ export default class Example {
 <label tuiLabel>1 Rub = (Y) Euros</label>
 </tui-textfield>
 </div>
-<ul class="exchange tui-list tui-list_large">
-<li class="tui-list__item">
+<ul tuiList="l" class="exchange" >
+<li>
 <span>{{ moneyValue / dollar | tuiAmount: 'USD' }}</span>
 </li>
-<li class="tui-list__item">
+<li>
 <span>{{ moneyValue / euro | tuiAmount: 'EUR' }}</span>
 </li>
 </ul>
@@ -394,6 +394,7 @@ import {
     TuiInput,
 } from '@taiga-ui/core';
 import {TuiDataListDropdownManager, TuiInputDateRange} from '@taiga-ui/kit';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
     imports: [
@@ -407,6 +408,7 @@ import {TuiDataListDropdownManager, TuiInputDateRange} from '@taiga-ui/kit';
         TuiGroup,
         TuiInput,
         TuiInputDateRange,
+        TuiList,
     ],
     templateUrl: './index.html',
     styleUrl: './index.css',

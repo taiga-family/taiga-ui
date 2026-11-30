@@ -17,28 +17,28 @@ It is an element on the bottom of screen to show actions by multiselect of some 
 <tui-opt-group>
 <button role="menuitem" tuiOption type="button" >
 <span>
-<tui-icon icon="@tui.send" class="tui-space_right-3" /> Send </span>
+<tui-icon icon="@tui.send" /> Send </span>
 </button>
 <button role="menuitem" tuiOption type="button" >
 <span>
-<tui-icon icon="@tui.trash" class="tui-space_right-3" /> Delete </span>
+<tui-icon icon="@tui.trash" /> Delete </span>
 </button>
 </tui-opt-group>
 <hr />
 <tui-opt-group>
 <button role="menuitem" tuiOption type="button" [disabled]="selected === items.length" (click)="control.setValue(items)" >
 <span>
-<tui-icon icon="@tui.layout-grid" class="tui-space_right-3" /> Select all </span>
+<tui-icon icon="@tui.layout-grid" /> Select all </span>
 </button>
 <button role="menuitem" tuiOption type="button" (click)="close()" >
 <span>
-<tui-icon icon="@tui.x" class="tui-space_right-3" /> Select none and close </span>
+<tui-icon icon="@tui.x" /> Select none and close </span>
 </button>
 </tui-opt-group>
 <hr />
 <tui-opt-group> @for (_ of '-'.repeat(5); track $index) { <button role="menuitem" tuiOption type="button" >
 <span>
-<tui-icon icon="@tui.star" class="tui-space_right-3" /> Action {{ $index + 1 }} </span>
+<tui-icon icon="@tui.star" /> Action {{ $index + 1 }} </span>
 </button> } </tui-opt-group>
 </tui-data-list>
 <div>
@@ -83,6 +83,7 @@ import {TuiActionBar, TuiFilter, TuiItemsWithMore} from '@taiga-ui/kit';
         TuiPopup,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -114,6 +115,13 @@ export default class Example {
         this.control.setValue([]);
         this.expanded = false;
     }
+}
+```
+
+**CSS:**
+```css
+tui-icon {
+    margin-inline-end: 0.75rem;
 }
 ```
 

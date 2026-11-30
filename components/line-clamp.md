@@ -39,7 +39,7 @@ Component cuts overflown text with "..." and shows it by hover
 <div class="island">
 <tui-line-clamp [content]="daenerys" [lineHeight]="20" [linesLimit]="2" />
 </div>
-<div tuiNotification class="tui-space_bottom-4" > Use <code>white-space: nowrap</code> to expand to the right </div>
+<div tuiNotification> Use <code>white-space: nowrap</code> to expand to the right </div>
 <div class="island">
 <tui-line-clamp [content]="mormont" [lineHeight]="20" [linesLimit]="1" />
 </div>
@@ -54,7 +54,7 @@ Component cuts overflown text with "..." and shows it by hover
 <ng-template #content>
 <span appearance="negative" size="xxs" tuiChip > DRAFT </span> Davis, Julia </ng-template>
 </div>
-<div class="tui-space_bottom-4">
+<div class="preview">
 <tui-line-clamp [content]="value()" [linesLimit]="2" /> @if (!value()) { <button size="s" tuiButton type="button" (click)="update()" > Load dynamic value </button> } </div> @if (value$ | async; as value) { <div class="wrapper">
 <div class="result">
 <div class="content">
@@ -141,6 +141,11 @@ export default class Example {
         padding: 0 1rem;
     }
 }
+
+.preview,
+[tuiNotification] {
+    margin-block-end: 1rem;
+}
 ```
 
 #### Expanding
@@ -149,7 +154,7 @@ export default class Example {
 ```html
 <div class="island">
 <tui-line-clamp content="Daenerys of the House Targaryen, the First of Her Name, The Unburnt, Queen of the Andals, the Rhoynar and the First Men, Queen of Meereen, Khaleesi of the Great Grass Sea, Protector of the Realm, Lady Regent of the Seven Kingdoms, Breaker of Chains and Mother of Dragons" class="clamp" [linesLimit]="linesLimit" />
-<button tuiButton type="button" class="tui-space_top-4" (click)="toggle()" > Toggle </button>
+<button tuiButton type="button" (click)="toggle()" > Toggle </button>
 </div>
 ```
 
@@ -192,6 +197,10 @@ export default class Example {
 
 .clamp {
     pointer-events: none;
+}
+
+button {
+    margin-block-start: 1rem;
 }
 ```
 
@@ -653,7 +662,7 @@ div {
 
 **Template:**
 ```html
-<button tuiButton type="button" class="tui-space_bottom-4" (click)="toggle()" > Toggle is overflown: {{ hasOverflownContent() }} </button>
+<button tuiButton type="button" (click)="toggle()" > Toggle is overflown: {{ hasOverflownContent() }} </button>
 <tui-line-clamp [content]="content" [lineHeight]="33" [linesLimit]="linesLimit" (overflownChange)="hasOverflownContent.set($event)" />
 <ng-template #content>
 <div [style.font-size.px]="24" [style.line-height.px]="33" > Daenerys of the House Targaryen, the First of Her Name, The Unburnt, Queen of the Andals, the Rhoynar and the First Men, Queen of Meereen, Khaleesi </div>
@@ -671,6 +680,7 @@ import {TuiLineClamp} from '@taiga-ui/kit';
 @Component({
     imports: [TuiButton, TuiLineClamp],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -685,5 +695,12 @@ export default class Example {
     private get collapsed(): boolean {
         return this.linesLimit === 2;
     }
+}
+```
+
+**CSS:**
+```css
+button {
+    margin-block-end: 1rem;
 }
 ```

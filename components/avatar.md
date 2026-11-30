@@ -169,7 +169,7 @@ section {
 
 **Template:**
 ```html
-@for (size of sizes; track size; let odd = $odd) { <tui-avatar-stack class="tui-space_vertical-4" [direction]="odd ? 'start' : 'end'" > @for (name of names; track name) { <div [round]="odd" [size]="size" [style.background]="name | tuiAutoColor" [tuiAvatar]="name | tuiInitials" ></div> } <div tuiAvatar [round]="odd" [size]="size" > 99+ </div>
+@for (size of sizes; track size; let odd = $odd) { <tui-avatar-stack [direction]="odd ? 'start' : 'end'"> @for (name of names; track name) { <div [round]="odd" [size]="size" [style.background]="name | tuiAutoColor" [tuiAvatar]="name | tuiInitials" ></div> } <div tuiAvatar [round]="odd" [size]="size" > 99+ </div>
 </tui-avatar-stack> }
 ```
 
@@ -189,6 +189,7 @@ import {
 @Component({
     imports: [TuiAutoColorPipe, TuiAvatar, TuiAvatarStack, TuiInitialsPipe],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -203,6 +204,13 @@ export default class Example {
         's',
         'xs',
     ];
+}
+```
+
+**CSS:**
+```css
+tui-avatar-stack {
+    margin-block: 1rem;
 }
 ```
 

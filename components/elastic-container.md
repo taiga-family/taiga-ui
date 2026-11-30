@@ -91,7 +91,7 @@ export default class Example {}
 
 **Template:**
 ```html
-<tui-elastic-container class="visible"> @for (_ of '-'.repeat(content); track $index) { <div class="tui-space_bottom-4">I'm content</div> } <button size="s" tuiButton type="button" class="tui-space_right-2" (click)="add()" > Add content </button>
+<tui-elastic-container class="visible"> @for (_ of '-'.repeat(content); track $index) { <div>I'm content</div> } <button size="s" tuiButton type="button" class="add" (click)="add()" > Add content </button>
 <button size="s" tuiButton type="button" (click)="remove()" > Remove content </button>
 </tui-elastic-container>
 ```
@@ -129,6 +129,14 @@ export default class Example {
 .visible {
     overflow: visible;
 }
+
+div {
+    margin-block-end: 1rem;
+}
+
+.add {
+    margin-inline-end: 0.5rem;
+}
 ```
 
 #### Example 4
@@ -136,12 +144,12 @@ export default class Example {
 **Template:**
 ```html
 <button size="s" tuiButton type="button" (click)="add()" > Add item </button>
-<tui-elastic-container class="tui-space_top-4"> @for (item of items; track item) { <div class="wrapper">
+<tui-elastic-container> @for (item of items; track item) { <div class="wrapper">
 <h3 class="title">
-<button appearance="secondary" size="s" tuiIconButton type="button" class="tui-space_right-2" [style.border-radius.%]="100" [tuiChevron]="item.expanded" (click)="item.expanded = !item.expanded" > Expand </button> Nested form <button appearance="flat" iconStart="@tui.trash" size="s" tuiIconButton type="button" class="remove" [style.border-radius.%]="100" (click)="remove($index)" > Remove </button>
+<button appearance="secondary" size="s" tuiIconButton type="button" class="expand" [style.border-radius.%]="100" [tuiChevron]="item.expanded" (click)="item.expanded = !item.expanded" > Expand </button> Nested form <button appearance="flat" iconStart="@tui.trash" size="s" tuiIconButton type="button" class="remove" [style.border-radius.%]="100" (click)="remove($index)" > Remove </button>
 </h3>
 <tui-expand [expanded]="item.expanded">
-<tui-textfield class="tui-space_top-4">
+<tui-textfield>
 <input tuiInput [(ngModel)]="item.value" />
 <label tuiLabel>Some input</label>
 </tui-textfield>
@@ -210,5 +218,14 @@ export default class Example {
 
 .remove {
     margin-inline-start: auto;
+}
+
+tui-elastic-container,
+tui-textfield {
+    margin-block-start: 1rem;
+}
+
+.expand {
+    margin-inline-end: 0.5rem;
 }
 ```

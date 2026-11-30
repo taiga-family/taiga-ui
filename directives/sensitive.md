@@ -86,16 +86,16 @@ Buttons have `gap` style configured for icons, avatars and other similar content
 <span> Pay <span [tuiSensitive]="sensitive">1000$</span>
 </span>
 </button>
-<button appearance="flat" size="m" tuiButton type="button" class="tui-space_left-2" >
+<button appearance="flat" size="m" tuiButton type="button" class="amount" >
 <span> Pay <span [tuiSensitive]="sensitive">1000$</span>
 </span>
 </button>
 <p>
 <span tuiBadge [style.background]="'var(--tui-status-positive)'" [tuiSensitive]="sensitive" > 12 000$ </span>
-<span appearance="primary" tuiBadge class="tui-space_left-2" >
+<span appearance="primary" tuiBadge class="amount" >
 <span [tuiSensitive]="sensitive">12 000$</span>
 </span>
-<span appearance="accent" size="xl" tuiBadge class="tui-space_left-2" [tuiSensitive]="sensitive" > 12 000$ </span>
+<span appearance="accent" size="xl" tuiBadge class="amount" [tuiSensitive]="sensitive" > 12 000$ </span>
 </p>
 <label tuiLabel>
 <input tuiSwitch type="checkbox" [(ngModel)]="sensitive" /> Hide </label>
@@ -113,10 +113,18 @@ import {TuiBadge, TuiSensitive, TuiSwitch} from '@taiga-ui/kit';
 @Component({
     imports: [FormsModule, TuiBadge, TuiButton, TuiLabel, TuiSensitive, TuiSwitch],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {
     protected sensitive = true;
+}
+```
+
+**CSS:**
+```css
+.amount {
+    margin-inline-start: 0.5rem;
 }
 ```

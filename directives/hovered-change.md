@@ -11,7 +11,7 @@
 
 **Template:**
 ```html
-<button tuiButton type="button" class="tui-space_bottom-5" (tuiHoveredChange)="onHovered($event)" > Hover to reveal hidden text! </button>
+<button tuiButton type="button" (tuiHoveredChange)="onHovered($event)" > Hover to reveal hidden text! </button>
 <p> Hidden Text Appears Here: <span class="text-style" [class.hidden]="!hovered" > You Just Hovered Over The Button! </span>
 </p>
 ```
@@ -49,5 +49,9 @@ export default class Example {
 
 .hidden {
     display: none;
+}
+
+button {
+    margin-block-end: 1.25rem;
 }
 ```

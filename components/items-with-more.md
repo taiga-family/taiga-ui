@@ -8,7 +8,7 @@ Component to hide overflown items behind custom content. Resize the screen to se
 ### Example
 
 ```html
-<tui-items-with-more [itemsLimit]="itemsLimit" [linesLimit]="linesLimit" [required]="required" [side]="side" > @for (item of items; track item) { <span *tuiItem tuiChip class="tui-space_right-2 tui-space_vertical-1" > {{ item }} </span> } <span *tuiMore class="tui-space_right-2 tui-space_vertical-1" >
+<tui-items-with-more [itemsLimit]="itemsLimit" [linesLimit]="linesLimit" [required]="required" [side]="side" > @for (item of items; track item) { <span *tuiItem tuiChip class="item" > {{ item }} </span> } <span *tuiMore class="item" >
 <span appearance="secondary" tuiChip > and now! </span>
 </span>
 </tui-items-with-more>
@@ -31,7 +31,7 @@ Hiding excessive items and showing text.
 
 **Template:**
 ```html
-<tui-items-with-more [required]="required"> @for (item of items; track item) { <span *tuiItem appearance="neutral" size="s" tuiChip class="tui-space_right-1" > {{ item }} </span> } <ng-template let-index tuiMore > and {{ getRemaining(index) }} more </ng-template>
+<tui-items-with-more [required]="required"> @for (item of items; track item) { <span *tuiItem appearance="neutral" size="s" tuiChip > {{ item }} </span> } <ng-template let-index tuiMore > and {{ getRemaining(index) }} more </ng-template>
 </tui-items-with-more>
 ```
 
@@ -46,6 +46,7 @@ import {TuiChip, TuiItemsWithMore} from '@taiga-ui/kit';
 @Component({
     imports: [TuiChip, TuiItem, TuiItemsWithMore],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -61,6 +62,13 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+span {
+    margin-inline-end: 0.25rem;
+}
+```
+
 #### Dropdown
 
 Putting extra items in a dropdown.
@@ -72,7 +80,7 @@ Putting extra items in a dropdown.
 <button appearance="outline-grayscale" size="m" tuiButton tuiDropdownAlign="end" tuiDropdownAuto type="button" class="item" [tuiDropdown]="dropdown" > More <div tuiBadge>{{ items.length - lastIndex - 1 }}</div>
 </button>
 <ng-template #dropdown>
-<tui-data-list size="l"> @for (item of items; track item) { @if ($index > lastIndex) { <button tuiOption type="button" (click)="value[$index] = !value[$index]" > {{ item }} <tui-icon icon="@tui.check" class="tui-space_left-2" [class._hidden]="!value[$index]" />
+<tui-data-list size="l"> @for (item of items; track item) { @if ($index > lastIndex) { <button tuiOption type="button" (click)="value[$index] = !value[$index]" > {{ item }} <tui-icon icon="@tui.check" [class._hidden]="!value[$index]" />
 </button> } } </tui-data-list>
 </ng-template>
 </ng-template>
@@ -125,6 +133,7 @@ export default class Example {
 }
 
 tui-icon {
+    margin-inline-start: 0.5rem;
     inline-size: 1rem;
     block-size: 1rem;
 }

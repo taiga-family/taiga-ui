@@ -11,8 +11,8 @@ Preview component allows to open modal for viewing some document and to work wit
 
 **Template:**
 ```html
-<div class="tui-space_bottom-2">With all features</div>
-<button size="m" tuiButton type="button" class="tui-space_bottom-4" (click)="show()" > Show preview </button>
+<div class="caption">With all features</div>
+<button size="m" tuiButton type="button" (click)="show()" > Show preview </button>
 <ng-template #preview let-preview >
 <tui-preview [initialScale]="1.0" [rotatable]="true" (tuiSwipe)="onSwipe($event)" >
 <tui-preview-title>{{ titles[index] }}</tui-preview-title>
@@ -112,13 +112,21 @@ export default class Example {
 .polymorpheus {
     padding: 2.5rem 10.375rem;
 }
+
+.caption {
+    margin-block-end: 0.5rem;
+}
+
+[tuiButton] {
+    margin-block-end: 1rem;
+}
 ```
 
 #### Preview with directive
 
 **Template:**
 ```html
-<button size="m" tuiButton type="button" class="tui-space_bottom-4" (click)="open = !open" > Show preview </button>
+<button size="m" tuiButton type="button" (click)="open = !open" > Show preview </button>
 <ng-template [(tuiPreviewDialog)]="open">
 <tui-preview>
 <tui-preview-title>{{ titles[index] }}</tui-preview-title>
@@ -140,6 +148,7 @@ import {TuiPreview} from '@taiga-ui/kit';
 @Component({
     imports: [TuiButton, TuiPreview],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -156,11 +165,18 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+[tuiButton] {
+    margin-block-end: 1rem;
+}
+```
+
 #### Simple mode
 
 **Template:**
 ```html
-<button size="m" tuiButton type="button" class="tui-space_bottom-4" (click)="show()" > Show simple preview </button>
+<button size="m" tuiButton type="button" (click)="show()" > Show simple preview </button>
 <ng-template #preview let-preview >
 <tui-preview [rotatable]="false" [zoomable]="false" >
 <iframe allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1" title="Youtube" class="content" ></iframe>
@@ -201,13 +217,17 @@ export default class Example {
     inline-size: 80%;
     block-size: 80%;
 }
+
+[tuiButton] {
+    margin-block-end: 1rem;
+}
 ```
 
 #### With loading and unavailable image
 
 **Template:**
 ```html
-<button size="m" tuiButton type="button" class="tui-space_bottom-4" (click)="show()" > Show preview </button>
+<button size="m" tuiButton type="button" (click)="show()" > Show preview </button>
 <ng-template #preview let-preview >
 <tui-preview [rotatable]="!(contentUnavailable$ | async)" [zoomable]="!(contentUnavailable$ | async) && !(loading$ | async)" >
 <tui-preview-title>{{ title$ | async }}</tui-preview-title>
@@ -324,5 +344,9 @@ export default class Example {
 
 .t-loader {
     inline-size: 4rem;
+}
+
+[tuiButton] {
+    margin-block-end: 1rem;
 }
 ```

@@ -15,7 +15,7 @@ Adds 'px' to a number
 ```html
 '{{ px }}' = px(value); <form [formGroup]="parametersForm">
 <div class="parameters">
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <label tuiLabel>value</label>
 <input formControlName="value" tuiInputNumber />
 </tui-textfield>
@@ -57,6 +57,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### getCurrencySymbol
@@ -67,7 +71,7 @@ Returns a currency symbol from its three letter code or ISO 4217
 ```html
 {{ currency }} = getCurrencySymbol(currency); <form [formGroup]="parametersForm">
 <div class="parameters">
-<tui-textfield tuiChevron class="tui-space_top-2" >
+<tui-textfield tuiChevron>
 <label tuiLabel>currency</label>
 <input formControlName="currency" tuiSelect />
 <tui-data-list-wrapper *tuiDropdown [items]="items" />
@@ -130,6 +134,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### formatNumber
@@ -140,19 +148,19 @@ Formats a number with separators
 ```html
 '{{ formattedNumber }}' = tuiFormatNumber(value, precision, decimalSeparator, thousandSeparator); <form [formGroup]="parametersForm">
 <div class="parameters">
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <input formControlName="value" tuiInput />
 <label tuiLabel>value</label>
 </tui-textfield>
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <input formControlName="precision" tuiInput />
 <label tuiLabel>precision</label>
 </tui-textfield>
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <input formControlName="decimalSeparator" tuiInput />
 <label tuiLabel>decimalSeparator</label>
 </tui-textfield>
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <input formControlName="thousandSeparator" tuiInput />
 <label tuiLabel>thousandSeparator</label>
 </tui-textfield>
@@ -202,5 +210,9 @@ export default class Example {
 .parameters {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
+}
+
+tui-textfield {
+    margin-block-start: 0.5rem;
 }
 ```

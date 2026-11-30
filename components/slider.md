@@ -24,6 +24,30 @@ Taiga UI styling of native html tag `'">` to choose a value from a limited range
 | [segments] | `number[] \| number` |  |
 | [style.--tui-thumb-size.px] | `number` | size of thumb |
 
+```ts
+import {Component, signal} from '@angular/core';
+import {form, FormField, max, min} from '@angular/forms/signals';
+import {TuiSlider} from '@taiga-ui/core';
+
+@Component({
+  selector: 'app',
+  imports: [FormField, TuiSlider],
+  template: `
+    <input
+      [formField]="volume"
+      tuiSlider
+      type="range"
+    />
+  `,
+})
+export class App {
+  protected readonly volume = form(signal(40), (path) => {
+    min(path, 10);
+    max(path, 100);
+  });
+}
+```
+
 ### Usage Examples
 
 #### Size
@@ -372,3 +396,13 @@ tui-dropdown[data-appearance] {
     }
 }
 ```
+
+With
+`[formField]`
+(Angular 22+), define the slider limits with
+`min()`
+and
+`max()`
+in the
+[form schema](https://angular.dev/guide/forms/signals/form-logic#associate-data-with-a-field-using-metadata)
+. Angular applies these limits to the native range input.

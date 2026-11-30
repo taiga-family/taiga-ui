@@ -16,7 +16,7 @@
 <label tuiLabel>Name</label>
 <input formControlName="name" tuiInput />
 </tui-textfield>
-<tui-textfield tuiChevron class="tui-space_vertical-3" >
+<tui-textfield tuiChevron>
 <label tuiLabel>Connection</label>
 <input tuiSelect [ngModelOptions]="{standalone: true}" [(ngModel)]="type" />
 <tui-data-list-wrapper *tuiDropdown [items]="items" />
@@ -57,6 +57,7 @@ import {TuiChevron, TuiDataListWrapper, TuiInputPhone, TuiSelect} from '@taiga-u
         TuiValidator,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -70,5 +71,12 @@ export default class Example {
     });
 
     protected readonly validator = Validators.email;
+}
+```
+
+**CSS:**
+```css
+[tuiChevron] {
+    margin-block: 0.75rem;
 }
 ```

@@ -2163,28 +2163,28 @@ It is an element on the bottom of screen to show actions by multiselect of some 
 <tui-opt-group>
 <button role="menuitem" tuiOption type="button" >
 <span>
-<tui-icon icon="@tui.send" class="tui-space_right-3" /> Send </span>
+<tui-icon icon="@tui.send" /> Send </span>
 </button>
 <button role="menuitem" tuiOption type="button" >
 <span>
-<tui-icon icon="@tui.trash" class="tui-space_right-3" /> Delete </span>
+<tui-icon icon="@tui.trash" /> Delete </span>
 </button>
 </tui-opt-group>
 <hr />
 <tui-opt-group>
 <button role="menuitem" tuiOption type="button" [disabled]="selected === items.length" (click)="control.setValue(items)" >
 <span>
-<tui-icon icon="@tui.layout-grid" class="tui-space_right-3" /> Select all </span>
+<tui-icon icon="@tui.layout-grid" /> Select all </span>
 </button>
 <button role="menuitem" tuiOption type="button" (click)="close()" >
 <span>
-<tui-icon icon="@tui.x" class="tui-space_right-3" /> Select none and close </span>
+<tui-icon icon="@tui.x" /> Select none and close </span>
 </button>
 </tui-opt-group>
 <hr />
 <tui-opt-group> @for (_ of '-'.repeat(5); track $index) { <button role="menuitem" tuiOption type="button" >
 <span>
-<tui-icon icon="@tui.star" class="tui-space_right-3" /> Action {{ $index + 1 }} </span>
+<tui-icon icon="@tui.star" /> Action {{ $index + 1 }} </span>
 </button> } </tui-opt-group>
 </tui-data-list>
 <div>
@@ -2229,6 +2229,7 @@ import {TuiActionBar, TuiFilter, TuiItemsWithMore} from '@taiga-ui/kit';
         TuiPopup,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -2260,6 +2261,13 @@ export default class Example {
         this.control.setValue([]);
         this.expanded = false;
     }
+}
+```
+
+**CSS:**
+```css
+tui-icon {
+    margin-inline-end: 0.75rem;
 }
 ```
 
@@ -2400,7 +2408,7 @@ Component for the main app header
 </div>
 </tui-app-bar>
 </section>
-<h3 class="tui-space_top-8">Android</h3>
+<h3 class="platform-heading">Android</h3>
 <section tuiPlatform="android">
 <tui-app-bar> Taiga UI <button tuiButton tuiSlot="end" type="button" > Action </button>
 </tui-app-bar>
@@ -2450,6 +2458,10 @@ tui-app-bar {
     box-shadow: var(--tui-shadow-small);
     inline-size: 20rem;
     margin-block-end: 1rem;
+}
+
+.platform-heading {
+    margin-block-start: 2rem;
 }
 ```
 
@@ -2522,7 +2534,7 @@ tui-app-bar {
 <tui-app-bar class="black">
 <button appearance="" tuiButton tuiSlot="start" type="button" > Cancel </button> Taiga UI <button appearance="" iconStart="@tui.settings" title="Settings" tuiIconButton tuiSlot="end" type="button" ></button>
 </tui-app-bar>
-<h3 class="tui-space_top-8">Centered Android</h3>
+<h3 class="platform-heading">Centered Android</h3>
 <section tuiPlatform="android">
 <tui-app-bar>
 <label tuiTitle>Taiga UI</label>
@@ -2599,6 +2611,10 @@ section tui-app-bar [tuiTitle] {
     inset: 50% auto auto 50%;
     transform: translate(-50%, -50%);
     text-align: center;
+}
+
+.platform-heading {
+    margin-block-start: 2rem;
 }
 ```
 
@@ -3116,10 +3132,10 @@ export default class Page {
 <input tuiInputNumber [max]="value.length - 1" [min]="0" [ngModel]="activeItemIndex" [step]="1" [tuiNumberFormat]="{precision: 0}" (ngModelChange)="onTextfieldChange($event)" />
 </tui-textfield>
 <div class="wrapper">
-<tui-arc-chart size="m" class="tui-space_right-4" [value]="value" [(activeItemIndex)]="activeItemIndex" > Total value </tui-arc-chart>
-<tui-arc-chart size="l" class="tui-space_right-4" [value]="value" [(activeItemIndex)]="activeItemIndex" > Total value <div>Label</div>
+<tui-arc-chart size="m" [value]="value" [(activeItemIndex)]="activeItemIndex" > Total value </tui-arc-chart>
+<tui-arc-chart size="l" [value]="value" [(activeItemIndex)]="activeItemIndex" > Total value <div>Label</div>
 </tui-arc-chart>
-<tui-arc-chart size="xl" class="tui-space_right-4" [value]="value" [(activeItemIndex)]="activeItemIndex" >
+<tui-arc-chart size="xl" [value]="value" [(activeItemIndex)]="activeItemIndex" >
 <span>{{ 123456 | tuiAmount: 'RUB' }}</span>
 <div>Not bad!</div>
 </tui-arc-chart>
@@ -3176,6 +3192,10 @@ export default class Example {
 
 .index-controller {
     max-inline-size: 20rem;
+}
+
+tui-arc-chart {
+    margin-inline-end: 1rem;
 }
 ```
 
@@ -3444,7 +3464,7 @@ section {
 
 **Template:**
 ```html
-@for (size of sizes; track size; let odd = $odd) { <tui-avatar-stack class="tui-space_vertical-4" [direction]="odd ? 'start' : 'end'" > @for (name of names; track name) { <div [round]="odd" [size]="size" [style.background]="name | tuiAutoColor" [tuiAvatar]="name | tuiInitials" ></div> } <div tuiAvatar [round]="odd" [size]="size" > 99+ </div>
+@for (size of sizes; track size; let odd = $odd) { <tui-avatar-stack [direction]="odd ? 'start' : 'end'"> @for (name of names; track name) { <div [round]="odd" [size]="size" [style.background]="name | tuiAutoColor" [tuiAvatar]="name | tuiInitials" ></div> } <div tuiAvatar [round]="odd" [size]="size" > 99+ </div>
 </tui-avatar-stack> }
 ```
 
@@ -3464,6 +3484,7 @@ import {
 @Component({
     imports: [TuiAutoColorPipe, TuiAvatar, TuiAvatarStack, TuiInitialsPipe],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -3478,6 +3499,13 @@ export default class Example {
         's',
         'xs',
     ];
+}
+```
+
+**CSS:**
+```css
+tui-avatar-stack {
+    margin-block: 1rem;
 }
 ```
 
@@ -4439,6 +4467,7 @@ import {TuiBadgeNotification} from '@taiga-ui/kit';
 @Component({
     imports: [TuiBadgeNotification, TuiDemo, TuiLabel],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Example {
@@ -4451,6 +4480,14 @@ export default class Example {
 
     protected size = this.sizeVariants[0]!;
     protected readonly examples = ['Basic', 'Custom color'];
+}
+```
+
+### CSS
+
+```css
+label {
+    margin-block: 0.75rem;
 }
 ```
 
@@ -5096,6 +5133,10 @@ export default class Page {
 ```less
 .chart {
     block-size: 12.5rem;
+}
+
+div {
+    margin-block-end: 1.5rem;
 }
 ```
 
@@ -6603,7 +6644,7 @@ Navigation element that shows a path from root page to the current
 **Template:**
 ```html
 <tui-breadcrumbs> @for (item of items; track item) { <a *tuiItem tuiLink [routerLink]="item.routerLink" > {{ item.caption }} </a> } </tui-breadcrumbs>
-<tui-breadcrumbs size="l" class="tui-space_top-2" > @for (item of items; track item) { <a *tuiItem tuiLink [routerLink]="item.routerLink" > {{ item.caption }} </a> } </tui-breadcrumbs>
+<tui-breadcrumbs size="l" class="large-breadcrumbs" > @for (item of items; track item) { <a *tuiItem tuiLink [routerLink]="item.routerLink" > {{ item.caption }} </a> } </tui-breadcrumbs>
 ```
 
 **TypeScript:**
@@ -6619,6 +6660,7 @@ import {TuiBreadcrumbs} from '@taiga-ui/kit';
 @Component({
     imports: [RouterLink, TuiBreadcrumbs, TuiItem, TuiLink],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -6642,6 +6684,13 @@ export default class Example {
             routerLinkActiveOptions: {exact: true},
         },
     ];
+}
+```
+
+**CSS:**
+```css
+.large-breadcrumbs {
+    margin-block-start: 0.5rem;
 }
 ```
 
@@ -9349,7 +9398,7 @@ export default class Example {
 <button appearance="secondary" size="m" tuiButton type="button" > Label </button>
 </footer>
 </div>
-<div appearance="floating" tuiCardLarge class="tui-space_top-4" >
+<div appearance="floating" tuiCardLarge class="floating-card" >
 <header tuiHeader>
 <h2 tuiTitle>Header</h2>
 <aside tuiAccessories>
@@ -9373,7 +9422,7 @@ export default class Example {
 <button appearance="secondary" size="m" tuiButton type="button" > Label </button>
 </footer>
 </div>
-<div appearance="floating" tuiCardLarge class="tui-space_top-4" >
+<div appearance="floating" tuiCardLarge class="floating-card" >
 <header tuiHeader>
 <h2 tuiTitle>Header</h2>
 <aside tuiAccessories>
@@ -9427,6 +9476,10 @@ section {
 
 [tuiLink].label {
     font: var(--tui-typography-body-l);
+}
+
+.floating-card {
+    margin-block-start: 1rem;
 }
 ```
 
@@ -10044,7 +10097,7 @@ export default class Example {}
 <button appearance="secondary" size="m" tuiButton type="button" > Label </button>
 </footer>
 </div>
-<div appearance="floating" tuiCardLarge="compact" class="tui-space_top-4" >
+<div appearance="floating" tuiCardLarge="compact" class="floating-card" >
 <header tuiHeader>
 <h2 tuiTitle> Compact <span tuiSubtitle>Radius: 16, padding: 20</span>
 </h2>
@@ -10065,7 +10118,7 @@ export default class Example {}
 <button appearance="secondary" size="m" tuiButton type="button" > Label </button>
 </footer>
 </div>
-<div appearance="floating" tuiCardLarge="compact" class="tui-space_top-4" >
+<div appearance="floating" tuiCardLarge="compact" class="floating-card" >
 <header tuiHeader="h6">
 <h2 tuiTitle> Compact <span tuiSubtitle>Radius: 16, padding: 16</span>
 </h2>
@@ -10089,10 +10142,18 @@ import {TuiCardLarge, TuiHeader} from '@taiga-ui/layout';
 @Component({
     imports: [TuiButton, TuiCardLarge, TuiHeader, TuiPlatform, TuiTitle],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {}
+```
+
+**CSS:**
+```css
+.floating-card {
+    margin-block-start: 1rem;
+}
 ```
 
 #### Map
@@ -12311,7 +12372,7 @@ Using with Angular forms: `boolean` is determinate and `null` is indeterminate s
 @if (currentQuestion < 2) { <p>{{ currentQuestion + 1 }}. {{ questionTitles[currentQuestion] }}</p>
 <form [formGroup]="form"> @for (option of questions[currentQuestion]; track option) { <label>
 <input size="s" tuiCheckbox type="checkbox" [formControlName]="$index" /> {{ option }} </label> } </form>
-<button size="s" tuiButton type="button" class="tui-space_top-4" (click)="nextQuestion()" > Next </button> } @else { <p><b>Your answers</b></p> @for (options of results; track options; let i = $index) { <div class="tui-space_top-4">
+<button size="s" tuiButton type="button" (click)="nextQuestion()" > Next </button> } @else { <p><b>Your answers</b></p> @for (options of results; track options; let i = $index) { <div>
 <p>{{ i + 1 }}. {{ questionTitles[i] }}</p> @for (question of questions[i]; track question; let j = $index) { <label>
 <input size="s" tuiCheckbox type="checkbox" [checked]="options[j]" /> {{ question }} </label> } </div> } }
 ```
@@ -12370,6 +12431,11 @@ label {
     align-items: center;
     gap: 0.5rem;
 }
+
+button,
+div {
+    margin-block-start: 1rem;
+}
 ```
 
 #### Example 4
@@ -12416,10 +12482,19 @@ import {TuiDemo} from '@demo/utils';
 @Component({
     imports: [TuiDemo],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Page {
     public readonly examples = ['Platforms', 'Decorative', 'Form', 'Customization'];
+}
+```
+
+### CSS
+
+```css
+div {
+    margin-block-end: 1rem;
 }
 ```
 
@@ -13705,6 +13780,7 @@ interface Country {
         TuiFilterByInputPipe,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class PageComponent extends Array {
@@ -13776,6 +13852,22 @@ export default class PageComponent extends Array {
 
     protected readonly handler = (item: Country): boolean =>
         item.id.charCodeAt(1) % 3 === 0;
+}
+```
+
+### CSS
+
+```css
+.mobile-notice {
+    margin-block-end: 0.5rem;
+}
+
+.details {
+    margin-block-start: 0;
+}
+
+.notice {
+    margin-block-start: 0.5rem;
 }
 ```
 
@@ -14081,10 +14173,11 @@ import {DemoRoute} from '@demo/routes';
 import {TuiDemo} from '@demo/utils';
 import {TuiButton, TuiDialogService, TuiNotificationService} from '@taiga-ui/core';
 import {TUI_CONFIRM, type TuiConfirmData} from '@taiga-ui/kit';
+import {TuiList} from '@taiga-ui/layout';
 import {switchMap} from 'rxjs';
 
 @Component({
-    imports: [TuiButton, TuiDemo],
+    imports: [TuiButton, TuiDemo, TuiList],
     templateUrl: './index.html',
     changeDetection,
 })
@@ -14957,11 +15050,11 @@ export default class Example {
 <label tuiLabel>1 Rub = (Y) Euros</label>
 </tui-textfield>
 </div>
-<ul class="exchange tui-list tui-list_large">
-<li class="tui-list__item">
+<ul tuiList="l" class="exchange" >
+<li>
 <span>{{ moneyValue / dollar | tuiAmount: 'USD' }}</span>
 </li>
-<li class="tui-list__item">
+<li>
 <span>{{ moneyValue / euro | tuiAmount: 'EUR' }}</span>
 </li>
 </ul>
@@ -15000,6 +15093,7 @@ import {
     TuiInput,
 } from '@taiga-ui/core';
 import {TuiDataListDropdownManager, TuiInputDateRange} from '@taiga-ui/kit';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
     imports: [
@@ -15013,6 +15107,7 @@ import {TuiDataListDropdownManager, TuiInputDateRange} from '@taiga-ui/kit';
         TuiGroup,
         TuiInput,
         TuiInputDateRange,
+        TuiList,
     ],
     templateUrl: './index.html',
     styleUrl: './index.css',
@@ -16273,7 +16368,7 @@ export default class Example {}
 
 **Template:**
 ```html
-<tui-elastic-container class="visible"> @for (_ of '-'.repeat(content); track $index) { <div class="tui-space_bottom-4">I'm content</div> } <button size="s" tuiButton type="button" class="tui-space_right-2" (click)="add()" > Add content </button>
+<tui-elastic-container class="visible"> @for (_ of '-'.repeat(content); track $index) { <div>I'm content</div> } <button size="s" tuiButton type="button" class="add" (click)="add()" > Add content </button>
 <button size="s" tuiButton type="button" (click)="remove()" > Remove content </button>
 </tui-elastic-container>
 ```
@@ -16311,6 +16406,14 @@ export default class Example {
 .visible {
     overflow: visible;
 }
+
+div {
+    margin-block-end: 1rem;
+}
+
+.add {
+    margin-inline-end: 0.5rem;
+}
 ```
 
 #### Example 4
@@ -16318,12 +16421,12 @@ export default class Example {
 **Template:**
 ```html
 <button size="s" tuiButton type="button" (click)="add()" > Add item </button>
-<tui-elastic-container class="tui-space_top-4"> @for (item of items; track item) { <div class="wrapper">
+<tui-elastic-container> @for (item of items; track item) { <div class="wrapper">
 <h3 class="title">
-<button appearance="secondary" size="s" tuiIconButton type="button" class="tui-space_right-2" [style.border-radius.%]="100" [tuiChevron]="item.expanded" (click)="item.expanded = !item.expanded" > Expand </button> Nested form <button appearance="flat" iconStart="@tui.trash" size="s" tuiIconButton type="button" class="remove" [style.border-radius.%]="100" (click)="remove($index)" > Remove </button>
+<button appearance="secondary" size="s" tuiIconButton type="button" class="expand" [style.border-radius.%]="100" [tuiChevron]="item.expanded" (click)="item.expanded = !item.expanded" > Expand </button> Nested form <button appearance="flat" iconStart="@tui.trash" size="s" tuiIconButton type="button" class="remove" [style.border-radius.%]="100" (click)="remove($index)" > Remove </button>
 </h3>
 <tui-expand [expanded]="item.expanded">
-<tui-textfield class="tui-space_top-4">
+<tui-textfield>
 <input tuiInput [(ngModel)]="item.value" />
 <label tuiLabel>Some input</label>
 </tui-textfield>
@@ -16392,6 +16495,15 @@ export default class Example {
 
 .remove {
     margin-inline-start: auto;
+}
+
+tui-elastic-container,
+tui-textfield {
+    margin-block-start: 1rem;
+}
+
+.expand {
+    margin-inline-end: 0.5rem;
 }
 ```
 
@@ -17920,7 +18032,7 @@ export default class Example {
 <form [formGroup]="form">
 <tui-filter formControlName="filters" [content]="content" [items]="items" />
 </form>
-<ng-template #content let-item > {{ item }} <tui-icon class="tui-space_left-2" [icon]="getItemIcon(item)" />
+<ng-template #content let-item > {{ item }} <tui-icon [icon]="getItemIcon(item)" />
 </ng-template>
 <div>
 <pre>Form value: {{ form.value | json }}</pre>
@@ -17980,15 +18092,19 @@ export default class Example {
 .tag {
     margin: 0 0.25rem 0.25rem 0;
 }
+
+tui-icon {
+    margin-inline-start: 0.5rem;
+}
 ```
 
 #### With all button
 
 **Template:**
 ```html
-<div class="tui-space_bottom-4">Choose a department:</div>
+<div class="prompt">Choose a department:</div>
 <div class="filters-with-all">
-<button appearance="outline-grayscale" size="m" tuiButton type="button" class="item tui-space_right-1 tui-space_bottom-1" [tuiAppearanceMode]="checked$ | async" (click)="toggleAll()" > All </button>
+<button appearance="outline-grayscale" size="m" tuiButton type="button" class="item" [tuiAppearanceMode]="checked$ | async" (click)="toggleAll()" > All </button>
 <tui-filter size="m" class="item" [items]="items" [ngModel]="model$ | async" (ngModelChange)="onModelChange($event)" />
 </div>
 ```
@@ -18055,6 +18171,15 @@ export default class Example {
 .item {
     display: inline;
     vertical-align: bottom;
+}
+
+.prompt {
+    margin-block-end: 1rem;
+}
+
+button {
+    margin-inline-end: 0.25rem;
+    margin-block-end: 0.25rem;
 }
 ```
 
@@ -19700,6 +19825,10 @@ export default class Page {
 .group {
     max-inline-size: 30.25rem;
 }
+
+.description {
+    margin-block-end: 0.75rem;
+}
 ```
 
 ---
@@ -20867,6 +20996,7 @@ import {TuiTooltip} from '@taiga-ui/kit';
         TuiTooltip,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Page {
@@ -20884,6 +21014,14 @@ export default class Page {
 
     protected value = '';
     protected filler = '';
+}
+```
+
+### CSS
+
+```css
+p {
+    margin-block-end: 0;
 }
 ```
 
@@ -21157,7 +21295,7 @@ export default class Example {
 
 **Template:**
 ```html
-<button size="m" tuiButton type="button" class="tui-space_bottom-4" (click)="open = !open" > Toggle dropdown </button>
+<button size="m" tuiButton type="button" (click)="open = !open" > Toggle dropdown </button>
 <form [formGroup]="card">
 <tui-input-card-group formControlName="meta" tuiTextfieldSize="m" [(open)]="open" >
 <tui-data-list *tuiDropdown size="l" >
@@ -21235,6 +21373,10 @@ export default class Example {
 
 .label {
     margin: 0 auto 0 0.75rem;
+}
+
+[tuiButton] {
+    margin-block-end: 1rem;
 }
 ```
 
@@ -21351,7 +21493,7 @@ export default class Example {
 
 **Template:**
 ```html
-<label tuiLabel class="tui-space_bottom-4" >
+<label tuiLabel>
 <input tuiSwitch type="checkbox" [ngModel]="showLabels()" (ngModelChange)="showLabels.set($event)" /> {{ showLabels() ? 'Hide labels' : 'Show labels' }} </label>
 <tui-input-card-group [formControl]="control" />
 ```
@@ -21380,6 +21522,7 @@ const texts = computed(() =>
 @Component({
     imports: [FormsModule, ReactiveFormsModule, TuiInputCardGroup, TuiLabel, TuiSwitch],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
     providers: [
         {
@@ -21395,6 +21538,13 @@ export default class Example {
         card: '558620******2158',
         expire: '12/25',
     });
+}
+```
+
+**CSS:**
+```css
+label {
+    margin-block-end: 1rem;
 }
 ```
 
@@ -21509,6 +21659,10 @@ export default class PageComponent {
 
 .card {
     background: #87ceeb;
+}
+
+div {
+    margin-block-end: 1.5rem;
 }
 ```
 
@@ -22920,6 +23074,7 @@ import {TuiInputDate} from '@taiga-ui/kit';
         TuiInputDate,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Example {
@@ -22949,6 +23104,14 @@ export default class Example {
     protected min = this.dates[0];
     protected max = this.dates[4];
     protected readonly handler = (item: TuiDay): boolean => item.dayOfWeek() > 4;
+}
+```
+
+### CSS
+
+```css
+[tuiNotification] {
+    margin-block-start: 0.5rem;
 }
 ```
 
@@ -24288,6 +24451,7 @@ import {TuiInputDateTime, TuiTimeFormat} from '@taiga-ui/kit';
         TuiTimeFormat,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Example {
@@ -24332,6 +24496,14 @@ export default class Example {
 }
 ```
 
+### CSS
+
+```css
+.notice {
+    margin-block-start: 0.5rem;
+}
+```
+
 ---
 # components/InputFiles
 - **Package**: `KIT`
@@ -24345,7 +24517,7 @@ An input for uploading one or several files using native input file capabilities
 <label [tuiInputFiles]="size">
 <input #validator="tuiInputFilesValidator" tuiInputFiles [accept]="accept" [formControl]="control" [invalid]="controlDoc.invalid" [maxFileSize]="maxFileSize" [multiple]="multiple" [tuiDisabled]="controlDoc.disabled" (reject)="updateRejected($event); reject.emitEvent($event)" />
 </label>
-<tui-files class="tui-space_top-2" [max]="maxFilesCount" [(expanded)]="expanded" > @for (file of files$ | async; track file) { <tui-file *tuiItem [file]="file" [showDelete]="showDelete" [showSize]="showSize" [size]="size" (remove)="removeFile(file); remove.emitEvent($event)" /> } @for (file of rejected; track file) { <tui-file *tuiItem state="error" [file]="(file | tuiFileRejected: validator | async) || file" [showDelete]="showDelete" [showSize]="showSize" [size]="size" (remove)="removeFile(file); remove.emitEvent($event)" /> } </tui-files>
+<tui-files [max]="maxFilesCount" [(expanded)]="expanded" > @for (file of files$ | async; track file) { <tui-file *tuiItem [file]="file" [showDelete]="showDelete" [showSize]="showSize" [size]="size" (remove)="removeFile(file); remove.emitEvent($event)" /> } @for (file of rejected; track file) { <tui-file *tuiItem state="error" [file]="(file | tuiFileRejected: validator | async) || file" [showDelete]="showDelete" [showSize]="showSize" [size]="size" (remove)="removeFile(file); remove.emitEvent($event)" /> } </tui-files>
 ```
 
 ### API - Inputs
@@ -24396,7 +24568,7 @@ Selecting one file at a time
 ```html
 @if (!control.value) { <label tuiInputFiles>
 <input accept="image/*" tuiInputFiles [formControl]="control" />
-</label> } <tui-files class="tui-space_top-1"> @if (control.value | tuiFileRejected: {accept: 'image/*'} | async; as file) { <tui-file state="error" [file]="file" (remove)="removeFile()" /> } @if (loadedFiles$ | async; as file) { <tui-file size="l" [file]="file" (remove)="removeFile()" /> } @if (failedFiles$ | async; as file) { <tui-file state="error" [file]="file" (remove)="removeFile()" /> } @if (loadingFiles$ | async; as file) { <tui-file state="loading" [file]="file" (remove)="removeFile()" /> } </tui-files>
+</label> } <tui-files> @if (control.value | tuiFileRejected: {accept: 'image/*'} | async; as file) { <tui-file state="error" [file]="file" (remove)="removeFile()" /> } @if (loadedFiles$ | async; as file) { <tui-file size="l" [file]="file" (remove)="removeFile()" /> } @if (failedFiles$ | async; as file) { <tui-file state="error" [file]="file" (remove)="removeFile()" /> } @if (loadingFiles$ | async; as file) { <tui-file state="loading" [file]="file" (remove)="removeFile()" /> } </tui-files>
 ```
 
 **TypeScript:**
@@ -24412,6 +24584,7 @@ import {finalize, map, type Observable, of, Subject, switchMap, timer} from 'rxj
 @Component({
     imports: [AsyncPipe, ReactiveFormsModule, TuiFiles],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -24457,6 +24630,13 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+tui-files {
+    margin-block-start: 0.25rem;
+}
+```
+
 #### Multiple
 
 Selecting and processing multiple files at once
@@ -24466,7 +24646,7 @@ Selecting and processing multiple files at once
 <label tuiInputFiles>
 <input #validator="tuiInputFilesValidator" accept="image/*" tuiInputFiles [formControl]="control" [multiple]="true" (reject)="onReject($event)" />
 </label>
-<tui-files class="tui-space_top-1"> @for (file of accepted$ | async; track file) { <tui-file [file]="file" (remove)="onRemove(file)" /> } @for (file of rejected; track file) { <tui-file state="error" [file]="(file | tuiFileRejected: validator | async) || file" (remove)="onRemove(file)" /> } </tui-files>
+<tui-files> @for (file of accepted$ | async; track file) { <tui-file [file]="file" (remove)="onRemove(file)" /> } @for (file of rejected; track file) { <tui-file state="error" [file]="(file | tuiFileRejected: validator | async) || file" (remove)="onRemove(file)" /> } </tui-files>
 <tui-error [formControl]="control" [order]="['maxLength']" />
 ```
 
@@ -24490,6 +24670,7 @@ import {map} from 'rxjs';
 @Component({
     imports: [AsyncPipe, ReactiveFormsModule, TuiError, TuiFiles],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -24523,6 +24704,13 @@ export function maxFilesLength(maxLength: number): ValidatorFn {
                   ),
               }
             : null;
+}
+```
+
+**CSS:**
+```css
+tui-files {
+    margin-block-start: 0.25rem;
 }
 ```
 
@@ -24673,9 +24861,9 @@ Customizing drop area
 </div>
 <div class="types">PNG, JPG, JPEG, PNG, etc</div> } </ng-template>
 </label>
-<tui-files class="tui-space_top-4">
+<tui-files>
 <tui-file [file]="file" [leftContent]="content" >
-<span class="tui-text_body-s-2">file is on checking</span>
+<span>file is on checking</span>
 </tui-file>
 </tui-files>
 <ng-template #content>
@@ -24716,6 +24904,14 @@ export default class Example {
     color: var(--tui-text-secondary);
     font-size: 0.6875rem;
 }
+
+tui-files {
+    margin-block-start: 1rem;
+}
+
+span {
+    font: var(--tui-typography-ui-s);
+}
 ```
 
 #### Camera capture
@@ -24726,7 +24922,7 @@ The capture attribute works only on mobile browsers
 ```html
 @if (!control.value) { <label tuiInputFiles>
 <input accept="image/*" capture="user" title="Choose files (no limits)" tuiInputFiles [formControl]="control" />
-</label> } <tui-files class="tui-space_top-1"> @if (control.valueChanges | async; as file) { <tui-file [file]="file" (remove)="removeFile()" /> } </tui-files>
+</label> } <tui-files> @if (control.valueChanges | async; as file) { <tui-file [file]="file" (remove)="removeFile()" /> } </tui-files>
 ```
 
 **TypeScript:**
@@ -24741,6 +24937,7 @@ import {type TuiFileLike, TuiFiles} from '@taiga-ui/kit';
 @Component({
     imports: [AsyncPipe, ReactiveFormsModule, TuiFiles],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -24753,6 +24950,13 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+tui-files {
+    margin-block-start: 0.25rem;
+}
+```
+
 #### Model
 
 Using template driven forms
@@ -24762,7 +24966,7 @@ Using template driven forms
 <label tuiInputFiles>
 <input #validator="tuiInputFilesValidator" accept="image/*" tuiInputFiles [multiple]="true" [ngModel]="files" (ngModelChange)="onChange($event)" (reject)="onReject($event)" />
 </label>
-<tui-files class="tui-space_top-1"> @for (file of rejected; track file) { <tui-file state="error" [file]="(file | tuiFileRejected: validator | async) || file" (remove)="onRemove(file)" /> } @for (file of files; track file) { <tui-file state="normal" [file]="file" (remove)="onRemove(file)" /> } </tui-files>
+<tui-files> @for (file of rejected; track file) { <tui-file state="error" [file]="(file | tuiFileRejected: validator | async) || file" (remove)="onRemove(file)" /> } @for (file of files; track file) { <tui-file state="normal" [file]="file" (remove)="onRemove(file)" /> } </tui-files>
 ```
 
 **TypeScript:**
@@ -24777,6 +24981,7 @@ import {TuiFiles} from '@taiga-ui/kit';
 @Component({
     imports: [AsyncPipe, FormsModule, TuiFiles],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -24799,6 +25004,13 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+tui-files {
+    margin-block-start: 0.25rem;
+}
+```
+
 #### Accept
 
 Uploading files with accept attribute containing multiple extensions separated by spaces
@@ -24808,7 +25020,7 @@ Uploading files with accept attribute containing multiple extensions separated b
 <label tuiInputFiles>
 <input #validator="tuiInputFilesValidator" tuiInputFiles [formControl]="control" [multiple]="true" (reject)="onReject($event)" />
 </label>
-<tui-files class="tui-space_top-1"> @for (file of accepted$ | async; track file) { <tui-file [file]="file" (remove)="onRemove(file)" /> } @for (file of rejected; track file) { <tui-file state="error" [file]="(file | tuiFileRejected: validator | async) || file" (remove)="onRemove(file)" /> } </tui-files>
+<tui-files> @for (file of accepted$ | async; track file) { <tui-file [file]="file" (remove)="onRemove(file)" /> } @for (file of rejected; track file) { <tui-file state="error" [file]="(file | tuiFileRejected: validator | async) || file" (remove)="onRemove(file)" /> } </tui-files>
 ```
 
 **TypeScript:**
@@ -24825,6 +25037,7 @@ import {map, startWith} from 'rxjs';
     standalone: true,
     imports: [AsyncPipe, ReactiveFormsModule, TuiFiles],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
     providers: [
@@ -24859,6 +25072,13 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+tui-files {
+    margin-block-start: 0.25rem;
+}
+```
+
 
 ### TypeScript
 
@@ -24875,6 +25095,7 @@ import {map} from 'rxjs';
 @Component({
     imports: [ReactiveFormsModule, TuiDemo, TuiDocControl, TuiFiles],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class PageComponent {
@@ -24931,6 +25152,14 @@ export default class PageComponent {
         this.control.setValue(null);
         this.multiple = multiple;
     }
+}
+```
+
+### CSS
+
+```css
+tui-files {
+    margin-block-start: 0.5rem;
 }
 ```
 
@@ -25222,6 +25451,12 @@ export default class Example {
 
 **CSS:**
 ```css
+.task {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
 .task:first-child input:not(:placeholder-shown) {
     text-decoration: underline;
     text-align: center;
@@ -26217,6 +26452,7 @@ import {TuiInputNumber} from '@taiga-ui/kit';
         TuiNumberFormat,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -26261,6 +26497,14 @@ export default class PageComponent {
             }),
         },
     };
+}
+```
+
+### CSS
+
+```css
+.note {
+    margin-block-end: 0;
 }
 ```
 
@@ -26978,6 +27222,7 @@ import {getCountries} from 'libphonenumber-js';
         TuiTooltip,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
     providers: [
         tuiInputPhoneInternationalOptionsProvider({
@@ -27018,6 +27263,22 @@ export default class PageComponent {
         'Customize separator',
         'Use phone format helpers',
     ];
+}
+```
+
+### CSS
+
+```css
+.details {
+    margin-block-start: 0;
+}
+
+.note {
+    margin-block-end: 0;
+}
+
+.notice {
+    margin-block-start: 1rem;
 }
 ```
 
@@ -27504,6 +27765,7 @@ import {PolymorpheusComponent, type PolymorpheusContent} from '@taiga-ui/polymor
         TuiTitle,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class PageComponent {
@@ -27573,6 +27835,14 @@ export default class PageComponent {
     protected keySteps: TuiKeySteps | null = null;
     protected content = this.contentVariants[0]!;
     protected thumbSize = 12;
+}
+```
+
+### CSS
+
+```css
+.note {
+    margin-block-end: 0;
 }
 ```
 
@@ -27869,6 +28139,7 @@ import {TuiInputSlider} from '@taiga-ui/kit';
         TuiTitle,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class PageComponent {
@@ -27908,6 +28179,14 @@ export default class PageComponent {
         'KeySteps',
         'Quantum',
     ];
+}
+```
+
+### CSS
+
+```css
+.note {
+    margin-block-end: 0;
 }
 ```
 
@@ -28451,6 +28730,7 @@ import {TuiInputTime, TuiTimeFormat} from '@taiga-ui/kit';
         TuiTimeFormat,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class PageComponent {
@@ -28492,6 +28772,23 @@ export default class PageComponent {
     protected accept: readonly TuiTime[] = this.acceptVariants[0];
     protected prefix = '';
     protected postfix = '';
+}
+```
+
+### CSS
+
+```css
+.note {
+    margin-block-end: 0;
+}
+
+.details {
+    margin-block-start: 0;
+}
+
+.picker-description {
+    margin-block-start: 0;
+    margin-block-end: 0;
 }
 ```
 
@@ -28972,7 +29269,7 @@ Component to hide overflown items behind custom content. Resize the screen to se
 ### Example
 
 ```html
-<tui-items-with-more [itemsLimit]="itemsLimit" [linesLimit]="linesLimit" [required]="required" [side]="side" > @for (item of items; track item) { <span *tuiItem tuiChip class="tui-space_right-2 tui-space_vertical-1" > {{ item }} </span> } <span *tuiMore class="tui-space_right-2 tui-space_vertical-1" >
+<tui-items-with-more [itemsLimit]="itemsLimit" [linesLimit]="linesLimit" [required]="required" [side]="side" > @for (item of items; track item) { <span *tuiItem tuiChip class="item" > {{ item }} </span> } <span *tuiMore class="item" >
 <span appearance="secondary" tuiChip > and now! </span>
 </span>
 </tui-items-with-more>
@@ -28995,7 +29292,7 @@ Hiding excessive items and showing text.
 
 **Template:**
 ```html
-<tui-items-with-more [required]="required"> @for (item of items; track item) { <span *tuiItem appearance="neutral" size="s" tuiChip class="tui-space_right-1" > {{ item }} </span> } <ng-template let-index tuiMore > and {{ getRemaining(index) }} more </ng-template>
+<tui-items-with-more [required]="required"> @for (item of items; track item) { <span *tuiItem appearance="neutral" size="s" tuiChip > {{ item }} </span> } <ng-template let-index tuiMore > and {{ getRemaining(index) }} more </ng-template>
 </tui-items-with-more>
 ```
 
@@ -29010,6 +29307,7 @@ import {TuiChip, TuiItemsWithMore} from '@taiga-ui/kit';
 @Component({
     imports: [TuiChip, TuiItem, TuiItemsWithMore],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -29025,6 +29323,13 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+span {
+    margin-inline-end: 0.25rem;
+}
+```
+
 #### Dropdown
 
 Putting extra items in a dropdown.
@@ -29036,7 +29341,7 @@ Putting extra items in a dropdown.
 <button appearance="outline-grayscale" size="m" tuiButton tuiDropdownAlign="end" tuiDropdownAuto type="button" class="item" [tuiDropdown]="dropdown" > More <div tuiBadge>{{ items.length - lastIndex - 1 }}</div>
 </button>
 <ng-template #dropdown>
-<tui-data-list size="l"> @for (item of items; track item) { @if ($index > lastIndex) { <button tuiOption type="button" (click)="value[$index] = !value[$index]" > {{ item }} <tui-icon icon="@tui.check" class="tui-space_left-2" [class._hidden]="!value[$index]" />
+<tui-data-list size="l"> @for (item of items; track item) { @if ($index > lastIndex) { <button tuiOption type="button" (click)="value[$index] = !value[$index]" > {{ item }} <tui-icon icon="@tui.check" [class._hidden]="!value[$index]" />
 </button> } } </tui-data-list>
 </ng-template>
 </ng-template>
@@ -29089,6 +29394,7 @@ export default class Example {
 }
 
 tui-icon {
+    margin-inline-start: 0.5rem;
     inline-size: 1rem;
     block-size: 1rem;
 }
@@ -29325,6 +29631,7 @@ import {TuiChip, TuiItemsWithMore} from '@taiga-ui/kit';
 @Component({
     imports: [TuiChip, TuiDemo, TuiItemsWithMore],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Page {
@@ -29339,6 +29646,15 @@ export default class Page {
     protected required = this.requiredVariants[0]!;
     protected itemsLimit = this.itemsLimitVariants[0]!;
     protected linesLimit = this.linesLimitVariants[0]!;
+}
+```
+
+### CSS
+
+```css
+.item {
+    margin-inline-end: 0.5rem;
+    margin-block: 0.25rem;
 }
 ```
 
@@ -30132,7 +30448,7 @@ Label is used to show text related to textfields, checkboxes, toggles and radio 
 <span tuiTitle> Taiga UI <span tuiSubtitle>Angular UI Kit for awesome people</span>
 </span>
 </label>
-<label tuiLabel class="tui-space_vertical-2" >
+<label tuiLabel>
 <input formControlName="testValue2" tuiCheckbox type="checkbox" />
 <span tuiTitle>
 <span> ng-polymorpheus&nbsp; <tui-icon tuiTooltip="Our first open-source project" />
@@ -30160,6 +30476,7 @@ import {TuiTooltip} from '@taiga-ui/kit';
 @Component({
     imports: [ReactiveFormsModule, TuiCheckbox, TuiIcon, TuiLabel, TuiTitle, TuiTooltip],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -30172,6 +30489,14 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+form {
+    display: grid;
+    gap: 0.5rem;
+}
+```
+
 #### Small size
 
 **Template:**
@@ -30181,7 +30506,7 @@ export default class Example {
 <input formControlName="value" size="s" tuiRadio type="radio" value="taiga" />
 <small>Taiga UI</small>
 </label>
-<label tuiLabel class="tui-space_vertical-2" >
+<label tuiLabel>
 <input formControlName="value" size="s" tuiRadio type="radio" value="polymorpheus" />
 <small>ng-polymorpheus</small>
 </label>
@@ -30203,11 +30528,20 @@ import {TuiLabel, TuiRadio} from '@taiga-ui/core';
 @Component({
     imports: [ReactiveFormsModule, TuiLabel, TuiRadio],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {
     protected form = new FormGroup({value: new FormControl()});
+}
+```
+
+**CSS:**
+```css
+form {
+    display: grid;
+    gap: 0.5rem;
 }
 ```
 
@@ -30218,17 +30552,17 @@ export default class Example {
 <form [formGroup]="form">
 <label tuiLabel>
 <input formControlName="testValue1" tuiSwitch type="checkbox" /> Taiga UI </label>
-<label tuiLabel class="tui-space_vertical-2" >
+<label tuiLabel>
 <input formControlName="testValue2" tuiSwitch type="checkbox" /> ng-polymorpheus </label>
 <label tuiLabel>
 <input formControlName="testValue3" tuiSwitch type="checkbox" /> ng-dompurify </label>
 </form>
-<form class="tui-space_top-4" [formGroup]="form" >
+<form [formGroup]="form">
 <label tuiLabel>
 <input formControlName="testValue1" size="s" tuiSwitch type="checkbox" />
 <small>Taiga UI</small>
 </label>
-<label tuiLabel class="tui-space_vertical-2" >
+<label tuiLabel>
 <input formControlName="testValue2" size="s" tuiSwitch type="checkbox" />
 <small>ng-polymorpheus</small>
 </label>
@@ -30251,6 +30585,7 @@ import {TuiSwitch} from '@taiga-ui/kit';
 @Component({
     imports: [ReactiveFormsModule, TuiLabel, TuiSwitch],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -30263,6 +30598,18 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+form {
+    display: grid;
+    gap: 0.5rem;
+}
+
+form + form {
+    margin-block-start: 1rem;
+}
+```
+
 #### Textfield
 
 **Template:**
@@ -30272,7 +30619,7 @@ export default class Example {
 <input formControlName="value" tuiInput />
 </tui-textfield>
 </label>
-<tui-textfield class="tui-space_top-4">
+<tui-textfield class="field">
 <label tuiLabel>Or inside textfield</label>
 <input formControlName="value" tuiInput />
 </tui-textfield>
@@ -30290,11 +30637,19 @@ import {TuiInput} from '@taiga-ui/core';
 @Component({
     imports: [ReactiveFormsModule, TuiInput],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {
     protected form = new FormGroup({value: new FormControl('Input value')});
+}
+```
+
+**CSS:**
+```css
+.field {
+    margin-block-start: 1rem;
 }
 ```
 
@@ -30981,7 +31336,7 @@ export default class Example {
 <tui-axes class="axes" [horizontalLines]="3" [verticalLines]="5" >
 <tui-line-chart [height]="200" [tuiHintContent]="hint" [value]="value" [width]="400" [x]="0" [y]="0" />
 </tui-axes>
-<tui-axes class="axes tui-space_top-10" [horizontalLines]="2" [verticalLines]="4" >
+<tui-axes class="axes secondary-chart" [horizontalLines]="2" [verticalLines]="4" >
 <tui-line-chart tuiHintAppearance="error" [dots]="true" [height]="200" [tuiHintContent]="hintContent" [value]="singleValue" [width]="400" [x]="0" [y]="0" />
 </tui-axes>
 <ng-template #hintContent let-index="index" let-value >
@@ -31031,6 +31386,10 @@ export default class Example {
     block-size: 12.5rem;
     inline-size: 25rem;
     color: #bc71c9;
+}
+
+.secondary-chart {
+    margin-block-start: 2.5rem;
 }
 ```
 
@@ -31233,7 +31592,7 @@ Component cuts overflown text with "..." and shows it by hover
 <div class="island">
 <tui-line-clamp [content]="daenerys" [lineHeight]="20" [linesLimit]="2" />
 </div>
-<div tuiNotification class="tui-space_bottom-4" > Use <code>white-space: nowrap</code> to expand to the right </div>
+<div tuiNotification> Use <code>white-space: nowrap</code> to expand to the right </div>
 <div class="island">
 <tui-line-clamp [content]="mormont" [lineHeight]="20" [linesLimit]="1" />
 </div>
@@ -31248,7 +31607,7 @@ Component cuts overflown text with "..." and shows it by hover
 <ng-template #content>
 <span appearance="negative" size="xxs" tuiChip > DRAFT </span> Davis, Julia </ng-template>
 </div>
-<div class="tui-space_bottom-4">
+<div class="preview">
 <tui-line-clamp [content]="value()" [linesLimit]="2" /> @if (!value()) { <button size="s" tuiButton type="button" (click)="update()" > Load dynamic value </button> } </div> @if (value$ | async; as value) { <div class="wrapper">
 <div class="result">
 <div class="content">
@@ -31335,6 +31694,11 @@ export default class Example {
         padding: 0 1rem;
     }
 }
+
+.preview,
+[tuiNotification] {
+    margin-block-end: 1rem;
+}
 ```
 
 #### Expanding
@@ -31343,7 +31707,7 @@ export default class Example {
 ```html
 <div class="island">
 <tui-line-clamp content="Daenerys of the House Targaryen, the First of Her Name, The Unburnt, Queen of the Andals, the Rhoynar and the First Men, Queen of Meereen, Khaleesi of the Great Grass Sea, Protector of the Realm, Lady Regent of the Seven Kingdoms, Breaker of Chains and Mother of Dragons" class="clamp" [linesLimit]="linesLimit" />
-<button tuiButton type="button" class="tui-space_top-4" (click)="toggle()" > Toggle </button>
+<button tuiButton type="button" (click)="toggle()" > Toggle </button>
 </div>
 ```
 
@@ -31386,6 +31750,10 @@ export default class Example {
 
 .clamp {
     pointer-events: none;
+}
+
+button {
+    margin-block-start: 1rem;
 }
 ```
 
@@ -31847,7 +32215,7 @@ div {
 
 **Template:**
 ```html
-<button tuiButton type="button" class="tui-space_bottom-4" (click)="toggle()" > Toggle is overflown: {{ hasOverflownContent() }} </button>
+<button tuiButton type="button" (click)="toggle()" > Toggle is overflown: {{ hasOverflownContent() }} </button>
 <tui-line-clamp [content]="content" [lineHeight]="33" [linesLimit]="linesLimit" (overflownChange)="hasOverflownContent.set($event)" />
 <ng-template #content>
 <div [style.font-size.px]="24" [style.line-height.px]="33" > Daenerys of the House Targaryen, the First of Her Name, The Unburnt, Queen of the Andals, the Rhoynar and the First Men, Queen of Meereen, Khaleesi </div>
@@ -31865,6 +32233,7 @@ import {TuiLineClamp} from '@taiga-ui/kit';
 @Component({
     imports: [TuiButton, TuiLineClamp],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -31879,6 +32248,13 @@ export default class Example {
     private get collapsed(): boolean {
         return this.linesLimit === 2;
     }
+}
+```
+
+**CSS:**
+```css
+button {
+    margin-block-end: 1rem;
 }
 ```
 
@@ -32066,7 +32442,7 @@ export default class Example {
 <input tuiInputDateRange [maxLength]="maxLength" [(ngModel)]="data" />
 <tui-calendar-range *tuiDropdown />
 </tui-textfield>
-<tui-textfield class="tui-space_left-4" [tuiTextfieldCleaner]="false" >
+<tui-textfield class="range" [tuiTextfieldCleaner]="false" >
 <label tuiLabel>Visible range</label>
 <input tuiInputDateRange [maxLength]="maxLength" [(ngModel)]="show" />
 <tui-calendar-range *tuiDropdown />
@@ -32077,7 +32453,7 @@ export default class Example {
 </span> } </p>
 <tui-axes class="axes" [axisXLabels]="labels()" [horizontalLines]="5" [tuiLineChartHint]="hint" [verticalLines]="labels().length" > @if (getWidth(show()) > 90) { @for (chart of days(); track chart) { <tui-line-days-chart class="chart" [height]="200" [value]="chart | tuiFilter: filter : range()" /> } } @else { @for (chart of days(); track chart) { <tui-line-chart class="chart" [height]="200" [value]="chart | tuiFilter: filter : range() | tuiMapper: toNumbers : range()" [width]="getWidth(range())" /> } } </tui-axes>
 <ng-template #hint let-data >
-<div class="tui-space_bottom-2">
+<div class="dates">
 <strong>{{ getDate(data[0][0], range().from) }}</strong>
 </div>
 <div> @for (point of data; track point) { <div class="item">
@@ -32320,6 +32696,14 @@ function even<T>(array: readonly T[]): readonly T[] {
     &:last-child {
         color: var(--tui-chart-categorical-12);
     }
+}
+
+.range {
+    margin-inline-start: 1rem;
+}
+
+.dates {
+    margin-block-end: 0.5rem;
 }
 ```
 
@@ -35543,9 +35927,9 @@ export default class Page {
 **Template:**
 ```html
 <tui-pager [count]="count" [index]="index" />
-<div class="tui-space_top-3">
+<div class="controls">
 <button size="xs" tuiButton type="button" (click)="prev()" > prev </button>
-<button size="xs" tuiButton type="button" class="tui-space_left-3" (click)="next()" > next </button>
+<button size="xs" tuiButton type="button" (click)="next()" > next </button>
 </div>
 ```
 
@@ -35560,6 +35944,7 @@ import {TuiPager} from '@taiga-ui/kit';
 @Component({
     imports: [TuiButton, TuiPager],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -35577,15 +35962,24 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+.controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+}
+```
+
 #### Icons
 
 **Template:**
 ```html
 <tui-pager [count]="count" [index]="activeIndex" [valueContent]="content" />
 <ng-template #content let-index > @if (index === count - 2) { <tui-icon icon="@tui.view" /> } @if (index === count - 1) { <tui-icon icon="@tui.square-plus" /> } </ng-template>
-<div class="tui-space_top-3">
+<div class="controls">
 <button size="xs" tuiButton type="button" (click)="prev()" > prev </button>
-<button size="xs" tuiButton type="button" class="tui-space_left-3" (click)="next()" > next </button>
+<button size="xs" tuiButton type="button" (click)="next()" > next </button>
 </div>
 ```
 
@@ -35600,6 +35994,7 @@ import {TuiPager} from '@taiga-ui/kit';
 @Component({
     imports: [TuiButton, TuiIcon, TuiPager],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -35617,6 +36012,15 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+.controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+}
+```
+
 #### Dynamic width
 
 **Template:**
@@ -35625,9 +36029,9 @@ export default class Example {
 <ng-template #content let-index >
 <progress max="100" size="s" tuiProgressBar class="progress" [class.progress_active]="activeIndex() === index" [value]="activeIndex() === index | tuiMapper: toProgress | async" ></progress>
 </ng-template>
-<div class="tui-space_top-3">
+<div class="controls">
 <button size="xs" tuiButton type="button" (click)="prev()" > prev </button>
-<button size="xs" tuiButton type="button" class="tui-space_left-3" (click)="next()" > next </button>
+<button size="xs" tuiButton type="button" (click)="next()" > next </button>
 </div>
 ```
 
@@ -35686,6 +36090,12 @@ export default class Example {
     inline-size: 0.5rem;
     color: transparent;
 }
+
+.controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+}
 ```
 
 
@@ -35733,13 +36143,14 @@ Pagination component enables the user to select a specific page from a range of 
 ### Example
 
 ```html
-<tui-pagination [activePadding]="activePadding" [focusable]="focusable" [length]="length" [sidePadding]="sidePadding" [size]="size" [(index)]="index" />
+<tui-pagination [activePadding]="activePadding" [disabled]="disabled" [focusable]="focusable" [length]="length" [sidePadding]="sidePadding" [size]="size" [(index)]="index" />
 ```
 
 ### API - Inputs
 
 | Property | Type | Description |
 |----------|-----|----------|
+| [disabled] | `boolean` | disables pagination controls |
 | [focusable] | `boolean` | accepts focus with keyboard |
 | [(index)] | `number` | active page index |
 | [length] | `number` | total pages count |
@@ -35923,6 +36334,7 @@ import {TuiPagination} from '@taiga-ui/kit';
     changeDetection,
 })
 export default class Page {
+    protected disabled = false;
     protected focusable = true;
     protected index = 0;
     protected length = 8;
@@ -36122,11 +36534,20 @@ import {TuiDemo} from '@demo/utils';
 @Component({
     imports: [TuiDemo],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Page {
     protected readonly routes = DemoRoute;
     protected examples = ['Basic', 'With responsive dialog', 'Loading and error states'];
+}
+```
+
+### CSS
+
+```css
+div {
+    margin-block-start: 1.25rem;
 }
 ```
 
@@ -36158,11 +36579,11 @@ export default class Page {
 **Template:**
 ```html
 <div class="wrapper">
-<tui-pie-chart size="xs" class="tui-space_right-4" [value]="value" />
-<tui-pie-chart size="s" class="tui-space_right-4" [value]="value" />
-<tui-pie-chart size="m" class="tui-space_right-4" [value]="value" />
-<tui-pie-chart size="l" class="tui-space_right-4" [value]="value" />
-<tui-pie-chart size="xl" class="tui-space_right-4" [value]="value" />
+<tui-pie-chart size="xs" [value]="value" />
+<tui-pie-chart size="s" [value]="value" />
+<tui-pie-chart size="m" [value]="value" />
+<tui-pie-chart size="l" [value]="value" />
+<tui-pie-chart size="xl" [value]="value" />
 </div>
 ```
 
@@ -36191,6 +36612,10 @@ export default class Example {
 .wrapper {
     display: flex;
     align-items: center;
+}
+
+tui-pie-chart {
+    margin-inline-end: 1rem;
 }
 ```
 
@@ -37363,9 +37788,10 @@ section {
 import {Component} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
-    imports: [TuiDemo],
+    imports: [TuiDemo, TuiList],
     templateUrl: './index.html',
     changeDetection,
 })
@@ -37393,8 +37819,8 @@ Preview component allows to open modal for viewing some document and to work wit
 
 **Template:**
 ```html
-<div class="tui-space_bottom-2">With all features</div>
-<button size="m" tuiButton type="button" class="tui-space_bottom-4" (click)="show()" > Show preview </button>
+<div class="caption">With all features</div>
+<button size="m" tuiButton type="button" (click)="show()" > Show preview </button>
 <ng-template #preview let-preview >
 <tui-preview [initialScale]="1.0" [rotatable]="true" (tuiSwipe)="onSwipe($event)" >
 <tui-preview-title>{{ titles[index] }}</tui-preview-title>
@@ -37494,13 +37920,21 @@ export default class Example {
 .polymorpheus {
     padding: 2.5rem 10.375rem;
 }
+
+.caption {
+    margin-block-end: 0.5rem;
+}
+
+[tuiButton] {
+    margin-block-end: 1rem;
+}
 ```
 
 #### Preview with directive
 
 **Template:**
 ```html
-<button size="m" tuiButton type="button" class="tui-space_bottom-4" (click)="open = !open" > Show preview </button>
+<button size="m" tuiButton type="button" (click)="open = !open" > Show preview </button>
 <ng-template [(tuiPreviewDialog)]="open">
 <tui-preview>
 <tui-preview-title>{{ titles[index] }}</tui-preview-title>
@@ -37522,6 +37956,7 @@ import {TuiPreview} from '@taiga-ui/kit';
 @Component({
     imports: [TuiButton, TuiPreview],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -37538,11 +37973,18 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+[tuiButton] {
+    margin-block-end: 1rem;
+}
+```
+
 #### Simple mode
 
 **Template:**
 ```html
-<button size="m" tuiButton type="button" class="tui-space_bottom-4" (click)="show()" > Show simple preview </button>
+<button size="m" tuiButton type="button" (click)="show()" > Show simple preview </button>
 <ng-template #preview let-preview >
 <tui-preview [rotatable]="false" [zoomable]="false" >
 <iframe allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1" title="Youtube" class="content" ></iframe>
@@ -37583,13 +38025,17 @@ export default class Example {
     inline-size: 80%;
     block-size: 80%;
 }
+
+[tuiButton] {
+    margin-block-end: 1rem;
+}
 ```
 
 #### With loading and unavailable image
 
 **Template:**
 ```html
-<button size="m" tuiButton type="button" class="tui-space_bottom-4" (click)="show()" > Show preview </button>
+<button size="m" tuiButton type="button" (click)="show()" > Show preview </button>
 <ng-template #preview let-preview >
 <tui-preview [rotatable]="!(contentUnavailable$ | async)" [zoomable]="!(contentUnavailable$ | async) && !(loading$ | async)" >
 <tui-preview-title>{{ title$ | async }}</tui-preview-title>
@@ -37706,6 +38152,10 @@ export default class Example {
 
 .t-loader {
     inline-size: 4rem;
+}
+
+[tuiButton] {
+    margin-block-end: 1rem;
 }
 ```
 
@@ -39538,7 +39988,7 @@ Use mixin `tui-slider-ticks-labels` to place labels strictly below ticks
 <tui-range id="range-with-segments" size="m" class="range" [max]="max" [min]="min" [segments]="segments" [step]="step" [(ngModel)]="value" />
 <div class="ticks-labels"> @for (label of labels; track label) { <div> @if (label !== 75) { {{ label | i18nPlural: pluralMap }} } @else { <tui-icon icon="@tui.arrow-up" />
 <div>3/4</div> } </div> } </div>
-<p class="tui-space_top-12 tui-space_bottom-0"> Control value: <output for="range-with-segments">
+<p> Control value: <output for="range-with-segments">
 <code>{{ value | json }}</code>
 </output>
 </p>
@@ -39600,6 +40050,11 @@ export default class Example {
 tui-icon::before {
     font-size: 1rem;
 }
+
+p {
+    margin-block-start: 3rem;
+    margin-block-end: 0;
+}
 ```
 
 #### KeySteps
@@ -39610,7 +40065,7 @@ Key steps – anchor points of non-uniform format between control's value and sl
 ```html
 <tui-range id="range-with-key-steps" size="m" class="range" [keySteps]="keySteps" [segments]="segments" [step]="stepPercentage" [(ngModel)]="value" />
 <div class="ticks-labels"> @for (label of ticksLabels; track label) { <span>{{ label }}</span> } </div>
-<p class="tui-space_top-12 tui-space_bottom-0"> Control value: <output for="range-with-key-steps">
+<p> Control value: <output for="range-with-key-steps">
 <code>{{ value | json }}</code>
 </output>
 </p>
@@ -39667,6 +40122,11 @@ export default class Example {
 
 .ticks-labels {
     .tui-slider-ticks-labels();
+}
+
+p {
+    margin-block-start: 3rem;
+    margin-block-end: 0;
 }
 ```
 
@@ -39983,10 +40443,10 @@ export default class Page {}
 **Template:**
 ```html
 <div class="wrapper">
-<tui-ring-chart size="s" class="tui-space_right-4" [value]="value" />
-<tui-ring-chart size="m" class="tui-space_right-4" [value]="value" />
-<tui-ring-chart size="l" class="tui-space_right-4" [value]="value" />
-<tui-ring-chart size="xl" class="tui-space_right-4" [value]="value" />
+<tui-ring-chart size="s" [value]="value" />
+<tui-ring-chart size="m" [value]="value" />
+<tui-ring-chart size="l" [value]="value" />
+<tui-ring-chart size="xl" [value]="value" />
 </div>
 ```
 
@@ -40014,6 +40474,10 @@ export default class Example {
 .wrapper {
     display: flex;
     align-items: center;
+}
+
+tui-ring-chart {
+    margin-inline-end: 1rem;
 }
 ```
 
@@ -40399,7 +40863,7 @@ export default class Example {}
 <div>
 <code>left: {{ scrollLeft }}</code>
 </div>
-<button size="m" tuiButton type="button" class="tui-space_vertical-3" (click)="onClick()" > Scroll {{ scrollTop < someOffsetConst ? 'bottom' : 'top' }} </button>
+<button size="m" tuiButton type="button" (click)="onClick()" > Scroll {{ scrollTop < someOffsetConst ? 'bottom' : 'top' }} </button>
 <tui-scrollbar class="box">
 <div class="content">
 <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Deleniti dignissimos, doloremque. Aperiam assumenda atque aut blanditiis corporis, eum, facilis harum laudantium magni necessitatibus nobis quas repudiandae sint ut voluptatem! Optio. </p>
@@ -40474,6 +40938,10 @@ export default class Example {
 
 p {
     white-space: nowrap;
+}
+
+button {
+    margin-block: 0.75rem;
 }
 ```
 
@@ -42352,6 +42820,7 @@ interface Country {
         TuiSelect,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class PageComponent {
@@ -42383,6 +42852,22 @@ export default class PageComponent {
 
     protected readonly handler = (item: Country): boolean =>
         item.id.charCodeAt(1) % 3 === 0;
+}
+```
+
+### CSS
+
+```css
+.mobile-notice {
+    margin-block-end: 0.5rem;
+}
+
+.details {
+    margin-block-start: 0;
+}
+
+.notice {
+    margin-block-start: 0.5rem;
 }
 ```
 
@@ -42436,9 +42921,10 @@ export default class Example {
 import {Component} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
-    imports: [TuiDemo],
+    imports: [TuiDemo, TuiList],
     templateUrl: './index.html',
     changeDetection,
 })
@@ -42522,9 +43008,9 @@ export default class Example {
 ```html
 <button tuiButton type="button" (click)="open = true" > Show </button>
 <ng-template let-observer [tuiSheetDialogOptions]="options" [(tuiSheetDialog)]="open" >
-<div>
-<a appearance="secondary" href="mailto:alexander@inkin.ru" iconStart="@tui.mail" size="m" tuiIconButton class="tui-space_right-2" > Email </a>
-<a appearance="secondary" href="https://t.me/waterplea" iconStart="@tui.phone-forwarded" size="m" tuiIconButton class="tui-space_right-2" > Telegram </a>
+<div class="contacts">
+<a appearance="secondary" href="mailto:alexander@inkin.ru" iconStart="@tui.mail" size="m" tuiIconButton > Email </a>
+<a appearance="secondary" href="https://t.me/waterplea" iconStart="@tui.phone-forwarded" size="m" tuiIconButton > Telegram </a>
 <a appearance="secondary" href="https://waterplea.bandcamp.com/" iconStart="@tui.music" size="m" tuiIconButton > Music </a>
 </div>
 <p>Passionate Angular dev, musician and OSS author.</p>
@@ -42547,6 +43033,7 @@ import {TuiFloatingContainer} from '@taiga-ui/layout';
 @Component({
     imports: [TuiButton, TuiFloatingContainer, TuiSheetDialog],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -42557,6 +43044,14 @@ export default class Example {
         label: 'Alexander Inkin',
         closable: false,
     };
+}
+```
+
+**CSS:**
+```css
+.contacts {
+    display: inline-flex;
+    gap: 0.5rem;
 }
 ```
 
@@ -43001,9 +43496,9 @@ export default class Example {
 ```html
 <button tuiButton type="button" (click)="open = true" > Show </button>
 <ng-template let-observer [tuiSheetDialogOptions]="options" [(tuiSheetDialog)]="open" >
-<span>
-<a appearance="secondary" href="mailto:alexander@inkin.ru" iconStart="@tui.mail" size="m" tuiIconButton class="tui-space_right-2" > Email </a>
-<a appearance="secondary" href="https://t.me/waterplea" iconStart="@tui.phone-forwarded" size="m" tuiIconButton class="tui-space_right-2" > Telegram </a>
+<span class="contacts">
+<a appearance="secondary" href="mailto:alexander@inkin.ru" iconStart="@tui.mail" size="m" tuiIconButton > Email </a>
+<a appearance="secondary" href="https://t.me/waterplea" iconStart="@tui.phone-forwarded" size="m" tuiIconButton > Telegram </a>
 <a appearance="secondary" href="https://waterplea.bandcamp.com/" iconStart="@tui.music" size="m" tuiIconButton > Music </a>
 </span>
 <p [style.flex-grow]="1">Passionate Angular dev, musician and OSS author.</p>
@@ -43026,6 +43521,7 @@ import {TuiFloatingContainer} from '@taiga-ui/layout';
 @Component({
     imports: [TuiButton, TuiFloatingContainer, TuiSheetDialog],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -43037,6 +43533,14 @@ export default class Example {
         closable: true,
         appearance: 'fullscreen',
     };
+}
+```
+
+**CSS:**
+```css
+.contacts {
+    display: inline-flex;
+    gap: 0.5rem;
 }
 ```
 
@@ -43151,11 +43655,11 @@ import {
     TuiSheetDialogService,
 } from '@taiga-ui/addon-mobile';
 import {TuiButton, type TuiDialogContext, TuiNotificationService} from '@taiga-ui/core';
-import {TuiFloatingContainer} from '@taiga-ui/layout';
+import {TuiFloatingContainer, TuiList} from '@taiga-ui/layout';
 import {switchMap} from 'rxjs';
 
 @Component({
-    imports: [TuiButton, TuiDemo, TuiFloatingContainer],
+    imports: [TuiButton, TuiDemo, TuiFloatingContainer, TuiList],
     templateUrl: './index.html',
     styleUrl: './index.less',
     changeDetection,
@@ -43806,6 +44310,7 @@ export default class Page {
         'Vertical',
     ];
 
+    protected readonly signalFormsDemo = import('./examples/signal-forms/component.md');
     protected readonly segmentsVariants = [1, 5, 3, [0.2, 0.5], [0.1, 0.3]];
     protected readonly control = new FormControl(1);
     protected max = 5;
@@ -46769,7 +47274,7 @@ Using editable textfield controls inside a table.
 </table>
 </tui-scrollbar>
 <ng-template #template>
-<tui-icon icon="@tui.star" class="tui-space_right-3" /> Star Wars </ng-template>
+<tui-icon icon="@tui.star" /> Star Wars </ng-template>
 ```
 
 **TypeScript:**
@@ -46961,6 +47466,10 @@ export default class Example {
 .scrollbar {
     max-block-size: 18.75rem;
 }
+
+tui-icon {
+    margin-inline-end: 0.75rem;
+}
 ```
 
 #### Sorting
@@ -47004,7 +47513,7 @@ Using `SortBy` directive to work with column titles instead of manual sorters.
 <tfoot>
 <tr>
 <td [colSpan]="columns.length">
-<tui-table-pagination class="tui-space_top-2" [page]="(page$ | async) || 0" [total]="(total$ | async) || 0" (paginationChange)="onPagination($event)" />
+<tui-table-pagination [page]="(page$ | async) || 0" [total]="(total$ | async) || 0" (paginationChange)="onPagination($event)" />
 </td>
 </tr>
 </tfoot>
@@ -47260,6 +47769,10 @@ export default class Example {
 .match {
     background: var(--tui-service-selection-background);
 }
+
+tui-table-pagination {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### Virtual scroll
@@ -47412,8 +47925,8 @@ Using structural directives for dynamic columns.
 **Template:**
 ```html
 <button size="s" tuiButton type="button" (click)="addColumn()" > Add column </button>
-<button size="s" tuiButton type="button" class="tui-space_left-2" (click)="addRows()" > Add row </button>
-<table tuiTable class="table tui-space_top-3" [columns]="columns" >
+<button size="s" tuiButton type="button" class="add-row" (click)="addRows()" > Add row </button>
+<table tuiTable class="table" [columns]="columns" >
 <thead>
 <tr tuiThGroup> @for (col of columns; track col) { <th *tuiHead="col" tuiTh > {{ col }} </th> } </tr>
 </thead> @let sortedData = data | tuiTableSort; <tbody tuiTbody [data]="sortedData" > @for (item of sortedData; track item) { <tr tuiTr> @for (col of columns; track col) { <td *tuiCell="col" tuiTd > {{ item[col] }} </td> } </tr> } </tbody>
@@ -47460,7 +47973,12 @@ export default class Example {
 **CSS:**
 ```css
 .table {
+    margin-block-start: 0.75rem;
     inline-size: 100%;
+}
+
+.add-row {
+    margin-inline-start: 0.5rem;
 }
 ```
 
@@ -48402,7 +48920,7 @@ export default class Example {
 </td>
 </tr> } </tbody>
 </table>
-<button tuiButton type="button" class="tui-space_top-2" (click)="addRow()" > Add </button>
+<button tuiButton type="button" (click)="addRow()" > Add </button>
 </ng-container>
 ```
 
@@ -48502,6 +49020,10 @@ export default class Example {
 
 .table {
     inline-size: 100%;
+}
+
+button {
+    margin-block-start: 0.5rem;
 }
 ```
 
@@ -48741,7 +49263,7 @@ Component for creating tabs. If you use `routerLink` you must also add `routerLi
 <button disabled iconStart="@tui.phone" tuiTab type="button" (click)="onClick('Calls')" > Calls </button>
 <button iconStart="@tui.settings" tuiTab type="button" (click)="onClick('Settings')" > Settings </button>
 </tui-tabs>
-<tui-textfield class="tui-space_top-4">
+<tui-textfield>
 <label tuiLabel>activeItemIndex</label>
 <input tuiInputNumber [max]="2" [min]="0" [step]="1" [(ngModel)]="activeItemIndex" />
 </tui-textfield>
@@ -48759,6 +49281,7 @@ import {TuiInputNumber, TuiTabs} from '@taiga-ui/kit';
 @Component({
     imports: [FormsModule, TuiInputNumber, TuiTabs, TuiTextfield],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -48773,6 +49296,13 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+tui-textfield {
+    margin-block-start: 1rem;
+}
+```
+
 #### TabsWithMore
 
 **Template:**
@@ -48784,7 +49314,7 @@ export default class Example {
 <button *tuiItem iconStart="@tui.heart" tuiTab type="button" (click)="onClick('Favorite')" > Favorite </button>
 <button *tuiItem iconStart="@tui.trash" tuiTab type="button" (click)="onClick('Trash')" > Trash </button>
 </tui-tabs-with-more>
-<tui-textfield class="tui-space_top-4">
+<tui-textfield>
 <label tuiLabel>activeItemIndex</label>
 <input tuiInputNumber [max]="4" [min]="0" [step]="1" [(ngModel)]="activeItemIndex" />
 </tui-textfield>
@@ -48802,6 +49332,7 @@ import {TuiInputNumber, TuiTabs} from '@taiga-ui/kit';
 @Component({
     imports: [FormsModule, TuiInputNumber, TuiTabs, TuiTextfield],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -48816,12 +49347,19 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+tui-textfield {
+    margin-block-start: 1rem;
+}
+```
+
 #### Complex
 
 **Template:**
 ```html
 <div tuiTheme="dark" class="wrapper" >
-<h1 class="tui-text_h3 title">Monty Python</h1>
+<h1 class="title">Monty Python</h1>
 <tui-tabs-with-more underline="#fff" class="tabs" [activeItemIndex]="activeItemIndex" [moreContent]="more" > @for (tab of tabs; track tab) { @if (isString(tab)) { <button *tuiItem tuiTab type="button" (click)="onClick(tab)" > {{ tab }} </button> } @else { <button *tuiItem tuiChevron tuiDropdownAuto tuiTab type="button" [tuiDropdown]="dropdown" (tui-tab-activate)="stop($event)" > Collaborators </button> } } </tui-tabs-with-more>
 </div>
 <section class="content">Currently active: {{ activeElement }}</section>
@@ -48912,6 +49450,7 @@ export default class Example {
 }
 
 .title {
+    font: var(--tui-typography-heading-h3);
     min-inline-size: 15.625rem;
     margin: 0;
 }
@@ -48938,7 +49477,7 @@ export default class Example {
 **Template:**
 ```html
 <tui-tabs [(activeItemIndex)]="activeItemIndex"> @for (step of steps; track step) { <button tuiTab type="button" class="step" [disabled]="$last" (click)="onClick(step)" > {{ step }} </button> @if (!$last) { <tui-icon icon="@tui.chevron-right" class="separator" /> } } </tui-tabs>
-<tui-textfield class="tui-space_top-4">
+<tui-textfield>
 <label tuiLabel>activeItemIndex</label>
 <input tuiInputNumber [max]="2" [min]="0" [step]="1" [tuiNumberFormat]="{precision: 0}" [(ngModel)]="activeItemIndex" />
 </tui-textfield>
@@ -49005,17 +49544,21 @@ export default class Example {
     margin: 0 1rem;
     font-size: 1rem;
 }
+
+tui-textfield {
+    margin-block-start: 1rem;
+}
 ```
 
 #### Closing
 
 **Template:**
 ```html
-<tui-tabs-with-more size="m" [itemsLimit]="3" [(activeItemIndex)]="activeItemIndex" > @for (item of items; track item) { <button *tuiItem tuiTab type="button" (keydown.delete)="remove(item)" > {{ item }} <tui-icon icon="@tui.x" class="tui-space_left-2" [style.font-size.rem]="1" (click.stop)="remove(item)" />
+<tui-tabs-with-more size="m" [itemsLimit]="3" [(activeItemIndex)]="activeItemIndex" > @for (item of items; track item) { <button *tuiItem tuiTab type="button" (keydown.delete)="remove(item)" > {{ item }} <tui-icon icon="@tui.x" [style.font-size.rem]="1" (click.stop)="remove(item)" />
 </button> } </tui-tabs-with-more>
 <p>{{ items[activeItemIndex] }}</p>
 <button tuiButton type="button" (click)="add()" > Add one more </button>
-<tui-textfield class="tui-space_top-4">
+<tui-textfield>
 <label tuiLabel>activeItemIndex</label>
 <input tuiInputNumber [max]="4" [min]="0" [step]="1" [tuiNumberFormat]="{precision: 0}" [(ngModel)]="activeItemIndex" />
 </tui-textfield>
@@ -49041,6 +49584,7 @@ import {TuiInputNumber, TuiTabs} from '@taiga-ui/kit';
         TuiTextfield,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -49062,6 +49606,17 @@ export default class Example {
             this.activeItemIndex = Math.max(this.activeItemIndex - 1, 0);
         }
     }
+}
+```
+
+**CSS:**
+```css
+tui-icon {
+    margin-inline-start: 0.5rem;
+}
+
+tui-textfield {
+    margin-block-start: 1rem;
 }
 ```
 
@@ -51593,7 +52148,7 @@ export default class Example {
 <tui-tree [childrenHandler]="handler" [content]="content" [map]="map" [tuiTreeController]="false" [value]="data" />
 <ng-template #content let-item > {{ item.text }} </ng-template>
 <p>
-<button size="s" tuiButton type="button" class="programmatic tui-space_right-2" (click)="toggleTopmost()" > Toggle Topmost </button>
+<button size="s" tuiButton type="button" class="programmatic toggle" (click)="toggleTopmost()" > Toggle Topmost </button>
 </p>
 <p>
 <button size="s" tuiButton type="button" class="programmatic" (click)="toggleLevel(0)" > Toggle Top level 1 </button>
@@ -51618,6 +52173,7 @@ interface TreeNode {
 @Component({
     imports: [TuiButton, TuiTree],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -51663,6 +52219,13 @@ export default class Example {
             this.map = new Map(this.map.set(key, !this.map.get(key)));
         }
     }
+}
+```
+
+**CSS:**
+```css
+.toggle {
+    margin-inline-end: 0.5rem;
 }
 ```
 
@@ -51744,7 +52307,7 @@ tui-tree {
 **Template:**
 ```html
 @for (item of data.children; track item) { <tui-tree [childrenHandler]="handler" [content]="content" [tuiTreeController]="true" [value]="item" /> } <ng-template #content let-item >
-<label tuiLabel class="tui-space_vertical-2 tui-space_left-1" >
+<label tuiLabel>
 <input size="s" tuiCheckbox type="checkbox" [ngModel]="item | tuiMapper: getValue : map" (ngModelChange)="onChecked(item, $event)" />
 <small>{{ item.text }}</small>
 </label>
@@ -51775,6 +52338,7 @@ function flatten(item: TreeNode): readonly TreeNode[] {
 @Component({
     imports: [FormsModule, TuiCheckbox, TuiLabel, TuiMapperPipe, TuiTree],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -51834,6 +52398,14 @@ export default class Example {
 
         this.map = new Map(this.map.entries());
     }
+}
+```
+
+**CSS:**
+```css
+label {
+    margin-block: 0.5rem;
+    margin-inline-start: 0.25rem;
 }
 ```
 
@@ -52144,9 +52716,10 @@ import {Component} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
 import {TuiLink} from '@taiga-ui/core';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
-    imports: [TuiDemo, TuiLink],
+    imports: [TuiDemo, TuiLink, TuiList],
     templateUrl: './index.html',
     styleUrl: './index.less',
     changeDetection,
@@ -52186,7 +52759,7 @@ Adds 'px' to a number
 ```html
 '{{ px }}' = px(value); <form [formGroup]="parametersForm">
 <div class="parameters">
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <label tuiLabel>value</label>
 <input formControlName="value" tuiInputNumber />
 </tui-textfield>
@@ -52228,6 +52801,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### getCurrencySymbol
@@ -52238,7 +52815,7 @@ Returns a currency symbol from its three letter code or ISO 4217
 ```html
 {{ currency }} = getCurrencySymbol(currency); <form [formGroup]="parametersForm">
 <div class="parameters">
-<tui-textfield tuiChevron class="tui-space_top-2" >
+<tui-textfield tuiChevron>
 <label tuiLabel>currency</label>
 <input formControlName="currency" tuiSelect />
 <tui-data-list-wrapper *tuiDropdown [items]="items" />
@@ -52301,6 +52878,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### formatNumber
@@ -52311,19 +52892,19 @@ Formats a number with separators
 ```html
 '{{ formattedNumber }}' = tuiFormatNumber(value, precision, decimalSeparator, thousandSeparator); <form [formGroup]="parametersForm">
 <div class="parameters">
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <input formControlName="value" tuiInput />
 <label tuiLabel>value</label>
 </tui-textfield>
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <input formControlName="precision" tuiInput />
 <label tuiLabel>precision</label>
 </tui-textfield>
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <input formControlName="decimalSeparator" tuiInput />
 <label tuiLabel>decimalSeparator</label>
 </tui-textfield>
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <input formControlName="thousandSeparator" tuiInput />
 <label tuiLabel>thousandSeparator</label>
 </tui-textfield>
@@ -52374,6 +52955,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 
@@ -52414,11 +52999,11 @@ round, floor and ceil with fixed common problems of the native implementation
 <p>{{ ceiled }} = ceil(value, precision);</p>
 <form [formGroup]="parametersForm">
 <div class="parameters">
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <label tuiLabel>value</label>
 <input formControlName="value" tuiInputNumber [tuiNumberFormat]="{precision: 3}" />
 </tui-textfield>
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <label tuiLabel>precision</label>
 <input formControlName="precision" tuiInputNumber />
 </tui-textfield>
@@ -52475,6 +53060,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### inRange
@@ -52484,7 +53073,7 @@ Checks if the value is in range
 **Template:**
 ```html
 {{ ranged }} = inRange(value, fromInclude, toExclude); <form [formGroup]="parametersForm">
-<div class="parameters"> @for (parameter of ['value', 'fromInclude', 'toExclude']; track parameter) { <tui-textfield class="tui-space_top-2">
+<div class="parameters"> @for (parameter of ['value', 'fromInclude', 'toExclude']; track parameter) { <tui-textfield>
 <label tuiLabel>{{ parameter }}</label>
 <input tuiInputNumber [formControlName]="parameter" />
 </tui-textfield> } </div>
@@ -52529,6 +53118,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### normalizeToIntNumber
@@ -52538,7 +53131,7 @@ Normalizes any number to an integer within inclusive range
 **Template:**
 ```html
 {{ normalized }} = normalizeToIntNumber(value, min, max); <form [formGroup]="parametersForm">
-<div class="parameters"> @for (parameter of ['value', 'min', 'max']; track parameter) { <tui-textfield class="tui-space_top-2">
+<div class="parameters"> @for (parameter of ['value', 'min', 'max']; track parameter) { <tui-textfield>
 <label tuiLabel>{{ parameter }}</label>
 <input tuiInputNumber [formControlName]="parameter" />
 </tui-textfield> } </div>
@@ -52583,6 +53176,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### quantize
@@ -52592,7 +53189,7 @@ Rounds a number to the closest value in a fixed discrete series
 **Template:**
 ```html
 {{ quantized }} = quantize(value, quantum); <form [formGroup]="parametersForm">
-<div class="parameters"> @for (parameter of ['value', 'quantum']; track parameter) { <tui-textfield class="tui-space_top-2">
+<div class="parameters"> @for (parameter of ['value', 'quantum']; track parameter) { <tui-textfield>
 <label tuiLabel>{{ parameter }}</label>
 <input tuiInputNumber [formControlName]="parameter" />
 </tui-textfield> } </div>
@@ -52636,6 +53233,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### clamp
@@ -52645,7 +53246,7 @@ Clamps a value between two inclusive limits
 **Template:**
 ```html
 {{ clamped }} = clamp(value, min, max); <form [formGroup]="parametersForm">
-<div class="parameters"> @for (parameter of ['value', 'min', 'max']; track parameter) { <tui-textfield class="tui-space_top-2">
+<div class="parameters"> @for (parameter of ['value', 'min', 'max']; track parameter) { <tui-textfield>
 <label tuiLabel>{{ parameter }}</label>
 <input tuiInputNumber [formControlName]="parameter" />
 </tui-textfield> } </div>
@@ -52690,6 +53291,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 
@@ -52699,9 +53304,10 @@ export default class Example {
 import {Component} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
-    imports: [TuiDemo],
+    imports: [TuiDemo, TuiList],
     templateUrl: './index.html',
     changeDetection,
 })
@@ -52962,9 +53568,10 @@ export default class Example implements OnInit {
 import {Component} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
-    imports: [TuiDemo],
+    imports: [TuiDemo, TuiList],
     templateUrl: './index.html',
     changeDetection,
 })
@@ -52993,7 +53600,7 @@ export default class Page {
 **Template:**
 ```html
 <p> Token to observe changes in the current breakpoint. Change the viewport of this window to see changes in breakpoint </p>
-<table class="tui-space_top-4">
+<table>
 <thead>
 <tr>
 <th>CSS</th>
@@ -53038,8 +53645,9 @@ export default class Example {
 }
 
 table {
+    margin-block-start: 1rem;
     inline-size: 100%;
-    border-spacing: 0;
+    border-collapse: collapse;
 }
 
 th,
@@ -53180,33 +53788,33 @@ export default class Example {
 <div>Can be customized as: 10/500.33</div>
 <section>
 <h3>Defaults:</h3>
-<ul class="tui-list tui-list_small">
-<li class="tui-list__item"> decimalSeparator = <code>,</code>
+<ul tuiList="s">
+<li> decimalSeparator = <code>,</code>
 </li>
-<li class="tui-list__item"> thousandSeparator = <code>CHAR_NO_BREAK_SPACE</code>
+<li> thousandSeparator = <code>CHAR_NO_BREAK_SPACE</code>
 </li>
-<li class="tui-list__item"> zeroPadding = <code>true</code>
+<li> zeroPadding = <code>true</code>
 </li>
-<li class="tui-list__item"> rounding = <code>truncate</code>
+<li> rounding = <code>truncate</code>
 </li>
 </ul>
 </section>
 <section>
 <h3>Components that are customizable:</h3>
-<ul class="tui-list tui-list_small">
-<li class="tui-list__item">
+<ul tuiList="s">
+<li>
 <a tuiLink [routerLink]="routes.Amount" > TuiAmount </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.FormatNumber" > TuiFormatNumberPipe </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.InputNumber" > TuiInputNumberComponent </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.InputSlider" > TuiInputSliderComponent </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.InputRange" > TuiInputRangeComponent </a>
 </li>
 </ul>
@@ -53222,9 +53830,10 @@ import {changeDetection} from '@demo/emulate/change-detection';
 import {encapsulation} from '@demo/emulate/encapsulation';
 import {DemoRoute} from '@demo/routes';
 import {TuiLink} from '@taiga-ui/core';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
-    imports: [RouterLink, TuiLink],
+    imports: [RouterLink, TuiLink, TuiList],
     templateUrl: './index.html',
     encapsulation,
     changeDetection,
@@ -53248,7 +53857,7 @@ export default class Example {
 <dt>
 <code>mode</code>
 </dt>
-<dd class="tui-space_bottom-5"> active date format ( <code>'dd/mm/yyyy' | 'mm/dd/yyyy' | 'yyyy/mm/dd'</code> ) </dd>
+<dd class="date-format"> active date format ( <code>'dd/mm/yyyy' | 'mm/dd/yyyy' | 'yyyy/mm/dd'</code> ) </dd>
 <dt>
 <code>separator</code>
 </dt>
@@ -53257,26 +53866,26 @@ export default class Example {
 </section>
 <section>
 <h3>Defaults:</h3>
-<ul class="tui-list tui-list_small">
-<li class="tui-list__item"> mode = <code>dd/mm/yyyy</code>
+<ul tuiList="s">
+<li> mode = <code>dd/mm/yyyy</code>
 </li>
-<li class="tui-list__item"> separator = <code>.</code>
+<li> separator = <code>.</code>
 </li>
 </ul>
 </section>
 <section>
 <h3>Components that are customizable:</h3>
-<ul class="tui-list tui-list_small">
-<li class="tui-list__item">
+<ul tuiList="s">
+<li>
 <a tuiLink [routerLink]="routes.InputDate" > TuiInputDate </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.InputDateRange" > TuiInputDateRange </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.InputDateTime" > TuiInputDateTime </a>
 </li>
-<li class="tui-list__item">
+<li>
 <a tuiLink [routerLink]="routes.InputDateMulti" > TuiInputDateMulti </a>
 </li>
 </ul>
@@ -53292,15 +53901,24 @@ import {changeDetection} from '@demo/emulate/change-detection';
 import {encapsulation} from '@demo/emulate/encapsulation';
 import {DemoRoute} from '@demo/routes';
 import {TuiLink} from '@taiga-ui/core';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
-    imports: [RouterLink, TuiLink],
+    imports: [RouterLink, TuiLink, TuiList],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {
     protected readonly routes = DemoRoute;
+}
+```
+
+**CSS:**
+```css
+.date-format {
+    margin-block-end: 1.25rem;
 }
 ```
 
@@ -53613,9 +54231,10 @@ export default class Example {
 import {Component} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
-    imports: [TuiDemo],
+    imports: [TuiDemo, TuiList],
     templateUrl: './index.html',
     changeDetection,
 })
@@ -53904,7 +54523,7 @@ export default class Page {
 
 **Template:**
 ```html
-<button tuiButton type="button" class="tui-space_bottom-5" (click)="onClick()" > Show input </button> @if (showInput) { <tui-textfield [tuiTextfieldCleaner]="false">
+<button tuiButton type="button" (click)="onClick()" > Show input </button> @if (showInput) { <tui-textfield [tuiTextfieldCleaner]="false">
 <input tuiAutoFocus tuiInput [(ngModel)]="model" />
 <label tuiLabel>Focusable input</label>
 </tui-textfield> }
@@ -53922,6 +54541,7 @@ import {TuiButton, TuiInput} from '@taiga-ui/core';
 @Component({
     imports: [FormsModule, TuiAutoFocus, TuiButton, TuiInput],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -53935,6 +54555,13 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+button {
+    margin-block-end: 1.25rem;
+}
+```
+
 
 ### TypeScript
 
@@ -53943,9 +54570,10 @@ import {Component} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
 import {TuiLink} from '@taiga-ui/core';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
-    imports: [TuiDemo, TuiLink],
+    imports: [TuiDemo, TuiLink, TuiList],
     templateUrl: './index.html',
     styleUrl: './index.less',
     changeDetection,
@@ -53958,6 +54586,11 @@ export default class Page {}
 ```less
 .t-image {
     inline-size: 100%;
+}
+
+.t-image,
+ul {
+    margin-block-start: 1rem;
 }
 ```
 
@@ -53974,7 +54607,7 @@ Directive is used to processed text when coping
 
 **Template:**
 ```html
-<tui-textfield class="tui-space_bottom-2">
+<tui-textfield>
 <label tuiLabel>Copy this</label>
 <input tuiInputNumber [tuiCopyProcessor]="numberProcessor()" [(ngModel)]="value" />
 </tui-textfield>
@@ -53994,6 +54627,7 @@ import {TuiInputNumber} from '@taiga-ui/kit';
 @Component({
     imports: [FormsModule, TuiCopyProcessor, TuiInputNumber, TuiTextfield],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
     host: {'(copy)': 'onCopy($event)'},
@@ -54016,6 +54650,13 @@ export default class Example {
 
     protected readonly textProcessor: TuiStringHandler<string> = (text) =>
         text.toUpperCase();
+}
+```
+
+**CSS:**
+```css
+tui-textfield {
+    margin-block-end: 0.5rem;
 }
 ```
 
@@ -54051,7 +54692,7 @@ Also available through tuiDateFormatProvider
 **Template:**
 ```html
 <!-- Works in several levels-->
-<div class="wrapper tui-space_top-3" [tuiDateFormat]="{mode: 'yyyy/mm/dd'}" >
+<div class="wrapper" [tuiDateFormat]="{mode: 'yyyy/mm/dd'}" >
 <!-- You can also put directive directly on input-date -->
 <tui-textfield>
 <label tuiLabel>Cool</label>
@@ -54073,11 +54714,19 @@ import {TuiInputDate} from '@taiga-ui/kit';
 @Component({
     imports: [ReactiveFormsModule, TuiDateFormat, TuiInputDate, TuiTextfield],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {
     protected readonly control = new FormControl();
+}
+```
+
+**CSS:**
+```css
+.wrapper {
+    margin-block-start: 0.75rem;
 }
 ```
 
@@ -54376,7 +55025,7 @@ export default class Example {
 **Template:**
 ```html
 <label tuiDropdownAlign="center" tuiDropdownAppearance="round" tuiDropdownDirection="top" tuiLabel [tuiDropdown]="content" [tuiDropdownManual]="open" >
-<input tuiSwitch type="checkbox" class="tui-space_right-2" [showIcons]="false" [(ngModel)]="open" /> Show dropdown <ng-template #content>
+<input tuiSwitch type="checkbox" class="dropdown-switch" [showIcons]="false" [(ngModel)]="open" /> Show dropdown <ng-template #content>
 <blockquote>I'm a customized dropdown!</blockquote>
 </ng-template>
 </label>
@@ -54407,6 +55056,10 @@ export default class Example {
 tui-dropdown[data-appearance='round'] {
     border-radius: 10rem;
 }
+
+.dropdown-switch {
+    margin-inline-end: 0.5rem;
+}
 ```
 
 #### Mobile
@@ -54422,11 +55075,11 @@ tui-dropdown[data-appearance='round'] {
 </footer>
 </ng-container>
 </tui-textfield>
-<tui-textfield tuiChevron tuiDropdownSheet="Select user" class="tui-space_vertical-4" [content]="template" >
+<tui-textfield tuiChevron tuiDropdownSheet="Select user" [content]="template" >
 <input placeholder="Select user" tuiSelect [(ngModel)]="user" />
 <tui-data-list-wrapper *tuiDropdown [itemContent]="template" [items]="users" />
 </tui-textfield>
-<tui-textfield multi tuiChevron tuiDropdownMobile class="tui-space_vertical-4" [open]="open()" [stringify]="stringify" (openChange)="open.set($event)" >
+<tui-textfield multi tuiChevron tuiDropdownMobile class="field" [open]="open()" [stringify]="stringify" (openChange)="open.set($event)" >
 <input placeholder="Pick more users" tuiInputChip [(ngModel)]="selected" />
 <tui-input-chip *tuiItem />
 <ng-container *tuiDropdown>
@@ -54436,7 +55089,7 @@ tui-dropdown[data-appearance='round'] {
 </footer>
 </ng-container>
 </tui-textfield>
-<tui-textfield class="tui-space_vertical-4">
+<tui-textfield class="field">
 <label tuiLabel>Sum</label>
 <input prefix="$" tuiInputNumber [(ngModel)]="sum" />
 </tui-textfield>
@@ -54503,6 +55156,7 @@ interface User {
         TuiTitle,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -54523,6 +55177,14 @@ export default class Example {
     ];
 
     protected readonly stringify = ({name}: User): string => name;
+}
+```
+
+**CSS:**
+```css
+.field,
+[tuiDropdownSheet] {
+    margin-block: 1rem;
 }
 ```
 
@@ -54548,6 +55210,7 @@ import {TuiButton, TuiDropdown} from '@taiga-ui/core';
         TuiObscured,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class PageComponent {
@@ -54576,6 +55239,15 @@ export default class PageComponent {
     protected onActiveZone(active: boolean): void {
         this.open = active && this.open;
     }
+}
+```
+
+### CSS
+
+```css
+.description,
+[tuiNotification] {
+    margin-block-end: 0.75rem;
 }
 ```
 
@@ -54840,9 +55512,10 @@ import {TuiDocDropdown} from '@demo/components/dropdown';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
 import {TuiDropdown} from '@taiga-ui/core';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
-    imports: [TuiDemo, TuiDocDropdown, TuiDropdown],
+    imports: [TuiDemo, TuiDocDropdown, TuiDropdown, TuiList],
     templateUrl: './index.html',
     changeDetection,
 })
@@ -54987,7 +55660,7 @@ export default class Example {
 <tui-data-list> @for (item of items; track item) { <button tuiOption type="button" > {{ item }} </button> } </tui-data-list>
 </ng-template>
 <ng-template #content>
-<p class="tui-space_horizontal-2">Nested content!</p>
+<p>Nested content!</p>
 </ng-template>
 ```
 
@@ -55012,6 +55685,7 @@ import {TuiChevron, TuiDataListWrapper, TuiSelect} from '@taiga-ui/kit';
         TuiTextfield,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -55020,6 +55694,13 @@ export default class Example {
     protected readonly selectItems = ['Item 1', 'Item 2'];
     protected open = false;
     protected selected = new FormControl<string | null>(null);
+}
+```
+
+**CSS:**
+```css
+p {
+    margin-inline: 0.5rem;
 }
 ```
 
@@ -55405,7 +56086,7 @@ export default class Example {
 <button iconStart="@tui.arrow-up-right" size="s" topRight tuiDropdownAuto tuiIconButton type="button" [tuiDropdown]="content" > Show details </button>
 <ng-template #content>
 <div class="dropdown">
-<h2 class="tui-text_h6">Custom positioning</h2> You can achieve this with <code>tuiAsPositionAccessor</code> helper and a custom directive </div>
+<h2>Custom positioning</h2> You can achieve this with <code>tuiAsPositionAccessor</code> helper and a custom directive </div>
 </ng-template>
 ```
 
@@ -55456,6 +56137,10 @@ export default class Example {}
     inline-size: 13rem;
     padding: 0 1rem 1rem;
     line-height: 2;
+}
+
+h2 {
+    font: var(--tui-typography-heading-h6);
 }
 ```
 
@@ -56018,8 +56703,8 @@ Directive is used to get a link to a native element as template reference variab
 
 **Template:**
 ```html
-<button #component tuiAvatar type="button" class="tui-space_right-3" > C </button>
-<button #element="elementRef" tuiAvatar tuiElement type="button" class="tui-space_right-3" > E </button>
+<button #component tuiAvatar type="button" > C </button>
+<button #element="elementRef" tuiAvatar tuiElement type="button" > E </button>
 <p> component instanceof <code>TuiAvatar</code> : <b>{{ isLink(component) }}</b>
 </p>
 <p> element instanceof <code>ElementRef</code> : <b>{{ isElement(element) }}</b>
@@ -56039,6 +56724,7 @@ import {TuiAvatar} from '@taiga-ui/kit';
 @Component({
     imports: [TuiAvatar, TuiButton, TuiElement],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -56050,6 +56736,13 @@ export default class Example {
     protected isElement(element: unknown): boolean {
         return element instanceof ElementRef;
     }
+}
+```
+
+**CSS:**
+```css
+[tuiAvatar] {
+    margin-inline-end: 0.75rem;
 }
 ```
 
@@ -56501,7 +57194,7 @@ Directive is used to highlight text in element. You can configure the directive 
 <input tuiInput [(ngModel)]="search" />
 <label tuiLabel>Search</label>
 </tui-textfield>
-<table class="tui-space_top-4">
+<table>
 <thead>
 <tr>
 <th>Member</th>
@@ -56549,8 +57242,9 @@ export default class Example {
 }
 
 table {
+    margin-block-start: 1rem;
     inline-size: 100%;
-    border-spacing: 0;
+    border-collapse: collapse;
 }
 
 th,
@@ -56656,6 +57350,8 @@ export default class Example {
 
 #### Customizing
 
+Make sure `*tuiHint` directive is nested inside `tuiHint` directive so that dependency injection works properly
+
 **Template:**
 ```html
 <div size="l" tuiAvatar tuiHint tuiHintDirection="end" [style.background]="'❤️' | tuiAutoColor" > ❤️ <tui-hint *tuiHint class="hint" > You can expose the bubble component with <code>*tuiHint</code> directive to customize it </tui-hint>
@@ -56697,7 +57393,7 @@ export default class Example {}
 
 **Template:**
 ```html
-<span appearance="accent" size="l" tuiBadge class="badge tui-space_left-2" [tuiHint]="badgeHint" > Hover me <ng-template #badgeHint>
+<span appearance="accent" size="l" tuiBadge class="badge" [tuiHint]="badgeHint" > Hover me <ng-template #badgeHint>
 <a tuiHintAppearance="dark" [tuiHint]="linkHint" > Hover me again <ng-template #linkHint>Nested hint</ng-template>
 </a>
 </ng-template>
@@ -56715,10 +57411,18 @@ import {TuiBadge} from '@taiga-ui/kit';
 @Component({
     imports: [TuiBadge, TuiHint],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {}
+```
+
+**CSS:**
+```css
+.badge {
+    margin-inline-start: 0.5rem;
+}
 ```
 
 #### Auto
@@ -56768,11 +57472,11 @@ div {
 </tui-textfield>
 <ng-template #periodHint> You will pay in equal installments on a monthly basis You will pay in equal installments on a monthly basis </ng-template>
 </form>
-<button tuiHintAppearance="floating" tuiHintDirection="top-start" tuiLink type="button" class="tui-space_top-4" [tuiHint]="howToBuyTooltip" > How to buy <ng-template #howToBuyTooltip>
-<ol class="tui-list tui-list_ordered tui-list_small">
-<li class="tui-list__item">Choose an installment plan</li>
-<li class="tui-list__item">Fill in the application</li>
-<li class="tui-list__item"> When the bank approves, sign the contract via SMS or get it delivered to sign </li>
+<button tuiHintAppearance="floating" tuiHintDirection="top-start" tuiLink type="button" [tuiHint]="howToBuyTooltip" > How to buy <ng-template #howToBuyTooltip>
+<ol tuiList="s">
+<li>Choose an installment plan</li>
+<li>Fill in the application</li>
+<li>When the bank approves, sign the contract via SMS or get it delivered to sign</li>
 </ol>
 </ng-template>
 </button>
@@ -56798,6 +57502,7 @@ import {
     TuiStringifyContentPipe,
     TuiTooltip,
 } from '@taiga-ui/kit';
+import {TuiList} from '@taiga-ui/layout';
 
 @Component({
     imports: [
@@ -56808,12 +57513,14 @@ import {
         TuiHint,
         TuiIcon,
         TuiLink,
+        TuiList,
         TuiSelect,
         TuiStringifyContentPipe,
         TuiTextfield,
         TuiTooltip,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -56834,6 +57541,38 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+button {
+    margin-block-start: 1rem;
+}
+```
+
+#### Interactive elements
+
+On mobile, a tap activates the button or link immediately. Press and hold to show its hint without obscuring the primary tap action.
+
+**Template:**
+```html
+<button tuiHint="Add to favorites" tuiHintDescribe tuiIconButton type="button" [iconStart]="favorite() ? '@tui.heart-filled' : '@tui.heart'" (click)="favorite.set(!favorite())" > Favorites </button> &ngsp; <a href="https://maskito.dev" iconStart="@tui.drama" rel="noreferrer noopener" target="_blank" tuiHint="Read Maskito documentation" tuiHintDescribe tuiIconButton > Maskito </a>
+```
+
+**TypeScript:**
+```ts
+import {Component, signal} from '@angular/core';
+import {changeDetection} from '@demo/emulate/change-detection';
+import {TuiButton, TuiHint} from '@taiga-ui/core';
+
+@Component({
+    imports: [TuiButton, TuiHint],
+    templateUrl: './index.html',
+    changeDetection,
+})
+export default class Example {
+    protected readonly favorite = signal(false);
+}
+```
+
 
 ### TypeScript
 
@@ -56849,13 +57588,30 @@ import {TuiBadge} from '@taiga-ui/kit';
 @Component({
     imports: [TuiBadge, TuiDemo, TuiDocHint, TuiHint],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class PageComponent {
-    protected readonly examples = ['Basic', 'Customizing', 'Nested', 'Auto', 'Form'];
+    protected readonly examples = [
+        'Basic',
+        'Customizing',
+        'Nested',
+        'Auto',
+        'Form',
+        'Interactive elements',
+    ];
+
     protected showDelay = 500;
     protected hideDelay = 200;
     protected readonly routes = DemoRoute;
+}
+```
+
+### CSS
+
+```css
+div {
+    margin-block-end: 1rem;
 }
 ```
 
@@ -56890,7 +57646,7 @@ Directive to show a hint in accessible way upon keyboard focus
 </p>
 <p>
 <button id="button" appearance="secondary" iconStart="@tui.circle-help" tuiButton type="button" > Hint </button>
-<tui-icon tuiHintDirection="end" tuiTooltip="Or with external tooltip" tuiTooltipDescribe="button" class="tui-space_top-4 tui-space_left-4" />
+<tui-icon tuiHintDirection="end" tuiTooltip="Or with external tooltip" tuiTooltipDescribe="button" />
 </p>
 <tui-textfield>
 <input tuiInput [(ngModel)]="value" />
@@ -56910,10 +57666,19 @@ import {TuiTooltip} from '@taiga-ui/kit';
 @Component({
     imports: [FormsModule, TuiButton, TuiHint, TuiIcon, TuiInput, TuiTooltip],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Example {
     protected value = '';
+}
+```
+
+**CSS:**
+```css
+[tuiTooltipDescribe] {
+    margin-block-start: 1rem;
+    margin-inline-start: 1rem;
 }
 ```
 
@@ -57113,7 +57878,7 @@ export default class PageComponent {
 
 **Template:**
 ```html
-<button tuiButton type="button" class="tui-space_bottom-5" (tuiHoveredChange)="onHovered($event)" > Hover to reveal hidden text! </button>
+<button tuiButton type="button" (tuiHoveredChange)="onHovered($event)" > Hover to reveal hidden text! </button>
 <p> Hidden Text Appears Here: <span class="text-style" [class.hidden]="!hovered" > You Just Hovered Over The Button! </span>
 </p>
 ```
@@ -57151,6 +57916,10 @@ export default class Example {
 
 .hidden {
     display: none;
+}
+
+button {
+    margin-block-end: 1.25rem;
 }
 ```
 
@@ -57503,7 +58272,7 @@ export default class Page {}
 
 **Template:**
 ```html
-<div class="container tui-text_body-l">
+<div class="container">
 <div class="circle" [style.transform]="transform$ | async" (tuiPan)="onPan($event)" ></div>
 </div>
 ```
@@ -57555,6 +58324,7 @@ export default class Example {
 ```css
 .container {
     display: flex;
+    font: var(--tui-typography-body-l);
     justify-content: center;
     align-items: center;
     inline-size: 12rem;
@@ -57808,7 +58578,7 @@ export default class Example {
 **Template:**
 ```html
 <progress tuiProgressBar [max]="5" [segments]="5" [value]="3" ></progress>
-<div class="description tui-space_top-2">
+<div class="description">
 <label tuiTitle>
 <span tuiSubtitle>Step</span>
 <span>{{ 100500 | tuiAmount: 'RUB' }}</span>
@@ -57841,6 +58611,7 @@ export default class Example {}
 ```css
 .description {
     display: flex;
+    margin-block-start: 0.5rem;
     justify-content: space-between;
 
     & > *:first-child {
@@ -58158,9 +58929,18 @@ import {TuiDemo} from '@demo/utils';
 @Component({
     imports: [TuiDemo],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Page {}
+```
+
+### CSS
+
+```css
+div {
+    margin-block-end: 0.75rem;
+}
 ```
 
 ---
@@ -58363,16 +59143,16 @@ Buttons have `gap` style configured for icons, avatars and other similar content
 <span> Pay <span [tuiSensitive]="sensitive">1000$</span>
 </span>
 </button>
-<button appearance="flat" size="m" tuiButton type="button" class="tui-space_left-2" >
+<button appearance="flat" size="m" tuiButton type="button" class="amount" >
 <span> Pay <span [tuiSensitive]="sensitive">1000$</span>
 </span>
 </button>
 <p>
 <span tuiBadge [style.background]="'var(--tui-status-positive)'" [tuiSensitive]="sensitive" > 12 000$ </span>
-<span appearance="primary" tuiBadge class="tui-space_left-2" >
+<span appearance="primary" tuiBadge class="amount" >
 <span [tuiSensitive]="sensitive">12 000$</span>
 </span>
-<span appearance="accent" size="xl" tuiBadge class="tui-space_left-2" [tuiSensitive]="sensitive" > 12 000$ </span>
+<span appearance="accent" size="xl" tuiBadge class="amount" [tuiSensitive]="sensitive" > 12 000$ </span>
 </p>
 <label tuiLabel>
 <input tuiSwitch type="checkbox" [(ngModel)]="sensitive" /> Hide </label>
@@ -58390,11 +59170,19 @@ import {TuiBadge, TuiSensitive, TuiSwitch} from '@taiga-ui/kit';
 @Component({
     imports: [FormsModule, TuiBadge, TuiButton, TuiLabel, TuiSensitive, TuiSwitch],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {
     protected sensitive = true;
+}
+```
+
+**CSS:**
+```css
+.amount {
+    margin-inline-start: 0.5rem;
 }
 ```
 
@@ -58410,11 +59198,20 @@ import {TuiSensitive} from '@taiga-ui/kit';
 @Component({
     imports: [TuiDemo, TuiSensitive],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Page {
     protected sensitive = true;
     protected readonly examples = ['Basic', 'Components'];
+}
+```
+
+### CSS
+
+```css
+div {
+    margin-block-end: 1rem;
 }
 ```
 
@@ -58895,7 +59692,7 @@ export default class Page {
 
 **Template:**
 ```html
-<div [class]="`box tui-text_body-l ${swiped}`" (tuiSwipe)="onSwipe($event)" > Swiped {{ swiped }} </div>
+<div [class]="`box ${swiped}`" (tuiSwipe)="onSwipe($event)" > Swiped {{ swiped }} </div>
 ```
 
 **TypeScript:**
@@ -58926,6 +59723,7 @@ export default class Example {
 ```css
 .box {
     display: flex;
+    font: var(--tui-typography-body-l);
     inline-size: 12.5rem;
     block-size: 12.5rem;
     background-color: var(--tui-background-accent-1);
@@ -58956,7 +59754,7 @@ export default class Example {
 
 **Template:**
 ```html
-<div class="container tui-text_body-l" (tuiSwipe)="onSwipe($event)" > Swipe left to open <tui-drawer *tuiPopup="open()" direction="end" class="drawer tui-text_body-l" [overlay]="true" (click.self)="open.set(false)" (tuiSwipe)="onSwipe($event)" > Swipe right to close </tui-drawer>
+<div class="container" (tuiSwipe)="onSwipe($event)" > Swipe left to open <tui-drawer *tuiPopup="open()" direction="end" class="drawer" [overlay]="true" (click.self)="open.set(false)" (tuiSwipe)="onSwipe($event)" > Swipe right to close </tui-drawer>
 </div>
 ```
 
@@ -59005,6 +59803,11 @@ export default class Example {
 
 .drawer {
     inline-size: 17.25rem;
+}
+
+.container,
+.drawer {
+    font: var(--tui-typography-body-l);
 }
 ```
 
@@ -59189,11 +59992,11 @@ Directive to emulate native iOS touches
 
 **Template:**
 ```html
-<div appearance="floating" tuiCardLarge tuiTouchable="scale" class="tui-space_bottom-3" >
+<div appearance="floating" tuiCardLarge tuiTouchable="scale" >
 <h2 [style.margin]="0">scale</h2> I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhauser gate. All those moments will be lost in time... like tears in rain... Time to die. </div>
-<div appearance="floating" tuiCardLarge tuiTouchable="opacity" class="tui-space_bottom-3" >
+<div appearance="floating" tuiCardLarge tuiTouchable="opacity" >
 <h2 [style.margin]="0">opacity</h2> I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhauser gate. All those moments will be lost in time... like tears in rain... Time to die. </div>
-<div appearance="floating" tuiCardLarge tuiTouchable="background" class="tui-space_bottom-3" >
+<div appearance="floating" tuiCardLarge tuiTouchable="background" >
 <h2 [style.margin]="0">background</h2> I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhauser gate. All those moments will be lost in time... like tears in rain... Time to die. </div>
 ```
 
@@ -59209,10 +60012,18 @@ import {TuiCardLarge} from '@taiga-ui/layout';
 @Component({
     imports: [TuiAppearance, TuiCardLarge, TuiTouchable],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {}
+```
+
+**CSS:**
+```css
+div {
+    margin-block-end: 0.75rem;
+}
 ```
 
 
@@ -59428,7 +60239,7 @@ export default class Page {
 <label tuiLabel>Name</label>
 <input formControlName="name" tuiInput />
 </tui-textfield>
-<tui-textfield tuiChevron class="tui-space_vertical-3" >
+<tui-textfield tuiChevron>
 <label tuiLabel>Connection</label>
 <input tuiSelect [ngModelOptions]="{standalone: true}" [(ngModel)]="type" />
 <tui-data-list-wrapper *tuiDropdown [items]="items" />
@@ -59469,6 +60280,7 @@ import {TuiChevron, TuiDataListWrapper, TuiInputPhone, TuiSelect} from '@taiga-u
         TuiValidator,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -59482,6 +60294,13 @@ export default class Example {
     });
 
     protected readonly validator = Validators.email;
+}
+```
+
+**CSS:**
+```css
+[tuiChevron] {
+    margin-block: 0.75rem;
 }
 ```
 
@@ -59559,7 +60378,7 @@ export default class Example {
 <label tuiLabel>Value changes on blur</label>
 <input formControlName="name" tuiInput />
 </tui-textfield>
-<tui-textfield class="tui-space_top-4">
+<tui-textfield class="edit">
 <label tuiLabel>Value changes on edit</label>
 <input formControlName="age" tuiInputNumber [step]="1" />
 </tui-textfield>
@@ -59579,6 +60398,7 @@ import {TuiInputNumber} from '@taiga-ui/kit';
 @Component({
     imports: [ReactiveFormsModule, TuiInput, TuiInputNumber, TuiValueChanges],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -59593,6 +60413,13 @@ export default class Example {
     protected onChanges(value: string): void {
         this.alerts.open(JSON.stringify(value)).subscribe();
     }
+}
+```
+
+**CSS:**
+```css
+.edit {
+    margin-block-start: 1rem;
 }
 ```
 
@@ -59717,7 +60544,7 @@ export default class Page {}
 <label tuiLabel>Input example</label>
 <input minlength="5" tuiInput [(ngModel)]="value" />
 </tui-textfield>
-<label tuiLabel class="tui-space_vertical-4" >
+<label tuiLabel class="checkbox" >
 <input size="s" tuiCheckbox type="checkbox" [(ngModel)]="checkbox" />
 <small>Checkbox example</small>
 </label>
@@ -59884,6 +60711,10 @@ tui-wrapper-example-1 {
         border-color: transparent;
     }
 }
+
+tui-wrapper-example-1 .checkbox {
+    margin-block: 1rem;
+}
 ```
 
 
@@ -59896,11 +60727,12 @@ import {changeDetection} from '@demo/emulate/change-detection';
 import {DemoRoute} from '@demo/routes';
 import {TuiDemo} from '@demo/utils';
 import {TuiLink} from '@taiga-ui/core';
+import {TuiList} from '@taiga-ui/layout';
 
 import Example from './examples/1';
 
 @Component({
-    imports: [ClipboardModule, Example, TuiDemo, TuiLink],
+    imports: [ClipboardModule, Example, TuiDemo, TuiLink, TuiList],
     templateUrl: './index.html',
     encapsulation: ViewEncapsulation.None,
     changeDetection,
@@ -59983,12 +60815,26 @@ import {TuiDemo} from '@demo/utils';
 @Component({
     imports: [TuiDemo],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Page {
     protected readonly examples = ['Toggle & Reset'];
     protected readonly setup = import('./setup.md');
     protected readonly usage = import('./usage.md');
+}
+```
+
+### CSS
+
+```css
+.usage {
+    margin-block-start: 0.75rem;
+}
+
+h2 {
+    font: var(--tui-typography-heading-h4);
+    margin-block-start: 2rem;
 }
 ```
 
@@ -60086,6 +60932,7 @@ import Example from './examples/1';
 @Component({
     imports: [Example, TuiAccordion, TuiDemo, TuiLink, TuiTablePagination],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Page {
@@ -60104,6 +60951,16 @@ export default class Page {
 }
 ```
 
+### CSS
+
+```css
+.snippet,
+tui-accordion,
+tui-table-pagination {
+    margin-block-start: 1.25rem;
+}
+```
+
 ---
 # customization/Portals
 - **Package**: `null`
@@ -60117,7 +60974,7 @@ You can easily create your custom portals by extending our abstract classes and 
 **Template:**
 ```html
 <button iconStart="@tui.plus" size="s" tuiButton type="button" (click)="addTemplate(someTemplate)" > Add </button>
-<button appearance="secondary" iconStart="@tui.trash" size="s" tuiButton type="button" class="tui-space_left-3" (click)="removeTemplate()" > Remove </button>
+<button appearance="secondary" iconStart="@tui.trash" size="s" tuiButton type="button" class="remove" (click)="removeTemplate()" > Remove </button>
 <ng-template #someTemplate>
 <div class="template">
 <div class="greeting"> Hello Taiga UI <tui-icon icon="@tui.heart" class="icon" />
@@ -60168,7 +61025,7 @@ export default class Example {
     padding: 0.5rem;
     margin: 0.5rem;
     border-radius: 0.25rem;
-    animation: tuiFadeIn var(--tui-duration) var(--tui-duration);
+    animation: tuiFade var(--tui-duration) var(--tui-duration);
     animation-fill-mode: backwards;
     background: var(--tui-chart-categorical-01);
     font: var(--tui-typography-body-m);
@@ -60176,6 +61033,10 @@ export default class Example {
 
 .icon {
     color: var(--tui-chart-categorical-10);
+}
+
+.remove {
+    margin-inline-start: 0.75rem;
 }
 ```
 
@@ -60224,12 +61085,13 @@ export default class Example {
 import {Component} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
+import {TuiList} from '@taiga-ui/layout';
 
 import Example1 from './examples/1';
 import Example2 from './examples/2';
 
 @Component({
-    imports: [Example1, Example2, TuiDemo],
+    imports: [Example1, Example2, TuiDemo, TuiList],
     templateUrl: './index.html',
     changeDetection,
 })
@@ -60326,11 +61188,12 @@ import {changeDetection} from '@demo/emulate/change-detection';
 import {DemoRoute} from '@demo/routes';
 import {TuiDemo} from '@demo/utils';
 import {TuiLink} from '@taiga-ui/core';
+import {TuiList} from '@taiga-ui/layout';
 
 import Example from './examples/1';
 
 @Component({
-    imports: [ClipboardModule, Example, KeyValuePipe, TuiDemo, TuiLink],
+    imports: [ClipboardModule, Example, KeyValuePipe, TuiDemo, TuiLink, TuiList],
     templateUrl: './index.html',
     changeDetection,
 })
@@ -60634,7 +61497,7 @@ Pipe to format number values to show money sums Number formatting can be customi
 <li>{{ 100 | tuiAmount: '£' : 'start' : 'force-negative' }}</li>
 <li>{{ 200 | tuiAmount: 'AED' : 'start' }}</li>
 </ol>
-<hr class="tui-space_top-1 tui-space_bottom-1" />
+<hr />
 <span>Remaining {{ 10728.9 | tuiAmount }} of {{ 11000 | tuiAmount }}</span>
 ```
 
@@ -60648,10 +61511,24 @@ import {TuiAmountPipe} from '@taiga-ui/addon-commerce';
 @Component({
     imports: [TuiAmountPipe],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {}
+```
+
+**CSS:**
+```css
+ol {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+hr {
+    margin-block: 0.25rem;
+}
 ```
 
 #### format
@@ -61134,7 +62011,7 @@ export default class Example {
 <input formControlName="user" tuiComboBox />
 <tui-data-list-wrapper *tuiDropdown [items]="items | tuiFilterByInput: bySurname" />
 </tui-textfield>
-<tui-textfield tuiChevron class="tui-space_top-5" [stringify]="stringify" [tuiTextfieldCleaner]="false" >
+<tui-textfield tuiChevron class="ids" [stringify]="stringify" [tuiTextfieldCleaner]="false" >
 <label tuiLabel>With ids</label>
 <input formControlName="user2" tuiComboBox />
 <tui-data-list-wrapper *tuiDropdown [itemContent]="stringify | tuiStringifyContent" [items]="users | tuiFilterByInput: byId" />
@@ -61172,6 +62049,7 @@ interface User {
         TuiStringifyContentPipe,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -61209,6 +62087,13 @@ export default class Example<T extends User = User> {
                       String(user.id).includes(search) ||
                       TUI_DEFAULT_MATCHER(user, search, this.stringify),
               );
+}
+```
+
+**CSS:**
+```css
+.ids {
+    margin-block-start: 1.25rem;
 }
 ```
 
@@ -61456,12 +62341,21 @@ import {TuiFormatNumberPipe, TuiInputNumber} from '@taiga-ui/kit';
         TuiTextfield,
     ],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class PageComponent {
     protected readonly routes = DemoRoute;
 
     public readonly control = new FormControl(100);
+}
+```
+
+### CSS
+
+```css
+tui-textfield {
+    margin-block-end: 1rem;
 }
 ```
 
@@ -61746,10 +62640,19 @@ import {TuiDemo} from '@demo/utils';
 @Component({
     imports: [TuiDemo],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Page {
     protected readonly routes = DemoRoute;
+}
+```
+
+### CSS
+
+```css
+[tuiNotification] {
+    margin-block-end: 1rem;
 }
 ```
 
@@ -61836,10 +62739,19 @@ import {TuiDemo} from '@demo/utils';
 @Component({
     imports: [TuiDemo],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Page {
     protected readonly routes = DemoRoute;
+}
+```
+
+### CSS
+
+```css
+[tuiNotification] {
+    margin-block-end: 1rem;
 }
 ```
 

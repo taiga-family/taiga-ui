@@ -11,7 +11,7 @@
 
 **Template:**
 ```html
-<button tuiButton type="button" class="tui-space_bottom-5" (click)="onClick()" > Show input </button> @if (showInput) { <tui-textfield [tuiTextfieldCleaner]="false">
+<button tuiButton type="button" (click)="onClick()" > Show input </button> @if (showInput) { <tui-textfield [tuiTextfieldCleaner]="false">
 <input tuiAutoFocus tuiInput [(ngModel)]="model" />
 <label tuiLabel>Focusable input</label>
 </tui-textfield> }
@@ -29,6 +29,7 @@ import {TuiButton, TuiInput} from '@taiga-ui/core';
 @Component({
     imports: [FormsModule, TuiAutoFocus, TuiButton, TuiInput],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -39,5 +40,12 @@ export default class Example {
     protected onClick(): void {
         this.showInput = true;
     }
+}
+```
+
+**CSS:**
+```css
+button {
+    margin-block-end: 1.25rem;
 }
 ```

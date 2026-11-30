@@ -17,7 +17,7 @@ Label is used to show text related to textfields, checkboxes, toggles and radio 
 <span tuiTitle> Taiga UI <span tuiSubtitle>Angular UI Kit for awesome people</span>
 </span>
 </label>
-<label tuiLabel class="tui-space_vertical-2" >
+<label tuiLabel>
 <input formControlName="testValue2" tuiCheckbox type="checkbox" />
 <span tuiTitle>
 <span> ng-polymorpheus&nbsp; <tui-icon tuiTooltip="Our first open-source project" />
@@ -45,6 +45,7 @@ import {TuiTooltip} from '@taiga-ui/kit';
 @Component({
     imports: [ReactiveFormsModule, TuiCheckbox, TuiIcon, TuiLabel, TuiTitle, TuiTooltip],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -57,6 +58,14 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+form {
+    display: grid;
+    gap: 0.5rem;
+}
+```
+
 #### Small size
 
 **Template:**
@@ -66,7 +75,7 @@ export default class Example {
 <input formControlName="value" size="s" tuiRadio type="radio" value="taiga" />
 <small>Taiga UI</small>
 </label>
-<label tuiLabel class="tui-space_vertical-2" >
+<label tuiLabel>
 <input formControlName="value" size="s" tuiRadio type="radio" value="polymorpheus" />
 <small>ng-polymorpheus</small>
 </label>
@@ -88,11 +97,20 @@ import {TuiLabel, TuiRadio} from '@taiga-ui/core';
 @Component({
     imports: [ReactiveFormsModule, TuiLabel, TuiRadio],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {
     protected form = new FormGroup({value: new FormControl()});
+}
+```
+
+**CSS:**
+```css
+form {
+    display: grid;
+    gap: 0.5rem;
 }
 ```
 
@@ -103,17 +121,17 @@ export default class Example {
 <form [formGroup]="form">
 <label tuiLabel>
 <input formControlName="testValue1" tuiSwitch type="checkbox" /> Taiga UI </label>
-<label tuiLabel class="tui-space_vertical-2" >
+<label tuiLabel>
 <input formControlName="testValue2" tuiSwitch type="checkbox" /> ng-polymorpheus </label>
 <label tuiLabel>
 <input formControlName="testValue3" tuiSwitch type="checkbox" /> ng-dompurify </label>
 </form>
-<form class="tui-space_top-4" [formGroup]="form" >
+<form [formGroup]="form">
 <label tuiLabel>
 <input formControlName="testValue1" size="s" tuiSwitch type="checkbox" />
 <small>Taiga UI</small>
 </label>
-<label tuiLabel class="tui-space_vertical-2" >
+<label tuiLabel>
 <input formControlName="testValue2" size="s" tuiSwitch type="checkbox" />
 <small>ng-polymorpheus</small>
 </label>
@@ -136,6 +154,7 @@ import {TuiSwitch} from '@taiga-ui/kit';
 @Component({
     imports: [ReactiveFormsModule, TuiLabel, TuiSwitch],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
@@ -148,6 +167,18 @@ export default class Example {
 }
 ```
 
+**CSS:**
+```css
+form {
+    display: grid;
+    gap: 0.5rem;
+}
+
+form + form {
+    margin-block-start: 1rem;
+}
+```
+
 #### Textfield
 
 **Template:**
@@ -157,7 +188,7 @@ export default class Example {
 <input formControlName="value" tuiInput />
 </tui-textfield>
 </label>
-<tui-textfield class="tui-space_top-4">
+<tui-textfield class="field">
 <label tuiLabel>Or inside textfield</label>
 <input formControlName="value" tuiInput />
 </tui-textfield>
@@ -175,10 +206,18 @@ import {TuiInput} from '@taiga-ui/core';
 @Component({
     imports: [ReactiveFormsModule, TuiInput],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {
     protected form = new FormGroup({value: new FormControl('Input value')});
+}
+```
+
+**CSS:**
+```css
+.field {
+    margin-block-start: 1rem;
 }
 ```

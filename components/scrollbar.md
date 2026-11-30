@@ -118,7 +118,7 @@ export default class Example {}
 <div>
 <code>left: {{ scrollLeft }}</code>
 </div>
-<button size="m" tuiButton type="button" class="tui-space_vertical-3" (click)="onClick()" > Scroll {{ scrollTop < someOffsetConst ? 'bottom' : 'top' }} </button>
+<button size="m" tuiButton type="button" (click)="onClick()" > Scroll {{ scrollTop < someOffsetConst ? 'bottom' : 'top' }} </button>
 <tui-scrollbar class="box">
 <div class="content">
 <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Deleniti dignissimos, doloremque. Aperiam assumenda atque aut blanditiis corporis, eum, facilis harum laudantium magni necessitatibus nobis quas repudiandae sint ut voluptatem! Optio. </p>
@@ -193,6 +193,10 @@ export default class Example {
 
 p {
     white-space: nowrap;
+}
+
+button {
+    margin-block: 0.75rem;
 }
 ```
 

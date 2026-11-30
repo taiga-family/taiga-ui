@@ -21,7 +21,7 @@ Pipe to format number values to show money sums Number formatting can be customi
 <li>{{ 100 | tuiAmount: '£' : 'start' : 'force-negative' }}</li>
 <li>{{ 200 | tuiAmount: 'AED' : 'start' }}</li>
 </ol>
-<hr class="tui-space_top-1 tui-space_bottom-1" />
+<hr />
 <span>Remaining {{ 10728.9 | tuiAmount }} of {{ 11000 | tuiAmount }}</span>
 ```
 
@@ -35,10 +35,24 @@ import {TuiAmountPipe} from '@taiga-ui/addon-commerce';
 @Component({
     imports: [TuiAmountPipe],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {}
+```
+
+**CSS:**
+```css
+ol {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+hr {
+    margin-block: 0.25rem;
+}
 ```
 
 #### format

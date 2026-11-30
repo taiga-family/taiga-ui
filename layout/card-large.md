@@ -20,7 +20,7 @@
 <button appearance="secondary" size="m" tuiButton type="button" > Label </button>
 </footer>
 </div>
-<div appearance="floating" tuiCardLarge class="tui-space_top-4" >
+<div appearance="floating" tuiCardLarge class="floating-card" >
 <header tuiHeader>
 <h2 tuiTitle>Header</h2>
 <aside tuiAccessories>
@@ -44,7 +44,7 @@
 <button appearance="secondary" size="m" tuiButton type="button" > Label </button>
 </footer>
 </div>
-<div appearance="floating" tuiCardLarge class="tui-space_top-4" >
+<div appearance="floating" tuiCardLarge class="floating-card" >
 <header tuiHeader>
 <h2 tuiTitle>Header</h2>
 <aside tuiAccessories>
@@ -98,6 +98,10 @@ section {
 
 [tuiLink].label {
     font: var(--tui-typography-body-l);
+}
+
+.floating-card {
+    margin-block-start: 1rem;
 }
 ```
 
@@ -715,7 +719,7 @@ export default class Example {}
 <button appearance="secondary" size="m" tuiButton type="button" > Label </button>
 </footer>
 </div>
-<div appearance="floating" tuiCardLarge="compact" class="tui-space_top-4" >
+<div appearance="floating" tuiCardLarge="compact" class="floating-card" >
 <header tuiHeader>
 <h2 tuiTitle> Compact <span tuiSubtitle>Radius: 16, padding: 20</span>
 </h2>
@@ -736,7 +740,7 @@ export default class Example {}
 <button appearance="secondary" size="m" tuiButton type="button" > Label </button>
 </footer>
 </div>
-<div appearance="floating" tuiCardLarge="compact" class="tui-space_top-4" >
+<div appearance="floating" tuiCardLarge="compact" class="floating-card" >
 <header tuiHeader="h6">
 <h2 tuiTitle> Compact <span tuiSubtitle>Radius: 16, padding: 16</span>
 </h2>
@@ -760,10 +764,18 @@ import {TuiCardLarge, TuiHeader} from '@taiga-ui/layout';
 @Component({
     imports: [TuiButton, TuiCardLarge, TuiHeader, TuiPlatform, TuiTitle],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })
 export default class Example {}
+```
+
+**CSS:**
+```css
+.floating-card {
+    margin-block-start: 1rem;
+}
 ```
 
 #### Map

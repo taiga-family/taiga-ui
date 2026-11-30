@@ -26,11 +26,11 @@ round, floor and ceil with fixed common problems of the native implementation
 <p>{{ ceiled }} = ceil(value, precision);</p>
 <form [formGroup]="parametersForm">
 <div class="parameters">
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <label tuiLabel>value</label>
 <input formControlName="value" tuiInputNumber [tuiNumberFormat]="{precision: 3}" />
 </tui-textfield>
-<tui-textfield class="tui-space_top-2">
+<tui-textfield>
 <label tuiLabel>precision</label>
 <input formControlName="precision" tuiInputNumber />
 </tui-textfield>
@@ -87,6 +87,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### inRange
@@ -96,7 +100,7 @@ Checks if the value is in range
 **Template:**
 ```html
 {{ ranged }} = inRange(value, fromInclude, toExclude); <form [formGroup]="parametersForm">
-<div class="parameters"> @for (parameter of ['value', 'fromInclude', 'toExclude']; track parameter) { <tui-textfield class="tui-space_top-2">
+<div class="parameters"> @for (parameter of ['value', 'fromInclude', 'toExclude']; track parameter) { <tui-textfield>
 <label tuiLabel>{{ parameter }}</label>
 <input tuiInputNumber [formControlName]="parameter" />
 </tui-textfield> } </div>
@@ -141,6 +145,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### normalizeToIntNumber
@@ -150,7 +158,7 @@ Normalizes any number to an integer within inclusive range
 **Template:**
 ```html
 {{ normalized }} = normalizeToIntNumber(value, min, max); <form [formGroup]="parametersForm">
-<div class="parameters"> @for (parameter of ['value', 'min', 'max']; track parameter) { <tui-textfield class="tui-space_top-2">
+<div class="parameters"> @for (parameter of ['value', 'min', 'max']; track parameter) { <tui-textfield>
 <label tuiLabel>{{ parameter }}</label>
 <input tuiInputNumber [formControlName]="parameter" />
 </tui-textfield> } </div>
@@ -195,6 +203,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### quantize
@@ -204,7 +216,7 @@ Rounds a number to the closest value in a fixed discrete series
 **Template:**
 ```html
 {{ quantized }} = quantize(value, quantum); <form [formGroup]="parametersForm">
-<div class="parameters"> @for (parameter of ['value', 'quantum']; track parameter) { <tui-textfield class="tui-space_top-2">
+<div class="parameters"> @for (parameter of ['value', 'quantum']; track parameter) { <tui-textfield>
 <label tuiLabel>{{ parameter }}</label>
 <input tuiInputNumber [formControlName]="parameter" />
 </tui-textfield> } </div>
@@ -248,6 +260,10 @@ export default class Example {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
 }
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
 ```
 
 #### clamp
@@ -257,7 +273,7 @@ Clamps a value between two inclusive limits
 **Template:**
 ```html
 {{ clamped }} = clamp(value, min, max); <form [formGroup]="parametersForm">
-<div class="parameters"> @for (parameter of ['value', 'min', 'max']; track parameter) { <tui-textfield class="tui-space_top-2">
+<div class="parameters"> @for (parameter of ['value', 'min', 'max']; track parameter) { <tui-textfield>
 <label tuiLabel>{{ parameter }}</label>
 <input tuiInputNumber [formControlName]="parameter" />
 </tui-textfield> } </div>
@@ -301,6 +317,10 @@ export default class Example {
 .parameters {
     margin-block-start: 0.75rem;
     inline-size: 13.75rem;
+}
+
+tui-textfield {
+    margin-block-start: 0.5rem;
 }
 ```
 

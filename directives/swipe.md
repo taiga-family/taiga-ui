@@ -11,7 +11,7 @@
 
 **Template:**
 ```html
-<div [class]="`box tui-text_body-l ${swiped}`" (tuiSwipe)="onSwipe($event)" > Swiped {{ swiped }} </div>
+<div [class]="`box ${swiped}`" (tuiSwipe)="onSwipe($event)" > Swiped {{ swiped }} </div>
 ```
 
 **TypeScript:**
@@ -42,6 +42,7 @@ export default class Example {
 ```css
 .box {
     display: flex;
+    font: var(--tui-typography-body-l);
     inline-size: 12.5rem;
     block-size: 12.5rem;
     background-color: var(--tui-background-accent-1);
@@ -72,7 +73,7 @@ export default class Example {
 
 **Template:**
 ```html
-<div class="container tui-text_body-l" (tuiSwipe)="onSwipe($event)" > Swipe left to open <tui-drawer *tuiPopup="open()" direction="end" class="drawer tui-text_body-l" [overlay]="true" (click.self)="open.set(false)" (tuiSwipe)="onSwipe($event)" > Swipe right to close </tui-drawer>
+<div class="container" (tuiSwipe)="onSwipe($event)" > Swipe left to open <tui-drawer *tuiPopup="open()" direction="end" class="drawer" [overlay]="true" (click.self)="open.set(false)" (tuiSwipe)="onSwipe($event)" > Swipe right to close </tui-drawer>
 </div>
 ```
 
@@ -121,5 +122,10 @@ export default class Example {
 
 .drawer {
     inline-size: 17.25rem;
+}
+
+.container,
+.drawer {
+    font: var(--tui-typography-body-l);
 }
 ```
