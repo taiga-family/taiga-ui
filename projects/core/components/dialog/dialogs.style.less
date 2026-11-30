@@ -1,7 +1,7 @@
 @import '@taiga-ui/core/styles/taiga-ui-local';
 
 @keyframes safariNonsense {
-    to {
+    from {
         transform: var(--t-safari-nonsense);
     }
 }
@@ -15,7 +15,7 @@
     overscroll-behavior: none;
     overflow-wrap: break-word;
     margin-block-start: var(--t-root-top);
-    animation: safariNonsense 1s infinite;
+    animation: safariNonsense 1000s infinite reverse;
 
     &:has(section) {
         pointer-events: auto;
