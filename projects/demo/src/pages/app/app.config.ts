@@ -14,9 +14,10 @@ import {
     Router,
     type UrlTree,
     withInMemoryScrolling,
+    withViewTransitions,
 } from '@angular/router';
 import {environment} from '@demo/environments/environment';
-import {WA_LOCAL_STORAGE} from '@ng-web-apis/common';
+import {WA_LOCAL_STORAGE, WA_WINDOW} from '@ng-web-apis/common';
 import {WA_IS_E2E} from '@ng-web-apis/platform';
 import {
     TUI_DOC_ACTIONS,
@@ -76,6 +77,34 @@ export const config: ApplicationConfig = {
             withInMemoryScrolling({
                 scrollPositionRestoration: 'enabled',
                 anchorScrolling: 'enabled',
+            }),
+            withViewTransitions({
+                skipInitialTransition: true,
+                onViewTransitionCreated: ({transition}) => {
+                    if (
+                        inject(WA_WINDOW).matchMedia('(prefers-reduced-motion: reduce)')
+                            .matches
+                    ) {
+                        transition.skipTransition();
+
+                        return;
+                    }
+
+                    const router = inject(Router);
+                    const targetUrl = router.getCurrentNavigation()?.finalUrl;
+
+                    if (
+                        targetUrl &&
+                        router.isActive(targetUrl, {
+                            paths: 'exact',
+                            matrixParams: 'exact',
+                            queryParams: 'ignored',
+                            fragment: 'ignored',
+                        })
+                    ) {
+                        transition.skipTransition();
+                    }
+                },
             }),
         ),
         provideTaiga({themeColors: ['#f6f6f6', '#333333']}),
