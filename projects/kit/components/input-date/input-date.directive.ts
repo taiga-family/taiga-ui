@@ -50,7 +50,6 @@ import {TUI_INPUT_DATE_OPTIONS, type TuiInputDateOptions} from './input-date.opt
 
 @Directive({
     host: {
-        '[attr.inputmode]': 'mobile && open() ? "none" : "numeric"',
         '[disabled]': 'disabled()',
         '(click.capture.stop)': 'onClick()',
         '(input)': 'onValueChange($event.target.value)',
@@ -77,7 +76,6 @@ export abstract class TuiInputDateBase<
     protected readonly icon = tuiIconEnd(this.options.icon);
     protected readonly handlers = inject<TuiItemsHandlers<T>>(TuiItemsHandlersDirective);
     protected readonly format = inject(TUI_DATE_FORMAT);
-
     protected readonly dropdownEnabled = tuiDropdownEnabled(
         computed(() => !this.native && this.interactive()),
     );
@@ -143,10 +141,7 @@ export abstract class TuiInputDateBase<
     public setDate(value: TuiDay | TuiDayRange | readonly TuiDay[]): void {
         this.onChange(value as T);
         this.open.set(false);
-
-        if (!this.el.closest('tui-dropdown,tui-drawer')) {
-            this.el.blur();
-        }
+        this.el.inputMode = 'none';
     }
 
     protected processCalendar(calendar: AbstractTuiCalendar): void {
@@ -162,6 +157,8 @@ export abstract class TuiInputDateBase<
     }
 
     protected onClick(): void {
+        this.el.inputMode = 'numeric';
+
         if (!this.mobile && this.dropdownEnabled()) {
             this.open.update((open) => !open);
         }

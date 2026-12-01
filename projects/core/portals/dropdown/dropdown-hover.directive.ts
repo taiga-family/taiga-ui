@@ -114,13 +114,11 @@ export class TuiDropdownHover extends TuiDriver {
     private get detached(): boolean {
         const ref = this.directive.ref();
 
-        if (!ref || ref.injector.get(TuiActiveZone, null, {self: true})) {
-            return false;
-        }
-
-        const element: HTMLElement = ref.location.nativeElement;
-
-        return !element.childElementCount;
+        return (
+            !!ref &&
+            !ref.injector.get(TuiActiveZone, null, {self: true}) &&
+            !ref.location.nativeElement.childElementCount
+        );
     }
 
     private isHovered(element: Element): boolean {
