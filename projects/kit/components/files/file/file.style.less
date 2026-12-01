@@ -25,14 +25,8 @@
     inline-size: 1.5rem;
     block-size: 1.5rem;
     margin-inline-end: 0.75rem;
-    border-radius: var(--tui-radius-m);
-    overflow: hidden;
+    clip-path: inset(0 round var(--tui-radius-m));
     color: var(--tui-text-tertiary);
-
-    .safari-only({
-        overflow: visible;
-        clip-path: inset(0 round var(--tui-radius-m));
-    });
 
     &_big {
         inline-size: 4rem;
