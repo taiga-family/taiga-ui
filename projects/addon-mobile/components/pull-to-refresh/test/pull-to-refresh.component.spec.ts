@@ -3,6 +3,7 @@ import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {TuiPullToRefresh} from '@taiga-ui/addon-mobile';
 import {TuiScrollbar, TuiScrollRef} from '@taiga-ui/core';
 import {provideEventPlugins} from '@taiga-ui/event-plugins';
+import {firstValueFrom, timer} from 'rxjs';
 
 describe('PullToRefresh', () => {
     let fixture: ComponentFixture<unknown>;
@@ -48,16 +49,22 @@ describe('PullToRefresh', () => {
     });
 
     describe('inside tui-scrollbar', () => {
+        const pulled = jest.fn();
+
         @Component({
             imports: [TuiPullToRefresh, TuiScrollbar],
             template: `
                 <tui-scrollbar>
-                    <tui-pull-to-refresh>Content</tui-pull-to-refresh>
+                    <tui-pull-to-refresh (pulled)="pulled()">
+                        <button type="button">Content</button>
+                    </tui-pull-to-refresh>
                 </tui-scrollbar>
             `,
             changeDetection: ChangeDetectionStrategy.OnPush,
         })
-        class Test {}
+        class Test {
+            protected readonly pulled = pulled;
+        }
 
         const container = (): HTMLElement =>
             (fixture.nativeElement as HTMLElement).querySelector('tui-scrollbar')!;
@@ -82,6 +89,33 @@ describe('PullToRefresh', () => {
 
             expect(lastValueOf(container(), 'overscroll-behavior')).toBe('none');
             expect(lastValueOf(container(), 'touch-action')).toBe('pan-down');
+        });
+
+        it('leaves a canceled touch gesture to the child and refreshes on the next pull', async () => {
+            const host = container().querySelector('tui-pull-to-refresh')!;
+            const child = host.querySelector('button')!;
+            const touch = (type: string, clientY: number): Event =>
+                Object.assign(new Event(type, {bubbles: true, cancelable: true}), {
+                    touches: [{clientY}],
+                });
+
+            child.addEventListener('touchmove', (event) => event.preventDefault(), {
+                once: true,
+            });
+            child.dispatchEvent(touch('touchstart', 0));
+            child.dispatchEvent(touch('touchmove', 60));
+            child.dispatchEvent(touch('touchmove', 70));
+            child.dispatchEvent(touch('touchend', 70));
+            await firstValueFrom(timer(0));
+
+            expect(pulled).not.toHaveBeenCalled();
+
+            host.dispatchEvent(touch('touchstart', 0));
+            host.dispatchEvent(touch('touchmove', 60));
+            host.dispatchEvent(touch('touchend', 60));
+            await firstValueFrom(timer(0));
+
+            expect(pulled).toHaveBeenCalledTimes(1);
         });
 
         it('restores native overscroll when the component is destroyed', () => {
