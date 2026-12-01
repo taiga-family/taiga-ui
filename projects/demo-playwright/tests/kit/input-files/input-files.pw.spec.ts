@@ -77,8 +77,9 @@ test.describe('InputFiles', () => {
         }),
     );
 
-    test('Clips file previews to rounded corners', async ({page}) => {
+    test('Clips file previews to rounded corners', async ({browserName, page}) => {
         const stubs = join(__dirname, '../../../stubs');
+        const isWebKit = browserName === 'webkit';
 
         await tuiGoto(page, `${DemoRoute.InputFiles}/API?accept=image/*`);
 
@@ -92,9 +93,12 @@ test.describe('InputFiles', () => {
         for (const name of ['web-api', 'no-extension-file']) {
             const file = example.locator('tui-file').filter({hasText: name});
 
-            await expect(file.locator('.t-preview')).toHaveCSS(
+            const preview = file.locator('.t-preview');
+
+            await expect(preview).toHaveCSS('overflow', isWebKit ? 'visible' : 'hidden');
+            await expect(preview).toHaveCSS(
                 'clip-path',
-                /^inset\(0px round /,
+                isWebKit ? /^inset\(0px round / : 'none',
             );
         }
     });
