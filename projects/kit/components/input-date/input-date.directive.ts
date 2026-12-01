@@ -50,7 +50,9 @@ import {TUI_INPUT_DATE_OPTIONS, type TuiInputDateOptions} from './input-date.opt
 
 @Directive({
     host: {
+        inputmode: 'numeric',
         '[disabled]': 'disabled()',
+        '(blur)': 'el.inputMode = "numeric"',
         '(click.capture.stop)': 'onClick()',
         '(input)': 'onValueChange($event.target.value)',
     },
@@ -100,6 +102,7 @@ export abstract class TuiInputDateBase<
 
         if (calendar) {
             this.processCalendar(calendar);
+            this.el.inputMode = 'none';
         }
     });
 
