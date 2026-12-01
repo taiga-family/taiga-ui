@@ -113,9 +113,6 @@
         "workerIdleMemoryLimit": "256MB"
     },
     "overrides": {
-        "nx": {
-            "smol-toml": "1.7.1"
-        },
         "rxjs": "$rxjs"
     },
     "devDependencies": {
