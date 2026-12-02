@@ -69,7 +69,15 @@ describe('PullToRefresh', () => {
         const container = (): HTMLElement =>
             (fixture.nativeElement as HTMLElement).querySelector('tui-scrollbar')!;
 
-        beforeEach(async () => setup(Test));
+        const touch = (type: string, clientY: number): Event =>
+            Object.assign(new Event(type, {bubbles: true, cancelable: true}), {
+                touches: [{clientY}],
+            });
+
+        beforeEach(async () => {
+            pulled.mockClear();
+            await setup(Test);
+        });
 
         it('blocks overscroll and upward panning while scrolled to the top', () => {
             expect(lastValueOf(container(), 'overscroll-behavior')).toBe('none');
@@ -94,10 +102,6 @@ describe('PullToRefresh', () => {
         it('leaves a canceled touch gesture to the child and refreshes on the next pull', async () => {
             const host = container().querySelector('tui-pull-to-refresh')!;
             const child = host.querySelector('button')!;
-            const touch = (type: string, clientY: number): Event =>
-                Object.assign(new Event(type, {bubbles: true, cancelable: true}), {
-                    touches: [{clientY}],
-                });
 
             child.addEventListener('touchmove', (event) => event.preventDefault(), {
                 once: true,
@@ -116,6 +120,25 @@ describe('PullToRefresh', () => {
             await firstValueFrom(timer(0));
 
             expect(pulled).toHaveBeenCalledTimes(1);
+        });
+
+        it('resets the pull without refreshing when the browser cancels the gesture', async () => {
+            const child = container().querySelector('button')!;
+            const content = child.parentElement!;
+
+            child.dispatchEvent(touch('touchstart', 0));
+            child.dispatchEvent(touch('touchmove', 60));
+            await firstValueFrom(timer(0));
+            fixture.detectChanges();
+
+            expect(content.classList.contains('t-drop')).toBe(false);
+
+            child.dispatchEvent(touch('touchcancel', 60));
+            await firstValueFrom(timer(0));
+            fixture.detectChanges();
+
+            expect(content.classList.contains('t-drop')).toBe(true);
+            expect(pulled).not.toHaveBeenCalled();
         });
 
         it('restores native overscroll when the component is destroyed', () => {

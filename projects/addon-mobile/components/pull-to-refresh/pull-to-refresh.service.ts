@@ -72,6 +72,11 @@ export class TuiPullToRefreshService extends Observable<number> {
                                       }),
                                   ),
                               ),
+                              takeUntil(
+                                  tuiTypedFromEvent(this.el, 'touchcancel', {
+                                      passive: true,
+                                  }),
+                              ),
                               takeUntil(tuiScrollFrom(this.scrollRef.nativeElement)),
                               endWith(0),
                           ),
