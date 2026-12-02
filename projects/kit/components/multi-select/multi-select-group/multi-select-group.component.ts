@@ -39,9 +39,8 @@ export class TuiMultiSelectGroupComponent<T> {
     protected readonly texts = inject(TUI_MULTI_SELECT_TEXTS);
     protected readonly value = tuiInjectValue<readonly T[] | null>();
     protected readonly checked = computed(() => this.values().every(this.isSelected));
-
-    protected readonly indeterminate = computed(
-        () => !this.checked() && this.values().some(this.isSelected),
+    protected readonly state = computed((checked = this.checked()) =>
+        !checked && this.values().some(this.isSelected) ? null : checked,
     );
 
     // Omitted or undefined `label` renders the select-all checkbox.

@@ -17,8 +17,8 @@ import {tuiInjectValue} from '@taiga-ui/kit/utils';
             aria-hidden="true"
             tuiCheckbox
             type="checkbox"
-            [checked]="option ? selected() : value()"
-            [indeterminate]="indeterminate()"
+            [checked]="state() === true"
+            [indeterminate]="state() === null"
             [size]="size() === 'l' ? 'm' : 's'"
         />
         <ng-content />
@@ -36,7 +36,7 @@ import {tuiInjectValue} from '@taiga-ui/kit/utils';
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
-        '[attr.aria-checked]': 'option ? null : (indeterminate() ? "mixed" : value())',
+        '[attr.aria-checked]': 'option ? null : (value() === null ? "mixed" : value())',
         '[attr.aria-selected]': 'option ? selected() : null',
     },
 })
@@ -60,6 +60,9 @@ export class TuiMultiSelectOption<T> {
             ),
     );
 
-    public readonly value = input(false, {alias: 'tuiMultiSelectOption'});
-    public readonly indeterminate = input(false);
+    protected readonly state = computed(() =>
+        this.option ? this.selected() : this.value(),
+    );
+
+    public readonly value = input<boolean | null>(false, {alias: 'tuiMultiSelectOption'});
 }
