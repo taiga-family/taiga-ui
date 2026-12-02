@@ -45,7 +45,7 @@ export class TuiMultiSelectGroupComponent<T> {
     );
 
     // Omitted or undefined `label` renders the select-all checkbox.
-    public readonly label = input<string | undefined>();
+    public readonly label = input<string>();
 
     protected toggle(): void {
         const values = this.values().filter(tuiIsPresent);
