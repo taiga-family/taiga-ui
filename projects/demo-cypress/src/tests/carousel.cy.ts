@@ -57,7 +57,7 @@ describe('Carousel', () => {
 
         // Give the intersection observer and its scheduled frame time to respond.
         cy.window().then(
-            (win) =>
+            async (win) =>
                 new Promise<void>((resolve) => {
                     win.requestAnimationFrame(() =>
                         win.requestAnimationFrame(() => resolve()),
