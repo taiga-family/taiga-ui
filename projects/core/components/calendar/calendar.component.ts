@@ -51,6 +51,9 @@ import {TuiCalendarYear} from './calendar-year.component';
 export class TuiCalendar extends AbstractTuiCalendar {
     protected readonly options = inject(TUI_CALENDAR_SHEET_OPTIONS);
 
+    /** @deprecated: service input, do not use */
+    public readonly adjustToLimits = input(true);
+
     /**
      * Year picker is only used for navigation here and must not inherit
      * `disabledItemHandler` for days from `TUI_ITEMS_HANDLERS`
@@ -84,13 +87,12 @@ export class TuiCalendar extends AbstractTuiCalendar {
 
     protected readonly syncMonthFromValue = effect(() => {
         const value = this.value();
+        const valid =
+            (value instanceof TuiDay && value.daySameOrBefore(TUI_LAST_DISPLAYED_DAY)) ||
+            !value;
 
-        if (
-            this.showAdjacent() &&
-            value instanceof TuiDay &&
-            value.daySameOrBefore(TUI_LAST_DISPLAYED_DAY)
-        ) {
-            this.month.set(value);
+        if (this.adjustToLimits() && valid) {
+            this.updateMonth(value);
         }
     });
 
@@ -116,6 +118,12 @@ export class TuiCalendar extends AbstractTuiCalendar {
     protected onPickerYearClick(year: number): void {
         this.view.set('month');
         this.updateViewedMonth(new TuiMonth(year, this.month().month));
+    }
+
+    protected updateMonth(day?: TuiDay | null): void {
+        this.month.update(({month, year}) =>
+            (day || new TuiDay(year, month, 1)).dayLimit(this.min(), this.max()),
+        );
     }
 
     private updateViewedMonth(month: TuiMonth): void {
