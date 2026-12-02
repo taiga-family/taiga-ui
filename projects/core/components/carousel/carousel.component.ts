@@ -1,6 +1,6 @@
 import {NgTemplateOutlet} from '@angular/common';
 import {
-    type AfterViewInit,
+    afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
     contentChild,
@@ -35,7 +35,7 @@ import {debounceTime, filter, fromEvent} from 'rxjs';
     hostDirectives: [WaIntersectionObserverDirective],
     host: {waIntersectionThreshold: '0.5', '[style.max-block-size.px]': 'height()'},
 })
-export class TuiCarouselComponent implements AfterViewInit {
+export class TuiCarouselComponent {
     private readonly el = tuiInjectElement();
     private readonly win = inject(WA_WINDOW);
     private readonly behavior = inject(TUI_REDUCED_MOTION) ? 'auto' : 'smooth';
@@ -49,6 +49,14 @@ export class TuiCarouselComponent implements AfterViewInit {
     public readonly max = input(Infinity);
 
     constructor() {
+        afterRenderEffect({
+            earlyRead: () =>
+                this.index() > this.min() ? this.d * this.el.clientWidth : 0,
+            write: (left) => {
+                this.el.scrollLeft = left();
+            },
+        });
+
         fromEvent(this.el, 'scroll')
             .pipe(
                 debounceTime(100),
@@ -57,12 +65,6 @@ export class TuiCarouselComponent implements AfterViewInit {
             .subscribe(() => {
                 this.onIntersection(true, 1);
             });
-    }
-
-    public ngAfterViewInit(): void {
-        if (this.index() > this.min()) {
-            this.el.scrollLeft = this.d * this.el.clientWidth;
-        }
     }
 
     public next(): void {
@@ -86,7 +88,11 @@ export class TuiCarouselComponent implements AfterViewInit {
             requestAnimationFrame(() => {
                 this.el.style.overflow = '';
 
-                if (this.index() > this.min() && this.index() < this.max()) {
+                if (
+                    this.index() > this.min() &&
+                    this.index() < this.max() &&
+                    this.el.scrollLeft !== this.d * this.el.clientWidth
+                ) {
                     this.el.addEventListener('scroll', scroll, {once: true});
                     scroll();
                 }
