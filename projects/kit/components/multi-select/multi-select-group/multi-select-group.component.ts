@@ -64,6 +64,6 @@ export class TuiMultiSelectGroupComponent<T> {
     private readonly isSelected = (item: T | undefined): boolean => {
         const matcher = this.handlers.identityMatcher();
 
-        return tuiIsPresent(item) && !!this.value()?.some((v) => matcher(item, v));
+        return tuiIsPresent(item) && !!this.value()?.some((v) => matcher(v, item));
     };
 }
