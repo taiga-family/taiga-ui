@@ -2,7 +2,6 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
-    DestroyRef,
     effect,
     inject,
     input,
@@ -19,7 +18,7 @@ import {
 } from '@taiga-ui/cdk/date-time';
 import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
 import {type TuiBooleanHandler, type TuiMapper} from '@taiga-ui/cdk/types';
-import {tuiProvide} from '@taiga-ui/cdk/utils/di';
+import {tuiInjectIsDestroyed, tuiProvide} from '@taiga-ui/cdk/utils/di';
 import {tuiNullableSame} from '@taiga-ui/cdk/utils/miscellaneous';
 import {TuiScrollbar} from '@taiga-ui/core/components/scrollbar';
 import {tuiAsAuxiliary} from '@taiga-ui/core/tokens';
@@ -49,7 +48,7 @@ import {TuiCalendarYear} from './calendar-year.component';
     host: {'(mousedown.prevent.zoneless)': '0'},
 })
 export class TuiCalendar extends AbstractTuiCalendar {
-    private destroyed = false;
+    private readonly isDestroyed = tuiInjectIsDestroyed();
 
     protected readonly options = inject(TUI_CALENDAR_SHEET_OPTIONS);
 
@@ -89,14 +88,6 @@ export class TuiCalendar extends AbstractTuiCalendar {
         }
     });
 
-    constructor() {
-        super();
-
-        inject(DestroyRef).onDestroy(() => {
-            this.destroyed = true;
-        });
-    }
-
     public onPaginationValueChange(month: TuiMonth): void {
         this.updateViewedMonth(month);
     }
@@ -104,7 +95,7 @@ export class TuiCalendar extends AbstractTuiCalendar {
     public onDayClick(day: TuiDay): void {
         this.value.set(day);
 
-        if (!this.destroyed) {
+        if (!this.isDestroyed()) {
             this.dayClick.emit(day);
         }
     }
