@@ -38,11 +38,6 @@ export class TuiCalendarSheetEO extends TuiBaseEO {
 
     /** Day cells of the sheet (desktop and mobile variants). */
     private get cells(): Locator {
-        return this.host.locator(
-            [
-                TUI_CALENDAR_SHEET_LOCATORS.CELL,
-                TUI_CALENDAR_SHEET_LOCATORS.CELL_MOBILE,
-            ].join(', '),
-        );
+        return this.host.locator([TUI_CALENDAR_SHEET_LOCATORS.CELL].join(', '));
     }
 }

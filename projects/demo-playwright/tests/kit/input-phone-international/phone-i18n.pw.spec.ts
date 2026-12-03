@@ -79,7 +79,9 @@ describe('InputPhoneInternational | With [tuiDropdownMobile]', () => {
         test('textfield inside dropdown IS focused on dropdown open', async () => {
             await inputPhoneInternational.select.click();
             await expect(
-                inputPhoneInternational.dropdown.locator('tui-textfield input'),
+                inputPhoneInternational.dropdown
+                    .locator(TUI_TEXTFIELD_LOCATORS.HOST)
+                    .locator('input'),
             ).toBeFocused(); // on android [tuiAutoFocus]="!ios" === true
         });
     });

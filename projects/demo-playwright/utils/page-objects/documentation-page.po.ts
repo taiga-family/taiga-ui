@@ -19,7 +19,7 @@ export class TuiDocumentationPagePO extends TuiDocumentationApiPagePO {
 
         await selector.click();
         await this.page
-            .locator('tui-data-list[role=listbox]')
+            .locator(`${TUI_DATA_LIST_LOCATORS.HOST}[role=listbox]`)
             .locator(TUI_DATA_LIST_LOCATORS.OPTION)
             .filter({hasText: method})
             .click();

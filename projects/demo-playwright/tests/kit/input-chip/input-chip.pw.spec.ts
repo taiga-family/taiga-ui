@@ -479,7 +479,7 @@ test.describe('InputChip', () => {
             });
 
             test('keeps dropdown open after textfield cleaner click', async () => {
-                const block = example.locator('label[tuiLabel]').filter({
+                const block = example.locator(TUI_LABEL_LOCATORS.HOST).filter({
                     hasText:
                         'Using checkboxes in the dropdown and making the textfield non-writable',
                 });

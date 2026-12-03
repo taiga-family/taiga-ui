@@ -6,6 +6,7 @@ import {
     TuiSelectEO,
 } from '@demo-playwright/utils';
 import {expect, type Locator, test} from '@playwright/test';
+import {TUI_CALENDAR_SHEET_LOCATORS} from '@taiga-ui/testing/locators';
 
 const {describe, beforeEach} = test;
 
@@ -115,7 +116,7 @@ describe('CalendarRange', () => {
                 .toHaveScreenshot('08-disabled-dates-1-default.png');
 
             const getCells = (): Locator =>
-                page.locator('[automation-id="tui-calendar-sheet__cell"]');
+                page.locator(TUI_CALENDAR_SHEET_LOCATORS.CELL);
 
             await getCells().nth(1).click();
 

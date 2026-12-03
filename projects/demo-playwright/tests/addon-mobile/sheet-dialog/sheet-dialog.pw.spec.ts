@@ -1,6 +1,7 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationApiPagePO, tuiGoto} from '@demo-playwright/utils';
 import {expect, test} from '@playwright/test';
+import {TUI_SHEET_DIALOG_LOCATORS} from '@taiga-ui/testing/locators';
 
 import {TUI_PLAYWRIGHT_MOBILE} from '../../../playwright.options';
 
@@ -35,15 +36,15 @@ test.describe('SheetDialog', () => {
 
         await example.locator('button:has-text("Click")').click();
 
-        const sheet = page.locator('tui-sheet-dialog');
+        const sheet = page.locator(TUI_SHEET_DIALOG_LOCATORS.HOST);
 
         await expect(sheet).toBeVisible();
 
         // A scripted scroll to the top — scrollTo/scrollIntoView, a focus/tab, or
         // Playwright's implicit scrollIntoViewIfNeeded before a click — reaches the
         // top with no preceding touch and must not be mistaken for a dismiss.
-        await page.evaluate(async () => {
-            const el = document.querySelector('tui-sheet-dialog');
+        await page.evaluate(async (host) => {
+            const el = document.querySelector(host);
 
             if (!el) {
                 return;
@@ -57,7 +58,7 @@ test.describe('SheetDialog', () => {
             }
 
             el.scrollTo({top: 0});
-        });
+        }, TUI_SHEET_DIALOG_LOCATORS.HOST);
 
         await page.waitForTimeout(600);
         await expect(sheet).toBeVisible();

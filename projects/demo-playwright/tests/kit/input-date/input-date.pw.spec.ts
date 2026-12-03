@@ -119,12 +119,12 @@ test.describe('InputDate', () => {
         test('year picker shows years with disabledItemHandler', async ({page}) => {
             await tuiGoto(page, `${DemoRoute.InputDate}/API?disabledItemHandler$=1`);
 
-            await inputDate.textfield.scrollIntoViewIfNeeded();
-            await inputDate.textfield.click();
-            await inputDate.calendar.getByRole('button', {name: '2020'}).click();
+            await inputDate.input.scrollIntoViewIfNeeded();
+            await inputDate.input.click();
+            await inputDate.calendar.host.getByRole('button', {name: '2020'}).click();
 
             await expect(
-                inputDate.calendar
+                inputDate.calendar.host
                     .getByTestId('tui-calendar-year__cell')
                     .filter({hasText: '2020'}),
             ).toBeVisible();

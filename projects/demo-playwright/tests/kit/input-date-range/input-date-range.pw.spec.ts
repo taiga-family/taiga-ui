@@ -1,5 +1,9 @@
 import {DemoRoute} from '@demo/routes';
 import {expect, type Locator, test} from '@playwright/test';
+import {
+    TUI_CALENDAR_RANGE_LOCATORS,
+    TUI_DROPDOWN_LOCATORS,
+} from '@taiga-ui/testing/locators';
 
 import {
     CHAR_NO_BREAK_SPACE,
@@ -115,7 +119,7 @@ test.describe('InputDateRange', () => {
             await tuiGoto(page, `${DemoRoute.InputDateRange}/API?items$=2`);
             await inputDateRange.input.click();
 
-            const dropdown = page.locator('tui-dropdown');
+            const dropdown = page.locator(TUI_DROPDOWN_LOCATORS.HOST);
             const calendar = inputDateRange.calendar.locator(
                 '[automation-id="tui-calendar-range__calendar"]',
             );
@@ -286,7 +290,9 @@ test.describe('InputDateRange', () => {
             await page.mouse.move(0, 0);
 
             await expect(
-                page.locator('tui-dropdown tui-calendar-range'),
+                page
+                    .locator(TUI_DROPDOWN_LOCATORS.HOST)
+                    .locator(TUI_CALENDAR_RANGE_LOCATORS.HOST),
             ).toHaveScreenshot('input-date-range-min-length-15-1.png');
 
             await calendarSheet.clickOnDay(18);

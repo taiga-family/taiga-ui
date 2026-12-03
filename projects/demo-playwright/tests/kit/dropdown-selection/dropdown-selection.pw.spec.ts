@@ -1,7 +1,7 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
 import {expect, test} from '@playwright/test';
-import {TUI_DATA_LIST_LOCATORS} from '@taiga-ui/testing/locators';
+import {TUI_DATA_LIST_LOCATORS, TUI_DROPDOWN_LOCATORS} from '@taiga-ui/testing/locators';
 
 test.describe('DropdownSelection', () => {
     test.use({viewport: {width: 400, height: 400}});
@@ -58,7 +58,7 @@ test.describe('DropdownSelection', () => {
         await example.locator('textarea').fill('\n');
         await example.locator('textarea').fill('@');
 
-        await expect(page.locator('tui-dropdown')).toBeVisible();
+        await expect(page.locator(TUI_DROPDOWN_LOCATORS.HOST)).toBeVisible();
     });
 
     test('dropdown in scrollable textarea must be properly positioned', async ({
@@ -74,7 +74,7 @@ test.describe('DropdownSelection', () => {
         await example.locator('textarea').focus();
         await example.locator('textarea').clear();
         await example.locator('textarea').fill(content);
-        await expect(page.locator('tui-dropdown')).toBeVisible();
+        await expect(page.locator(TUI_DROPDOWN_LOCATORS.HOST)).toBeVisible();
         await expect.soft(page).toHaveScreenshot('05-dropdown-selection.png');
     });
 
@@ -96,7 +96,7 @@ test.describe('DropdownSelection', () => {
         await page.keyboard.press('ArrowUp');
         await page.keyboard.press('@');
 
-        await expect(page.locator('tui-dropdown')).toBeVisible();
+        await expect(page.locator(TUI_DROPDOWN_LOCATORS.HOST)).toBeVisible();
         await expect.soft(page).toHaveScreenshot('06-dropdown-selection-keydown.png');
     });
 
@@ -107,7 +107,7 @@ test.describe('DropdownSelection', () => {
         const textareaExample = docPage.getExample('#textarea');
         const textarea = textareaExample.locator('textarea');
         const sampleText = docPage.getExample('#sample').locator('p');
-        const dropdowns = page.locator('tui-dropdown');
+        const dropdowns = page.locator(TUI_DROPDOWN_LOCATORS.HOST);
 
         await textarea.click();
         await textarea.evaluate((el: HTMLTextAreaElement) => {

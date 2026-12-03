@@ -9,6 +9,7 @@ import {
     TuiInputPhoneInternational,
     tuiInputPhoneInternationalOptionsProvider,
 } from '@taiga-ui/kit';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [FormField, TuiInputPhoneInternational, TuiRoot],
@@ -67,7 +68,7 @@ export class Sandbox {
 }
 
 function snapshot(name: string): void {
-    cy.get('tui-textfield').compareSnapshot({
+    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot({
         name: `tuiInputPhoneInternational-${name}`,
         cypressScreenshotOptions: {padding: 8},
     });
@@ -85,7 +86,7 @@ describe('tuiInputPhoneInternational + signal forms', () => {
         cy.get('#invalid').should('have.text', 'true');
         cy.get('#touched').should('have.text', 'false');
 
-        cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
         cy.get('@input').should('have.attr', 'aria-invalid', 'false');
         cy.get('@select').should('not.have.attr', 'data-mode', 'invalid');
 
@@ -97,7 +98,7 @@ describe('tuiInputPhoneInternational + signal forms', () => {
 
         cy.get('#touched').should('have.text', 'true');
 
-        cy.get('tui-textfield').should('have.class', 'tui-invalid');
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
         cy.get('@input').should('have.attr', 'aria-invalid', 'true');
         cy.get('@select').should('have.attr', 'data-mode', 'invalid');
 
@@ -107,7 +108,7 @@ describe('tuiInputPhoneInternational + signal forms', () => {
     it('external markAsTouched() => invalid decoration appears', () => {
         cy.get('#mark-touched').click();
 
-        cy.get('tui-textfield').should('have.class', 'tui-invalid');
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
         cy.get('@input').should('have.attr', 'aria-invalid', 'true');
         cy.get('@select').should('have.attr', 'data-mode', 'invalid');
     });
@@ -121,7 +122,7 @@ describe('tuiInputPhoneInternational + signal forms', () => {
         cy.get('#invalid').should('have.text', 'true');
         cy.get('#touched').should('have.text', 'false');
 
-        cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
         cy.get('@input').should('have.attr', 'aria-invalid', 'false');
         cy.get('@select').should('not.have.attr', 'data-mode', 'invalid');
 
@@ -134,7 +135,7 @@ describe('tuiInputPhoneInternational + signal forms', () => {
 
         cy.get('#invalid').should('have.text', 'false');
 
-        cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
         cy.get('@input').should('have.attr', 'aria-invalid', 'false');
         cy.get('@select').should('not.have.attr', 'data-mode', 'invalid');
     });

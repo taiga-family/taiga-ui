@@ -3,6 +3,7 @@ import {
     ComponentHarness,
     HarnessPredicate,
 } from '@angular/cdk/testing';
+import {TUI_CALENDAR_SHEET_LOCATORS} from '@taiga-ui/testing/locators';
 import {TuiComponentHarness} from '@taiga-ui/testing/utils';
 
 interface TuiDayCellHarnessFilters extends BaseHarnessFilters {
@@ -37,7 +38,7 @@ class TuiDayCellHarness extends ComponentHarness {
 }
 
 export class TuiCalendarSheetHarness extends TuiComponentHarness {
-    public static hostSelector = 'tui-calendar-sheet';
+    public static hostSelector = TUI_CALENDAR_SHEET_LOCATORS.HOST;
 
     public async clickDay(day: number): Promise<void> {
         const dayCell = await this.locatorFor(
