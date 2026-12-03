@@ -59,6 +59,14 @@ const TODAY = TuiDay.currentLocal();
 export class TuiCalendarMonth {
     protected isYearPickerShown = false;
     protected readonly months = toSignal(inject(TUI_CALENDAR_MONTHS));
+
+    /**
+     * Year picker is only used for navigation here and must not inherit
+     * `disabledItemHandler` for months from `TUI_ITEMS_HANDLERS`
+     */
+    protected readonly yearDisabledItemHandler: TuiBooleanHandler<number> =
+        TUI_FALSE_HANDLER;
+
     protected readonly isRangePicking = computed(
         (x = this.value()) =>
             (!this.options.rangeMode && x instanceof TuiMonthRange && x.isSingleMonth) || // TODO(v5): remove this condition
