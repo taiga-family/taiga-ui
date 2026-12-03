@@ -6,6 +6,7 @@ import {
     TuiInputMonthEO,
 } from '@demo-playwright/utils';
 import {expect, type Locator, test} from '@playwright/test';
+import {TUI_DROPDOWN_LOCATORS} from '@taiga-ui/testing/locators';
 
 import {TUI_PLAYWRIGHT_MOBILE} from '../../../playwright.options';
 
@@ -238,7 +239,7 @@ describe('InputMonth', () => {
                     '#dropdown-customization',
                 );
                 inputMonth = new TuiInputMonthEO(example);
-                dropdown = page.locator('tui-dropdown');
+                dropdown = page.locator(TUI_DROPDOWN_LOCATORS.HOST);
             });
 
             test('displays custom option on dropdown', async () => {

@@ -17,6 +17,7 @@ import {
     required,
 } from '@angular/forms/signals';
 import {TuiInput, TuiRoot} from '@taiga-ui/core';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [FormField, TuiInput, TuiRoot],
@@ -122,7 +123,7 @@ export class Sandbox {
 }
 
 function snapshot(name: string): void {
-    cy.get('tui-textfield').compareSnapshot({
+    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot({
         name: `tuiInput-${name}`,
         cypressScreenshotOptions: {padding: 8},
     });
@@ -218,7 +219,7 @@ describe('tuiInput + signal forms', () => {
             cy.get('@input')
                 .should('match', ':invalid')
                 .should('have.attr', 'aria-invalid', 'false');
-            cy.get('tui-textfield')
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
                 .should('not.have.class', 'tui-invalid')
                 .should('not.have.attr', 'data-mode');
             snapshot('untouched-invalid');
@@ -230,7 +231,7 @@ describe('tuiInput + signal forms', () => {
             cy.get('@input')
                 .should('match', ':invalid')
                 .should('have.attr', 'aria-invalid', 'true');
-            cy.get('tui-textfield').should('have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
             snapshot('touched-invalid');
         });
 
@@ -238,7 +239,7 @@ describe('tuiInput + signal forms', () => {
             cy.get('#mark-touched').click();
 
             cy.get('@input').should('have.attr', 'aria-invalid', 'true');
-            cy.get('tui-textfield').should('have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
             snapshot('mark-as-touched-invalid');
         });
 
@@ -248,33 +249,33 @@ describe('tuiInput + signal forms', () => {
             cy.get('@input')
                 .should('not.match', ':invalid')
                 .should('have.attr', 'aria-invalid', 'false');
-            cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
             snapshot('touched-valid');
         });
 
         it('touched field switches invalid => valid => invalid states', () => {
             cy.get('@input').focus().blur();
-            cy.get('tui-textfield').should('have.class', 'tui-invalid'); // `required` error
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid'); // `required` error
 
             cy.get('@input').type('Morpheus');
-            cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
 
             cy.get('@input').clear().type('ab');
-            cy.get('tui-textfield').should('have.class', 'tui-invalid'); // `minLength` error
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid'); // `minLength` error
 
             cy.get('@input').type('c');
-            cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
             snapshot('valid-again');
         });
 
         it('reset() of a touched invalid field => invalid decoration disappears', () => {
             cy.get('@input').focus().blur();
-            cy.get('tui-textfield').should('have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
 
             cy.get('#reset').click();
 
             cy.get('#touched').should('have.text', 'false');
-            cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
             snapshot('after-reset');
         });
     });
@@ -322,7 +323,7 @@ describe('tuiInput + signal forms', () => {
         it('textfield is painted as readonly', () => {
             cy.get('#readonly').click();
 
-            cy.get('tui-textfield').should('match', "[data-mode~='readonly']");
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('match', "[data-mode~='readonly']");
             snapshot('readonly');
         });
     });
@@ -330,11 +331,11 @@ describe('tuiInput + signal forms', () => {
     describe('Manual [invalid] override on tui-textfield', () => {
         it('[invalid]=true => invalid decoration even though the field is valid and untouched', () => {
             cy.get('@input').type('Morpheus');
-            cy.get('tui-textfield').should('not.have.attr', 'data-mode');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.attr', 'data-mode');
 
             cy.get('#force-invalid').click();
 
-            cy.get('tui-textfield').should('have.attr', 'data-mode', 'invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.attr', 'data-mode', 'invalid');
             // the override is appearance-only — native validity is not affected
             cy.get('@input').should('not.match', ':invalid');
             snapshot('[invalid]-true-over-valid-field');
@@ -342,50 +343,50 @@ describe('tuiInput + signal forms', () => {
 
         it('[invalid]=false => no invalid decoration even though the field is touched and invalid', () => {
             cy.get('@input').focus().blur();
-            cy.get('tui-textfield').should('have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
 
             cy.get('#force-valid').click();
 
-            cy.get('tui-textfield').should('have.attr', 'data-mode', 'valid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.attr', 'data-mode', 'valid');
             snapshot('[invalid]-false-over-invalid-field');
         });
 
         it('[invalid]=null => decoration follows the field state again', () => {
             cy.get('@input').type('Morpheus').blur();
             cy.get('#force-invalid').click();
-            cy.get('tui-textfield').should('have.attr', 'data-mode', 'invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.attr', 'data-mode', 'invalid');
 
             cy.get('#follow-state').click();
-            cy.get('tui-textfield')
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
                 .should('not.have.class', 'tui-invalid')
                 .should('not.have.attr', 'data-mode');
 
             cy.get('@input').clear().blur();
             // `required` error, the field is touched
-            cy.get('tui-textfield').should('have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
         });
 
         it('[invalid]=true override survives field state changes', () => {
             cy.get('@input').type('Morpheus').blur();
             cy.get('#force-invalid').click();
-            cy.get('tui-textfield').should('have.attr', 'data-mode', 'invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.attr', 'data-mode', 'invalid');
 
             cy.get('@input').clear(); // the field itself becomes invalid...
             cy.get('@input').type('Trinity'); // ...and valid again
 
-            cy.get('tui-textfield').should('have.attr', 'data-mode', 'invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.attr', 'data-mode', 'invalid');
             snapshot('[invalid]-true-survives-state-changes');
         });
 
         it('[invalid]=false override survives field state changes', () => {
             cy.get('@input').focus().blur();
             cy.get('#force-valid').click();
-            cy.get('tui-textfield').should('have.attr', 'data-mode', 'valid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.attr', 'data-mode', 'valid');
 
             cy.get('@input').type('Morpheus'); // the field itself becomes valid...
             cy.get('@input').clear(); // ...and invalid again
 
-            cy.get('tui-textfield')
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
                 .should('have.class', 'tui-invalid')
                 .should('have.attr', 'data-mode', 'valid');
         });

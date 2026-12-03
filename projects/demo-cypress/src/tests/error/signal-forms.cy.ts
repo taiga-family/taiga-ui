@@ -23,6 +23,7 @@ import {
 import {TuiDay} from '@taiga-ui/cdk';
 import {TuiError, TuiInput, TuiRoot, tuiValidationErrorsProvider} from '@taiga-ui/core';
 import {TuiInputDate, TuiUnfinishedValidator} from '@taiga-ui/kit';
+import {TUI_INPUT_DATE_LOCATORS, TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [FormField, TuiError, TuiInput, TuiRoot],
@@ -101,7 +102,7 @@ describe('tui-error + signal forms', () => {
     describe('Error visibility', () => {
         beforeEach(() => {
             cy.mount(Sandbox);
-            cy.get('tui-textfield input').as('input');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find('input').as('input');
         });
 
         it('Invalid but untouched => nothing is shown', () => {
@@ -172,7 +173,7 @@ describe('tui-error + signal forms', () => {
                 componentProperties: {customErrorMessage: 'Error message from schema'},
             });
 
-            cy.get('tui-textfield input').type('999').blur();
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find('input').type('999').blur();
 
             cy.get('tui-error')
                 .should('be.visible')
@@ -186,7 +187,7 @@ describe('tui-error + signal forms', () => {
         it('No message in the schema => `TUI_VALIDATION_ERRORS` is used', () => {
             cy.mount(Sandbox);
 
-            cy.get('tui-textfield input').type('999').blur();
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find('input').type('999').blur();
 
             cy.get('tui-error')
                 .should('be.visible')
@@ -198,7 +199,7 @@ describe('tui-error + signal forms', () => {
         it('Without `order` the first error of the field wins', () => {
             cy.mount(Sandbox);
 
-            cy.get('tui-textfield input').type('ab').blur();
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find('input').type('ab').blur();
 
             cy.get('tui-error')
                 .should('be.visible')
@@ -208,7 +209,7 @@ describe('tui-error + signal forms', () => {
         it('`order` moves `pattern` above `minLength`', () => {
             cy.mount(Sandbox, {componentProperties: {order: ['pattern']}});
 
-            cy.get('tui-textfield input').type('ab').blur();
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find('input').type('ab').blur();
 
             cy.get('tui-error').should('be.visible').and('contain.text', 'Digits only');
         });
@@ -310,14 +311,14 @@ describe('tui-error + signal forms', () => {
             describe(title, () => {
                 beforeEach(() => {
                     cy.mount(component);
-                    cy.get('[tuiInputDate]').as('input');
+                    cy.get(TUI_INPUT_DATE_LOCATORS.INPUT).as('input');
                 });
 
                 it('a banned date marks the field invalid', () => {
                     cy.get('@input').type(BANNED_DATE).blur();
 
                     cy.get('@input').should('have.attr', 'aria-invalid', 'true');
-                    cy.get('tui-textfield').should('have.class', 'tui-invalid');
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
                 });
 
                 it('a banned date shows the message of the validator', () => {

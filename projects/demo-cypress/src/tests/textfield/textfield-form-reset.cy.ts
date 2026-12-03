@@ -14,6 +14,15 @@ import {
     TuiInputTime,
     TuiSelect,
 } from '@taiga-ui/kit';
+import {
+    TUI_CALENDAR_MONTH_LOCATORS,
+    TUI_DATA_LIST_LOCATORS,
+    TUI_INPUT_DATE_LOCATORS,
+    TUI_INPUT_DATE_RANGE_LOCATORS,
+    TUI_INPUT_MONTH_LOCATORS,
+    TUI_INPUT_NUMBER_LOCATORS,
+    TUI_SELECT_LOCATORS,
+} from '@taiga-ui/testing';
 
 @Component({
     imports: [
@@ -170,7 +179,7 @@ describe('Textfield + form.reset()', () => {
     });
 
     it('InputNumber', () => {
-        cy.get('[tuiInputNumber]')
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
             .type('-')
             .should('have.value', '−')
             .then(() => {
@@ -178,11 +187,11 @@ describe('Textfield + form.reset()', () => {
             });
 
         cy.get('#reset').trigger('mouseenter');
-        cy.get('[tuiInputNumber]').should('have.value', '');
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT).should('have.value', '');
     });
 
     it('InputDate (pristine form control)', () => {
-        cy.get('[tuiInputDate]')
+        cy.get(TUI_INPUT_DATE_LOCATORS.INPUT)
             .type('99')
             .should('have.value', '09.09')
             .then(() => {
@@ -193,7 +202,7 @@ describe('Textfield + form.reset()', () => {
             });
 
         cy.get('#reset').trigger('mouseenter');
-        cy.get('[tuiInputDate]').should('have.value', '');
+        cy.get(TUI_INPUT_DATE_LOCATORS.INPUT).should('have.value', '');
     });
 
     it('InputPhone', () => {
@@ -209,7 +218,7 @@ describe('Textfield + form.reset()', () => {
     });
 
     it('InputDate (already dirty form control)', () => {
-        cy.get('[tuiInputDate]')
+        cy.get(TUI_INPUT_DATE_LOCATORS.INPUT)
             .type('992000')
             .should('have.value', '09.09.2000')
             .then(() => {
@@ -229,11 +238,11 @@ describe('Textfield + form.reset()', () => {
             });
 
         cy.get('#reset').trigger('mouseenter');
-        cy.get('[tuiInputDate]').should('have.value', '');
+        cy.get(TUI_INPUT_DATE_LOCATORS.INPUT).should('have.value', '');
     });
 
     it('InputDateRange', () => {
-        cy.get('[tuiInputDateRange]')
+        cy.get(TUI_INPUT_DATE_RANGE_LOCATORS.INPUT)
             .type('992025')
             .should('have.value', '09.09.2025')
             .then(() => {
@@ -241,14 +250,14 @@ describe('Textfield + form.reset()', () => {
             });
 
         cy.get('#reset').trigger('mouseenter');
-        cy.get('[tuiInputDateRange]').should('have.value', '');
+        cy.get(TUI_INPUT_DATE_RANGE_LOCATORS.INPUT).should('have.value', '');
     });
 
     it('InputMonth', () => {
-        cy.get('[tuiInputMonth]').click();
-        cy.get('tui-calendar-month .t-cell').first().click();
+        cy.get(TUI_INPUT_MONTH_LOCATORS.INPUT).click();
+        cy.get(`${TUI_CALENDAR_MONTH_LOCATORS.HOST} .t-cell`).first().click();
 
-        cy.get('[tuiInputMonth]')
+        cy.get(TUI_INPUT_MONTH_LOCATORS.INPUT)
             .should('have.value', 'January 2020')
             .then(() => {
                 const {year, month} = form.get('month')!.value;
@@ -258,7 +267,7 @@ describe('Textfield + form.reset()', () => {
             });
 
         cy.get('#reset').trigger('mouseenter');
-        cy.get('[tuiInputMonth]')
+        cy.get(TUI_INPUT_MONTH_LOCATORS.INPUT)
             .should('have.value', '')
             .then(() => {
                 expect(form.get('month')!.value).to.be.equal(null);
@@ -266,13 +275,13 @@ describe('Textfield + form.reset()', () => {
     });
 
     it('Select', () => {
-        cy.get('[tuiSelect]').click();
-        cy.get('[tuiOption]').first().click();
+        cy.get(TUI_SELECT_LOCATORS.INPUT).click();
+        cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
-        cy.get('[tuiSelect]').should('have.value', 'Taiga UI');
+        cy.get(TUI_SELECT_LOCATORS.INPUT).should('have.value', 'Taiga UI');
 
         cy.get('#reset').trigger('mouseenter');
-        cy.get('[tuiSelect]')
+        cy.get(TUI_SELECT_LOCATORS.INPUT)
             .should('have.value', '')
             .then(() => {
                 expect(form.get('select')!.value).to.deep.equal(null);

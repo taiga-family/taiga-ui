@@ -7,6 +7,7 @@ import {
     type TuiTimeLike,
 } from '@demo-playwright/utils';
 import {expect, type Locator, test} from '@playwright/test';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 import {TUI_PLAYWRIGHT_MOBILE} from '../../../playwright.options';
 
@@ -177,11 +178,11 @@ test.describe('InputDateTime', () => {
                 (await documentationPage.getSelect(timeModeRow))!,
             );
 
-            await timeModeRow.locator('tui-textfield').click();
+            await timeModeRow.locator(TUI_TEXTFIELD_LOCATORS.HOST).click();
             await timeModeSelect.selectOptions([2]);
 
             await expect(
-                timeModeRow.locator('tui-textfield').getByRole('combobox'),
+                timeModeRow.locator(TUI_TEXTFIELD_LOCATORS.HOST).getByRole('combobox'),
             ).toHaveValue('HH:MM:SS');
 
             await inputDateTime.input.focus();
@@ -190,11 +191,11 @@ test.describe('InputDateTime', () => {
                 .soft(inputDateTime.host)
                 .toHaveScreenshot('03-timeMode=HH:MM.SS.png');
 
-            await timeModeRow.locator('tui-textfield').click();
+            await timeModeRow.locator(TUI_TEXTFIELD_LOCATORS.HOST).click();
             await timeModeSelect.selectOptions([4]);
 
             await expect(
-                timeModeRow.locator('tui-textfield').getByRole('combobox'),
+                timeModeRow.locator(TUI_TEXTFIELD_LOCATORS.HOST).getByRole('combobox'),
             ).toHaveValue('HH:MM:SS.MSS');
 
             await inputDateTime.input.focus();

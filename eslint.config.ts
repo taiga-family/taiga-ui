@@ -36,6 +36,8 @@ export default [
             '**/*.po.ts',
             '**/*.eo.ts',
             '**/*.mixin.ts',
+            '**/*.cy.ts',
+            'projects/demo-playwright/tests/performance/dropdown/utils.ts',
         ],
     },
     {

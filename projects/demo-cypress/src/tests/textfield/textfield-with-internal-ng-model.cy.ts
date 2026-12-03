@@ -11,6 +11,11 @@ import {
     TuiRange,
     TuiRating,
 } from '@taiga-ui/kit';
+import {
+    TUI_INPUT_RANGE_LOCATORS,
+    TUI_SLIDER_LOCATORS,
+    TUI_TEXTFIELD_LOCATORS,
+} from '@taiga-ui/testing';
 
 @Component({
     imports: [
@@ -108,11 +113,13 @@ describe('Textfields with internal [ngModel]', () => {
     });
 
     it('InputRange', () => {
-        cy.get('tui-input-range input:not([type="range"])')
+        cy.get(TUI_INPUT_RANGE_LOCATORS.HOST)
+            .find('input:not([type="range"])')
             .first()
             .should('have.value', '0');
 
-        cy.get('tui-input-range input:not([type="range"])')
+        cy.get(TUI_INPUT_RANGE_LOCATORS.HOST)
+            .find('input:not([type="range"])')
             .last()
             .should('have.value', '42');
     });
@@ -166,9 +173,8 @@ describe('Textfields with internal [ngModel]', () => {
 
     it('InputColor', () => {
         cy.get('input[tuiInputColor]').should('have.value', '#ff0000ff');
-        cy.get('tui-textfield:has([tuiInputColor]) input[tuiSlider]').should(
-            'have.value',
-            '255',
-        );
+        cy.get(`${TUI_TEXTFIELD_LOCATORS.HOST}:has([tuiInputColor])`)
+            .find(TUI_SLIDER_LOCATORS.HOST)
+            .should('have.value', '255');
     });
 });

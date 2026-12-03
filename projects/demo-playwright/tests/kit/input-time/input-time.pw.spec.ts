@@ -6,6 +6,7 @@ import {
     type TuiTimeLike,
 } from '@demo-playwright/utils';
 import {expect, type Locator, test} from '@playwright/test';
+import {TUI_INPUT_TIME_LOCATORS} from '@taiga-ui/testing/locators';
 
 const {describe, beforeEach} = test;
 
@@ -514,7 +515,7 @@ test.describe('InputTime', () => {
 
             await example.scrollIntoViewIfNeeded();
 
-            inputTime = example.locator('input[tuiInputTime]');
+            inputTime = example.locator(TUI_INPUT_TIME_LOCATORS.INPUT);
         });
 
         test('Do not match value until user is writing value', async ({page}) => {

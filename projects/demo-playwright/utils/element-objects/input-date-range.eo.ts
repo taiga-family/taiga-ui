@@ -1,5 +1,6 @@
 import {type Locator} from '@playwright/test';
 import {
+    TUI_CALENDAR_LOCATORS,
     TUI_CALENDAR_RANGE_LOCATORS,
     TUI_DATA_LIST_LOCATORS,
     TUI_INPUT_DATE_RANGE_LOCATORS,
@@ -23,7 +24,7 @@ export class TuiInputDateRangeEO extends TuiBaseEO {
     /** Calendar (desktop or mobile) attached to the field. */
     public readonly calendar = this.host
         .page()
-        .locator(`${TUI_CALENDAR_RANGE_LOCATORS.HOST}, tui-mobile-calendar`);
+        .locator(`${TUI_CALENDAR_RANGE_LOCATORS.HOST}, ${TUI_CALENDAR_LOCATORS.HOST}`);
 
     /** Calendar sheet of the range field. */
     public readonly calendarSheet = new TuiCalendarSheetEO(this.calendar);

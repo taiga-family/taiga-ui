@@ -50,13 +50,13 @@ test.describe('Input', () => {
 
         await expect.soft(example).toHaveScreenshot('2-horizontally-scrolled.png');
 
-        await page.evaluate(() => {
-            const input = window.document.querySelector('input[tuiInput]');
+        await page.evaluate((inputSelector) => {
+            const input = window.document.querySelector(inputSelector);
 
             if (input) {
                 input.scrollLeft = input.clientWidth / 2;
             }
-        });
+        }, TUI_INPUT_LOCATORS.INPUT);
 
         await expect.soft(example).toHaveScreenshot('3-horizontally-scrolled.png');
     });

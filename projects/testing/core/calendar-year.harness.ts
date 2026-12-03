@@ -3,6 +3,7 @@ import {
     ComponentHarness,
     HarnessPredicate,
 } from '@angular/cdk/testing';
+import {TUI_CALENDAR_MONTH_LOCATORS} from '@taiga-ui/testing/locators';
 import {TuiComponentHarness} from '@taiga-ui/testing/utils';
 
 interface TuiYearCellHarnessFilters extends BaseHarnessFilters {
@@ -10,7 +11,7 @@ interface TuiYearCellHarnessFilters extends BaseHarnessFilters {
 }
 
 class TuiYearCellHarness extends ComponentHarness {
-    public static hostSelector = '.t-cell';
+    public static hostSelector = TUI_CALENDAR_MONTH_LOCATORS.MONTH;
 
     public static with(
         options: TuiYearCellHarnessFilters,
