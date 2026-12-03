@@ -2,6 +2,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    DestroyRef,
     effect,
     inject,
     input,
@@ -48,6 +49,8 @@ import {TuiCalendarYear} from './calendar-year.component';
     host: {'(mousedown.prevent.zoneless)': '0'},
 })
 export class TuiCalendar extends AbstractTuiCalendar {
+    private destroyed = false;
+
     protected readonly options = inject(TUI_CALENDAR_SHEET_OPTIONS);
 
     public readonly minViewedMonth = input<TuiMonth | null>(TUI_FIRST_DAY);
@@ -86,13 +89,24 @@ export class TuiCalendar extends AbstractTuiCalendar {
         }
     });
 
+    constructor() {
+        super();
+
+        inject(DestroyRef).onDestroy(() => {
+            this.destroyed = true;
+        });
+    }
+
     public onPaginationValueChange(month: TuiMonth): void {
         this.updateViewedMonth(month);
     }
 
     public onDayClick(day: TuiDay): void {
         this.value.set(day);
-        this.dayClick.emit(day);
+
+        if (!this.destroyed) {
+            this.dayClick.emit(day);
+        }
     }
 
     public onHoveredItemChange(day: TuiDay | null): void {
