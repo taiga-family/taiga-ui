@@ -3,6 +3,7 @@
     class="t-scrollbar"
 >
     <tui-calendar-year
+        [disabledItemHandler]="yearDisabledItemHandler"
         [initialItem]="year.year"
         [max]="max().year"
         [min]="min().year"

@@ -8,6 +8,7 @@ import {
     Input,
     Output,
 } from '@angular/core';
+import {TUI_FALSE_HANDLER} from '@taiga-ui/cdk/constants';
 import {
     TUI_FIRST_DAY,
     TUI_LAST_DAY,
@@ -53,6 +54,13 @@ export class TuiCalendar {
     private day: TuiDay | TuiDayRange | readonly TuiDay[] | null = null;
     private view: 'month' | 'year' = 'month';
     protected readonly options = inject(TUI_CALENDAR_SHEET_OPTIONS);
+
+    /**
+     * Year picker is only used for navigation here and must not inherit
+     * `disabledItemHandler` for days from `TUI_ITEMS_HANDLERS`
+     */
+    protected readonly yearDisabledItemHandler: TuiBooleanHandler<number> =
+        TUI_FALSE_HANDLER;
 
     @Input()
     public month: TuiMonth = TuiMonth.currentLocal();

@@ -1,16 +1,23 @@
 import {type HarnessLoader} from '@angular/cdk/testing';
 import {TestbedHarnessEnvironment} from '@angular/cdk/testing/testbed';
-import {ChangeDetectionStrategy, Component, ViewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, Directive, ViewChild} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {TuiDay, TuiMonth} from '@taiga-ui/cdk';
-import {TuiCalendar} from '@taiga-ui/core';
+import {TuiCalendar, TuiWithItemsHandlers} from '@taiga-ui/core';
 import {NG_EVENT_PLUGINS} from '@taiga-ui/event-plugins';
 import {TuiCalendarHarness} from '@taiga-ui/testing';
+
+@Directive({
+    standalone: true,
+    selector: '[handlers]',
+    hostDirectives: [TuiWithItemsHandlers],
+})
+class Handlers {}
 
 describe('Calendar', () => {
     @Component({
         standalone: true,
-        imports: [TuiCalendar],
+        imports: [Handlers, TuiCalendar],
         template: `
             <tui-calendar
                 [value]="value"
@@ -33,6 +40,15 @@ describe('Calendar', () => {
                 id="year-view"
                 initialView="year"
             />
+            <div
+                handlers
+                [disabledItemHandler]="dayHandler"
+            >
+                <tui-calendar
+                    id="disabled-handler-case"
+                    initialView="year"
+                />
+            </div>
         `,
         changeDetection: ChangeDetectionStrategy.OnPush,
     })
@@ -51,6 +67,8 @@ describe('Calendar', () => {
 
         public dayClick: any = jest.fn();
         public hoveredItemChange: any = jest.fn();
+
+        public readonly dayHandler = (item: TuiDay): boolean => item.dayOfWeek() > 4;
     }
 
     let fixture: ComponentFixture<Test>;
@@ -111,6 +129,15 @@ describe('Calendar', () => {
         );
 
         expect(await calendar.primitiveCalendarShown()).toBe(false);
+    });
+
+    it('year picker ignores inherited disabledItemHandler typed for days', () => {
+        const el = fixture.nativeElement.querySelector('#disabled-handler-case');
+
+        expect(
+            el.querySelectorAll('[automation-id="tui-calendar-year__cell"]').length,
+        ).toBe(200);
+        expect(el.querySelectorAll('.t-cell_disabled').length).toBe(0);
     });
 
     it('onPaginationYearClick shows primitive year picker component', async () => {

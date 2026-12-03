@@ -1,23 +1,36 @@
-import {ChangeDetectionStrategy, Component, ViewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, Directive, ViewChild} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {TuiDay, TuiMonth, TuiMonthRange, TuiYear} from '@taiga-ui/cdk';
+import {TuiWithItemsHandlers} from '@taiga-ui/core';
 import {NG_EVENT_PLUGINS} from '@taiga-ui/event-plugins';
 import {TuiCalendarMonth} from '@taiga-ui/kit';
 
 const TODAY = TuiDay.currentLocal();
 
+@Directive({
+    standalone: true,
+    selector: '[handlers]',
+    hostDirectives: [TuiWithItemsHandlers],
+})
+class Handlers {}
+
 describe('CalendarMonth', () => {
     @Component({
         standalone: true,
-        imports: [TuiCalendarMonth],
+        imports: [Handlers, TuiCalendarMonth],
         template: `
-            <tui-calendar-month
-                [disabledItemHandler]="disabledItemHandler"
-                [max]="max"
-                [min]="min"
-                [value]="value"
-                [(year)]="year"
-            />
+            <div
+                handlers
+                [disabledItemHandler]="monthHandler"
+            >
+                <tui-calendar-month
+                    [disabledItemHandler]="disabledItemHandler"
+                    [max]="max"
+                    [min]="min"
+                    [value]="value"
+                    [(year)]="year"
+                />
+            </div>
         `,
         changeDetection: ChangeDetectionStrategy.OnPush,
     })
@@ -32,6 +45,8 @@ describe('CalendarMonth', () => {
         public value = TODAY;
         public month = TuiMonth.currentLocal();
         public disabledItemHandler = (item: TuiMonth): boolean => item.month === 10;
+        public readonly monthHandler = (item: TuiMonth): boolean =>
+            item.monthSame(new TuiMonth(item.year, 10));
     }
 
     let fixture: ComponentFixture<Test>;
@@ -94,6 +109,23 @@ describe('CalendarMonth', () => {
     });
 
     describe('year change', () => {
+        it('renders year picker despite inherited disabledItemHandler typed for months', () => {
+            fixture.nativeElement
+                .querySelector('[automation-id="tui-calendar-month__active-year"]')
+                .click();
+            fixture.detectChanges();
+
+            const cells = [
+                ...fixture.nativeElement.querySelectorAll(
+                    '[automation-id="tui-calendar-year__cell"]',
+                ),
+            ];
+
+            expect(cells.map((cell) => cell.textContent.trim())).toContain(
+                String(TODAY.year),
+            );
+        });
+
         it('append year by onNextYear', () => {
             const year = new TuiYear(TODAY.year);
 
