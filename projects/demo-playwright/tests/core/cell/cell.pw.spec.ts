@@ -5,7 +5,6 @@ import {expect, test} from '@playwright/test';
 import {TUI_PLAYWRIGHT_MOBILE} from '../../../playwright.options';
 
 const {describe} = test;
-
 const sizes = ['l', 'm', 's'] as const;
 const heights = ['normal', 'compact'] as const;
 
