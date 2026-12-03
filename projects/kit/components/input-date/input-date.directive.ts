@@ -160,7 +160,7 @@ export abstract class TuiInputDateBase<
     }
 
     protected onClick(): void {
-        this.el.inputMode = 'numeric';
+        this.el.inputMode = this.el.inputMode === 'none' ? 'numeric' : this.el.inputMode;
 
         if (!this.mobile && this.dropdownEnabled()) {
             this.open.update((open) => !open);
