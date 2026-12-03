@@ -47,7 +47,18 @@ export class TuiNativeValidator {
 
         if (!this.id && invalid) {
             this.doc.dispatchEvent(new CustomEvent('tui-validator', {detail: this}));
-            this.el.setAttribute('aria-describedby', this.id);
+            this.describe();
         }
+    }
+
+    private describe(): void {
+        if (!this.id) {
+            return;
+        }
+
+        const ids = this.el.getAttribute('aria-describedby')?.split(' ') ?? [];
+        const others = ids.filter((id) => id && id !== this.id);
+
+        this.el.setAttribute('aria-describedby', [this.id, ...others].join(' '));
     }
 }
