@@ -34,7 +34,7 @@ class TestCalendarMultiDropdown {
 }
 
 @Component({
-    imports: [TuiCalendarMultiComponent, TuiRoot],
+    imports: [TuiCalendar, TuiRoot],
     template: `
         <tui-root>
             <tui-calendar
