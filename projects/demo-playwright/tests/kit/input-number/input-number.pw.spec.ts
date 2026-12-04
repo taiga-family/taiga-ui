@@ -248,6 +248,10 @@ describe('InputNumber', () => {
                 await inputNumber.textfield.scrollIntoViewIfNeeded();
 
                 await expect
+                    .soft(inputNumber.host)
+                    .toHaveScreenshot('input-number-readonly-with-step-and-end-icon.png');
+
+                await expect
                     .poll(async () =>
                         inputNumber.textfield.evaluate((input) => {
                             const host = input.closest('tui-textfield');
@@ -266,10 +270,6 @@ describe('InputNumber', () => {
                         }),
                     )
                     .toBe(true);
-
-                await expect(inputNumber.host).toHaveScreenshot(
-                    'input-number-readonly-with-step-and-end-icon.png',
-                );
             });
 
             describe('[step]=1 & initially empty textfield', () => {
