@@ -9,6 +9,7 @@ import {
 } from '@taiga-ui/addon-mobile';
 import {TuiButton, TuiRoot} from '@taiga-ui/core';
 import {injectContext, PolymorpheusComponent} from '@taiga-ui/polymorpheus';
+import {TUI_SHEET_DIALOG_LOCATORS} from '@taiga-ui/testing/locators';
 import {BehaviorSubject, delay} from 'rxjs';
 
 describe('TuiSheetDialog', () => {
@@ -56,13 +57,13 @@ describe('TuiSheetDialog', () => {
     it('open sheet', () => {
         cy.get('button').click();
 
-        cy.get('tui-sheet-dialog')
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST)
             .should('be.visible')
             .should(($el) => {
                 expect($el[0]?.scrollTop).to.equal(0);
             });
 
-        cy.get('tui-sheet-dialog').compareSnapshot('tui-sheet-dialog__1');
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).compareSnapshot('tui-sheet-dialog__1');
     });
 });
 
@@ -105,7 +106,7 @@ describe('TuiSheetDialog with async content', () => {
         cy.get('button').click();
         cy.get('.async-item').should('have.length', 100);
 
-        cy.get('tui-sheet-dialog').should(($el) => {
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).should(($el) => {
             const el = $el[0]!;
             const max = el.scrollHeight - el.clientHeight;
 
@@ -169,11 +170,11 @@ describe('TuiSheetDialog theme-color', () => {
         cy.get('head meta[name="theme-color"]').should('have.attr', 'content', '#000000');
 
         cy.contains('button', 'Show').click();
-        cy.get('tui-sheet-dialog').should('be.visible');
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).should('be.visible');
         cy.get('head meta[name="theme-color"]').should('have.attr', 'content', '#404040');
 
-        cy.contains('tui-sheet-dialog button', 'Close').click();
-        cy.get('tui-sheet-dialog').should('not.exist');
+        cy.contains(`${TUI_SHEET_DIALOG_LOCATORS.HOST} button`, 'Close').click();
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).should('not.exist');
         // Reverts to the color that was set before opening, not a stale value.
         cy.get('head meta[name="theme-color"]').should('have.attr', 'content', '#000000');
     });
@@ -249,13 +250,13 @@ describe('TuiSheetDialog scrollTo', () => {
 
     // Native click: Cypress would scroll the button into view and move the sheet itself
     function press(label: string): void {
-        cy.contains('tui-sheet-dialog button', label).then(($button) => {
+        cy.contains(`${TUI_SHEET_DIALOG_LOCATORS.HOST} button`, label).then(($button) => {
             $button[0]?.click();
         });
     }
 
     function expectAt(selector: string, index = 0): void {
-        cy.get('tui-sheet-dialog').should(($sheet) => {
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).should(($sheet) => {
             const sheet = $sheet[0]!;
             const target = sheet.querySelectorAll<HTMLElement>(selector)[index]!;
 
@@ -267,7 +268,7 @@ describe('TuiSheetDialog scrollTo', () => {
         cy.viewport(375, 900);
         cy.mount(Test);
         cy.contains('button', 'Show').click();
-        cy.get('tui-sheet-dialog').should('be.visible');
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).should('be.visible');
     });
 
     it('moves between stops by index', () => {
@@ -292,7 +293,7 @@ describe('TuiSheetDialog scrollTo', () => {
     });
 
     it('keeps scrolling when the content grows mid-scroll', () => {
-        cy.get('tui-sheet-dialog').then(($sheet) => {
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).then(($sheet) => {
             const click = (label: string): void =>
                 Array.from($sheet[0]!.querySelectorAll('button'))
                     .find((button) => button.textContent?.trim() === label)

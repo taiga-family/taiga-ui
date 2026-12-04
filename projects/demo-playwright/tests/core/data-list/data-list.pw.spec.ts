@@ -1,7 +1,11 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
 import {expect, test} from '@playwright/test';
-import {TUI_DATA_LIST_LOCATORS, TUI_DROPDOWN_LOCATORS} from '@taiga-ui/testing/locators';
+import {
+    TUI_CALENDAR_SHEET_LOCATORS,
+    TUI_DATA_LIST_LOCATORS,
+    TUI_DROPDOWN_LOCATORS,
+} from '@taiga-ui/testing/locators';
 
 test.describe('DataList', () => {
     test('Custom list source files', async ({page}) => {
@@ -50,7 +54,7 @@ test.describe('DataList', () => {
         await example.scrollIntoViewIfNeeded();
         await example.locator('[tuiSelectLike]').click();
 
-        const dropdown = page.locator('tui-dropdown');
+        const dropdown = page.locator(TUI_DROPDOWN_LOCATORS.HOST);
         const search = dropdown.getByRole('textbox', {name: 'Search categories'});
 
         await search.fill('Unknown');
@@ -222,7 +226,7 @@ test.describe('DataList', () => {
         await range.blur();
 
         await page.locator('[automation-id="tui-data-list-calendar-option"]').click();
-        await page.locator('[automation-id="tui-calendar-sheet__cell"]').nth(4).click();
+        await page.locator(TUI_CALENDAR_SHEET_LOCATORS.CELL).nth(4).click();
 
         await expect.soft(page).toHaveScreenshot('09-data-list.png');
     });

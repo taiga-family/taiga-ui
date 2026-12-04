@@ -3,6 +3,10 @@ import {FormControl, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {TuiDay} from '@taiga-ui/cdk';
 import {TuiRoot, TuiTextfield} from '@taiga-ui/core';
 import {TuiInputDate} from '@taiga-ui/kit';
+import {
+    TUI_INPUT_DATE_LOCATORS,
+    TUI_TEXTFIELD_LOCATORS,
+} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [FormsModule, ReactiveFormsModule, TuiInputDate, TuiRoot, TuiTextfield],
@@ -38,23 +42,23 @@ describe('InputDate', () => {
     it('clear textfield value on resetting form control', () => {
         cy.get('#reset').click();
 
-        cy.get('[tuiInputDate]').should('have.value', '');
+        cy.get(TUI_INPUT_DATE_LOCATORS.INPUT).should('have.value', '');
     });
 
     it('click on cleaner', () => {
-        cy.get('[tuiButtonX]').click();
+        cy.get(TUI_TEXTFIELD_LOCATORS.CLEANER).click();
 
-        cy.get('[tuiInputDate]').should('have.value', '');
+        cy.get(TUI_INPUT_DATE_LOCATORS.INPUT).should('have.value', '');
     });
 
     it('backspace should remove last character', () => {
-        cy.get('[tuiInputDate]').type('15.01.2017').type('{backspace}');
+        cy.get(TUI_INPUT_DATE_LOCATORS.INPUT).type('15.01.2017').type('{backspace}');
 
-        cy.get('[tuiInputDate]').should('have.value', '15.01.201');
+        cy.get(TUI_INPUT_DATE_LOCATORS.INPUT).should('have.value', '15.01.201');
     });
 
     it('allows to enter year < 1900 for unset `[min]` limit', () => {
-        cy.get('[tuiInputDate]')
+        cy.get(TUI_INPUT_DATE_LOCATORS.INPUT)
             .clear()
             .type('2751703')
             .should('have.value', '27.05.1703');

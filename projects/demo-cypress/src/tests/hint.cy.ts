@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, input} from '@angular/core';
 import {TuiHint, TuiRoot} from '@taiga-ui/core';
+import {TUI_HINT_LOCATORS} from '@taiga-ui/testing/locators';
 import {type MountResponse} from 'cypress/angular';
 
 describe('TuiHint', () => {
@@ -50,13 +51,13 @@ describe('TuiHint', () => {
 
     it('hint should hidden when detached from dom', () => {
         cy.get('button').trigger('mouseenter');
-        cy.get('tui-hint')
+        cy.get(TUI_HINT_LOCATORS.HOST)
             .should('exist')
             .then(() => {
                 component.hide = true;
                 wrapper.fixture.detectChanges();
 
-                cy.get('tui-hint').should('not.exist');
+                cy.get(TUI_HINT_LOCATORS.HOST).should('not.exist');
             });
     });
 });

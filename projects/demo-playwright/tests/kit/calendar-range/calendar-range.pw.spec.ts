@@ -6,6 +6,7 @@ import {
     TuiSelectEO,
 } from '@demo-playwright/utils';
 import {expect, type Locator, test} from '@playwright/test';
+import {TUI_CALENDAR_SHEET_LOCATORS} from '@taiga-ui/testing/locators';
 
 const {describe, beforeEach} = test;
 
@@ -28,7 +29,7 @@ describe('CalendarRange', () => {
 
         test('With another range switcher', async () => {
             example = documentationPage.getExample('#with-another-range-switcher');
-            calendarRange = new TuiCalendarRangeEO(example.locator('tui-calendar-range'));
+            calendarRange = new TuiCalendarRangeEO(example);
 
             const resetButton = example.locator('p button[data-appearance="action"]');
 
@@ -39,7 +40,8 @@ describe('CalendarRange', () => {
                 );
 
             await calendarRange.selectItem(1);
-            await calendarRange.itemHasCheckmark(1);
+
+            await expect(calendarRange.getCheckmark(1)).toBeVisible();
 
             await expect
                 .soft(example)
@@ -75,9 +77,7 @@ describe('CalendarRange', () => {
         describe('With value', () => {
             test('Month switching via chevron', async ({page}) => {
                 example = documentationPage.getExample('#with-value');
-                calendarRange = new TuiCalendarRangeEO(
-                    example.locator('tui-calendar-range'),
-                );
+                calendarRange = new TuiCalendarRangeEO(example);
 
                 await calendarRange.previousMonth.click();
 
@@ -97,7 +97,7 @@ describe('CalendarRange', () => {
             documentationPage = new TuiDocumentationPagePO(page);
             example = documentationPage.demo;
 
-            calendarRange = new TuiCalendarRangeEO(example.locator('tui-calendar-range'));
+            calendarRange = new TuiCalendarRangeEO(example);
         });
 
         test('Maximum month when items not empty', async ({page}) => {
@@ -116,7 +116,7 @@ describe('CalendarRange', () => {
                 .toHaveScreenshot('08-disabled-dates-1-default.png');
 
             const getCells = (): Locator =>
-                page.locator('[automation-id="tui-calendar-sheet__cell"]');
+                page.locator(TUI_CALENDAR_SHEET_LOCATORS.CELL);
 
             await getCells().nth(1).click();
 
@@ -157,9 +157,7 @@ describe('CalendarRange', () => {
             }) => {
                 await tuiGoto(page, `${DemoRoute.CalendarRange}/API`);
 
-                const [calendarSheet] = await calendarRange
-                    .getCalendars()
-                    .then(async ([x]) => x.getCalendarSheets());
+                const [calendarSheet] = await calendarRange.getCalendarSheets();
 
                 await calendarSheet.clickOnDay(15);
 
@@ -178,9 +176,7 @@ describe('CalendarRange', () => {
             }) => {
                 await tuiGoto(page, `${DemoRoute.CalendarRange}/API`);
 
-                const [calendarSheet] = await calendarRange
-                    .getCalendars()
-                    .then(async ([x]) => x.getCalendarSheets());
+                const [calendarSheet] = await calendarRange.getCalendarSheets();
 
                 await calendarSheet.clickOnDay(15);
                 await calendarSheet.clickOnDay(15);
@@ -204,9 +200,7 @@ describe('CalendarRange', () => {
             }) => {
                 await tuiGoto(page, `${DemoRoute.CalendarRange}/API`);
 
-                const [calendarSheet] = await calendarRange
-                    .getCalendars()
-                    .then(async ([x]) => x.getCalendarSheets());
+                const [calendarSheet] = await calendarRange.getCalendarSheets();
 
                 await calendarSheet.clickOnDay(15);
                 await calendarSheet.getCalendarDay(20).hover();
@@ -236,9 +230,7 @@ describe('CalendarRange', () => {
             });
 
             test('click on the 1st date (beginning of date range) disables invalid cells for the 2nd date', async () => {
-                const [calendarSheet] = await calendarRange
-                    .getCalendars()
-                    .then(async ([x]) => x.getCalendarSheets());
+                const [calendarSheet] = await calendarRange.getCalendarSheets();
 
                 await calendarSheet.clickOnDay(15);
 
@@ -250,9 +242,7 @@ describe('CalendarRange', () => {
             });
 
             test('click on disabled cell does nothing', async () => {
-                const [calendarSheet] = await calendarRange
-                    .getCalendars()
-                    .then(async ([x]) => x.getCalendarSheets());
+                const [calendarSheet] = await calendarRange.getCalendarSheets();
 
                 await calendarSheet.clickOnDay(15);
 
@@ -268,9 +258,7 @@ describe('CalendarRange', () => {
             });
 
             test('selects valid 2nd date – date range is completed', async () => {
-                const [calendarSheet] = await calendarRange
-                    .getCalendars()
-                    .then(async ([x]) => x.getCalendarSheets());
+                const [calendarSheet] = await calendarRange.getCalendarSheets();
 
                 await calendarSheet.clickOnDay(15);
                 await calendarSheet.clickOnDay(19);
@@ -294,9 +282,7 @@ describe('CalendarRange', () => {
                 });
 
                 test('31.03.2018 => {month: 1} => 01.03.2018 // all days of March, a full month', async () => {
-                    const [, endSheet] = await calendarRange
-                        .getCalendars()
-                        .then(async ([x]) => x.getCalendarSheets());
+                    const [, endSheet] = await calendarRange.getCalendarSheets();
 
                     await endSheet!.clickOnDay(31);
 
@@ -312,9 +298,8 @@ describe('CalendarRange', () => {
                 });
 
                 test('17.03.2018 => {month: 1} => 18.02.2018 // full month with from-day', async () => {
-                    const [startSheet, endSheet] = await calendarRange
-                        .getCalendars()
-                        .then(async ([x]) => x.getCalendarSheets());
+                    const [startSheet, endSheet] =
+                        await calendarRange.getCalendarSheets();
 
                     await endSheet!.clickOnDay(17);
 
@@ -330,9 +315,8 @@ describe('CalendarRange', () => {
                 });
 
                 test('30.03.2018 => {month: 1} => 28.02.2018 // full month, when current month has more days, then final', async () => {
-                    const [startSheet, endSheet] = await calendarRange
-                        .getCalendars()
-                        .then(async ([x]) => x.getCalendarSheets());
+                    const [startSheet, endSheet] =
+                        await calendarRange.getCalendarSheets();
 
                     await endSheet!.clickOnDay(30);
 
@@ -357,9 +341,8 @@ describe('CalendarRange', () => {
                 });
 
                 test('31.03.2018 => {month: 1, day: 1} => 28.02.2018 // all days of March plus one day', async () => {
-                    const [startSheet, endSheet] = await calendarRange
-                        .getCalendars()
-                        .then(async ([x]) => x.getCalendarSheets());
+                    const [startSheet, endSheet] =
+                        await calendarRange.getCalendarSheets();
 
                     await endSheet!.clickOnDay(31);
 
@@ -375,9 +358,8 @@ describe('CalendarRange', () => {
                 });
 
                 test('17.03.2018 => {month: 1, day: 1} => 17.02.2018 // full month with from-day plus one day', async () => {
-                    const [startSheet, endSheet] = await calendarRange
-                        .getCalendars()
-                        .then(async ([x]) => x.getCalendarSheets());
+                    const [startSheet, endSheet] =
+                        await calendarRange.getCalendarSheets();
 
                     await endSheet!.clickOnDay(17);
 
@@ -442,14 +424,11 @@ describe('CalendarRange', () => {
                 await expect(calendarRange.host).toContainText('February 2026');
 
                 const pagePO = new TuiDocumentationPagePO(page);
+                const maxProperty = new TuiSelectEO(pagePO.getRow('max'));
 
-                const maxProperty = new TuiSelectEO(
-                    (await pagePO.getSelect(pagePO.getRow('max')))!,
-                );
-
-                await maxProperty.host.click();
+                await maxProperty.click();
                 await maxProperty.selectOptions([3]);
-                await expect(maxProperty.host).toHaveValue('01.01.2300');
+                await expect(maxProperty.input).toHaveValue('01.01.2300');
 
                 await expect(calendarRange.host).toContainText('January 2026');
                 await expect(calendarRange.host).toContainText('February 2026');

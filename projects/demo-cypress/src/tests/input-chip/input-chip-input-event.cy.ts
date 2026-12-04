@@ -9,6 +9,7 @@ import {
     TuiInputChip,
     TuiMultiSelect,
 } from '@taiga-ui/kit';
+import {TUI_DATA_LIST_LOCATORS, TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 
 @Component({
@@ -93,7 +94,9 @@ describe('InputChip | (input) event', () => {
                 'have.callCount',
                 'Peru'.length + 1 + 'au'.length,
             );
-            cy.get('tui-textfield [tuiButtonX]').click();
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
+                .find(TUI_TEXTFIELD_LOCATORS.CLEANER)
+                .click();
 
             cy.get('@inputEvent').should(
                 'have.callCount',
@@ -110,8 +113,8 @@ describe('InputChip | (input) event', () => {
             cy.get('@inputEvent').should('have.callCount', 3);
             cy.get('@inputEvent').should('have.been.calledWith', 'aus');
 
-            cy.get('[tuiOption]').should('have.length', 2);
-            cy.get('[tuiOption]').first().click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).should('have.length', 2);
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.get('@inputEvent').should('have.callCount', 4);
             cy.get('@inputEvent').should('have.been.calledWith', '');
@@ -121,7 +124,7 @@ describe('InputChip | (input) event', () => {
 
         it('does not emit on datalist item click while empty', () => {
             cy.get('[tuiInputChip]').click().type('{downArrow}');
-            cy.get('[tuiOption]').first().click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.get('tui-input-chip').should('have.length', 1);
 
@@ -147,7 +150,7 @@ describe('InputChip | (input) event', () => {
 
         it('does not emit on chip deletion', () => {
             cy.get('[tuiInputChip]').click().type('{downArrow}');
-            cy.get('[tuiOption]').first().click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.get('tui-input-chip').should('have.length', 1);
             cy.get('@inputEvent').should('not.have.been.called');

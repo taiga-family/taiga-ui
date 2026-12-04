@@ -3,6 +3,7 @@ import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {type TuiStringHandler} from '@taiga-ui/cdk';
 import {TuiRoot} from '@taiga-ui/core';
 import {TUI_COUNTRIES, TuiChevron, TuiComboBox, TuiDataListWrapper} from '@taiga-ui/kit';
+import {TUI_DATA_LIST_LOCATORS, TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 
 interface Country {
@@ -63,7 +64,7 @@ describe('ComboBox[strict=false]', () => {
 
         it('emits object on click on item from datalist', () => {
             cy.get('[tuiComboBox]').click();
-            cy.get('[tuiOption]').first().click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.get('@valueChanges').should('have.been.calledOnceWith', {
                 id: 'AD',
@@ -73,7 +74,7 @@ describe('ComboBox[strict=false]', () => {
 
         it('does not emit new false positive value changes on focus/blur', () => {
             cy.get('[tuiComboBox]').click();
-            cy.get('[tuiOption]').first().click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.get('[tuiComboBox]').blur().focus().blur().focus().blur().focus();
 
@@ -122,7 +123,7 @@ describe('ComboBox[strict=false]', () => {
 
         it('emits (input) event with empty string', () => {
             cy.get('[tuiComboBox]').click();
-            cy.get('[tuiOption]').first().click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.get('@valueChanges').should('have.been.calledOnceWith', {
                 id: 'AD',
@@ -131,7 +132,9 @@ describe('ComboBox[strict=false]', () => {
 
             cy.get('@inputEvent').should('have.been.calledWith', 'Andorra');
 
-            cy.get('tui-textfield [tuiButtonX]').click();
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
+                .find(TUI_TEXTFIELD_LOCATORS.CLEANER)
+                .click();
 
             cy.get('@inputEvent').should('have.been.calledTwice');
             cy.get('@inputEvent').should('have.been.calledWith', '');
@@ -139,14 +142,16 @@ describe('ComboBox[strict=false]', () => {
 
         it('form control emits null', () => {
             cy.get('[tuiComboBox]').click();
-            cy.get('[tuiOption]').first().click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.get('@valueChanges').should('have.been.calledOnceWith', {
                 id: 'AD',
                 name: 'Andorra',
             });
 
-            cy.get('tui-textfield [tuiButtonX]').click();
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
+                .find(TUI_TEXTFIELD_LOCATORS.CLEANER)
+                .click();
 
             cy.get('@valueChanges').should('have.been.calledTwice');
             cy.get('@valueChanges').should('have.been.calledWith', null);
@@ -156,7 +161,7 @@ describe('ComboBox[strict=false]', () => {
     it('set caret to the end after click on item from datalist', () => {
         cy.mount(TestComboBox);
         cy.get('[tuiComboBox]').focus().type('and');
-        cy.get('[tuiOption]').first().click();
+        cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
         cy.get('[tuiComboBox]')
             .should('have.value', 'Andorra')

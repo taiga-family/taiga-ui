@@ -1,7 +1,11 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto, TuiInputDateEO} from '@demo-playwright/utils';
 import {expect, type Locator, test} from '@playwright/test';
-import {TUI_SHEET_DIALOG_LOCATORS} from '@taiga-ui/testing/locators';
+import {
+    TUI_CALENDAR_LOCATORS,
+    TUI_CALENDAR_SHEET_LOCATORS,
+    TUI_SHEET_DIALOG_LOCATORS,
+} from '@taiga-ui/testing/locators';
 
 import {TUI_PLAYWRIGHT_ANDROID_USER_AGENT} from '../../../playwright.options';
 
@@ -20,14 +24,11 @@ test.describe('InputDate and mobile user agent', () => {
 
         const documentationPage = new TuiDocumentationPagePO(page);
         const example = documentationPage.getExample('#mobile');
-        const november = '[automation-id="tui-calendar-sheet__cell"]';
-
-        const inputDate = new TuiInputDateEO(
-            example.locator('tui-textfield:has(input[tuiInputDate])').nth(1),
-        );
+        const november = TUI_CALENDAR_SHEET_LOCATORS.CELL;
+        const inputDate = new TuiInputDateEO(example, {index: 1});
 
         // eslint-disable-next-line playwright/no-force-option
-        await inputDate.textfield.first().click({position: {x: 300, y: 20}, force: true});
+        await inputDate.input.click({position: {x: 300, y: 20}, force: true});
 
         await page.waitForSelector(TUI_SHEET_DIALOG_LOCATORS.HOST, {state: 'visible'});
         await page.waitForTimeout(300); // safari flaky
@@ -45,19 +46,18 @@ test.describe('InputDate and mobile user agent', () => {
         const documentationPage = new TuiDocumentationPagePO(page);
         const example = documentationPage.getExample('#mobile');
         const november12 = page
-            .locator('tui-mobile-calendar .t-month-wrapper')
+            .locator(TUI_CALENDAR_LOCATORS.HOST)
+            .locator('.t-month-wrapper')
             .filter({has: page.locator('.t-cell_today')})
-            .getByTestId('tui-primitive-calendar-mobile__cell')
+            .locator(TUI_CALENDAR_SHEET_LOCATORS.CELL)
             .filter({hasText: /^\s*12\s*$/});
 
-        const inputDate = new TuiInputDateEO(
-            example.locator('tui-textfield:has(input[tuiInputDate])').nth(2),
-        );
+        const inputDate = new TuiInputDateEO(example);
 
         // eslint-disable-next-line playwright/no-force-option
-        await inputDate.textfield.first().click({position: {x: 300, y: 20}, force: true});
+        await inputDate.input.click({position: {x: 300, y: 20}, force: true});
 
-        await page.waitForSelector('tui-mobile-calendar-sheet', {state: 'visible'});
+        await page.waitForSelector(TUI_CALENDAR_SHEET_LOCATORS.HOST, {state: 'visible'});
         await page.waitForTimeout(300); // safari flaky
 
         await expect
@@ -76,9 +76,7 @@ test.describe('InputDate and mobile user agent', () => {
         test.beforeEach(async ({page}) => {
             await tuiGoto(page, DemoRoute.InputDate);
             example = new TuiDocumentationPagePO(page).getExample('#mobile');
-            inputDate = new TuiInputDateEO(
-                example.locator('tui-textfield:has([tuiInputDate])'),
-            );
+            inputDate = new TuiInputDateEO(example);
         });
 
         test('is clickable', async () => {
