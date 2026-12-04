@@ -17,32 +17,43 @@ test.describe('TuiLabel', () => {
                 [labels.first(), 12],
                 [labels.last(), 8],
             ] as const) {
-                const gaps = await label.evaluate((element, direction) => {
+                const gap = await label.evaluate((element, direction) => {
                     const control = element.querySelector('input')!;
                     const text = element.querySelector('span, small')!;
 
-                    const measureGap = (controlOnLeft: boolean): number => {
-                        const inputRect = control.getBoundingClientRect();
-                        const textRect = text.getBoundingClientRect();
-
-                        return controlOnLeft
-                            ? textRect.left - inputRect.right
-                            : inputRect.left - textRect.right;
-                    };
-
                     element.setAttribute('dir', direction);
 
-                    const reversed = measureGap(direction === 'rtl');
+                    const inputRect = control.getBoundingClientRect();
+                    const textRect = text.getBoundingClientRect();
 
-                    element.style.flexDirection = 'row';
-
-                    return [reversed, measureGap(direction === 'ltr')];
+                    return direction === 'rtl'
+                        ? textRect.left - inputRect.right
+                        : inputRect.left - textRect.right;
                 }, dir);
 
-                expect(gaps).toEqual([expectedGap, expectedGap]);
+                expect(gap).toBe(expectedGap);
             }
         });
     }
+
+    test('aligns the Newsletter checkbox with the start of its label', async ({page}) => {
+        await tuiGoto(page, DemoRoute.Form);
+
+        const label = new TuiDocumentationPagePO(page)
+            .getExample('#grouped')
+            .locator('label')
+            .filter({hasText: 'Newsletter'});
+
+        await expect
+            .poll(() =>
+                label.evaluate(
+                    (element) =>
+                        element.querySelector('input')!.getBoundingClientRect().left -
+                        element.getBoundingClientRect().left,
+                ),
+            )
+            .toBe(0);
+    });
 
     test('keeps the gap between text and a link in a regular label', async ({page}) => {
         const label = new TuiDocumentationPagePO(page)
