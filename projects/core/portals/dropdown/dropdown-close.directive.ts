@@ -30,16 +30,18 @@ export class TuiDropdownClose {
                 tuiIfMap(() =>
                     merge(
                         tuiCloseWatcher(),
-                        this.obscured.tuiObscured$.pipe(filter(Boolean)),
-                        this.activeZone.tuiActiveZoneChange.pipe(filter((a) => !a)),
-                        tuiTypedFromEvent(this.el, 'focusin').pipe(
-                            filter(
-                                (event) =>
-                                    !this.open.nativeElement.contains(
-                                        tuiGetActualTarget(event),
-                                    ) || !this.ref(),
+                        merge(
+                            this.obscured.tuiObscured$.pipe(filter(Boolean)),
+                            this.activeZone.tuiActiveZoneChange.pipe(filter((a) => !a)),
+                            tuiTypedFromEvent(this.el, 'focusin').pipe(
+                                filter(
+                                    (event) =>
+                                        !this.open.nativeElement.contains(
+                                            tuiGetActualTarget(event),
+                                        ) || !this.ref(),
+                                ),
                             ),
-                        ),
+                        ).pipe(filter(() => this.closeOnOutsideInteraction)),
                     ),
                 ),
             ),
@@ -55,6 +57,9 @@ export class TuiDropdownClose {
                       tuiStopPropagation(),
                   )
                 : EMPTY,
-        ).pipe(filter(() => this.open.enabled())),
+        ),
     );
+
+    /** @internal */
+    public closeOnOutsideInteraction = true;
 }

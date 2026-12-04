@@ -7,11 +7,11 @@
         @let month = getMonth(index);
         @if (mode() === 'range') {
             <button
+                appearance="secondary-grayscale"
                 size="m"
                 tuiButton
                 type="button"
                 class="t-button"
-                [appearance]="getAppearance(month)"
                 [disabled]="month.monthBefore(min()) || month.monthAfter(max())"
                 (click)="setMonth(month)"
             >

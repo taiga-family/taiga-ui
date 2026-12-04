@@ -3,25 +3,22 @@
 # <img src="projects/demo/src/assets/images/taiga.svg" alt="taiga ui logo" width="36px"> Taiga UI
 
 [![npm version](https://img.shields.io/npm/v/@taiga-ui/cdk.svg)](https://npmjs.com/package/@taiga-ui/cdk)
-[![codecov](https://codecov.io/gh/taiga-family/taiga-ui/branch/main/graphs/badge.svg)](https://app.codecov.io/gh/taiga-family/taiga-ui/tree/main/projects)
-[![All packages CI](https://github.com/taiga-family/taiga-ui/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/taiga-family/taiga-ui/actions/workflows/build.yml)
-[![Deploy](https://github.com/taiga-family/taiga-ui/actions/workflows/deploy-gh-pages.yml/badge.svg?branch=main)](https://github.com/taiga-family/taiga-ui/actions/workflows/deploy-gh-pages.yml)
 [![Downloads per month](https://img.shields.io/npm/dm/@taiga-ui/cdk?color=dark-green)](https://www.npmjs.com/package/@taiga-ui/cdk)
-[![Discord](https://img.shields.io/discord/748677963142135818?color=7289DA&label=%23taiga-ui&logo=discord&logoColor=white)](https://discord.gg/Us8d8JVaTg)
-[![Renovate](https://img.shields.io/badge/renovate-configured-green?logo=renovatebot)](https://docs.renovatebot.com/)
-[![Visitors](https://api.visitorbadge.io/api/visitors?path=https%3A%2F%2Fgithub.com%2Ftaiga-family%2Ftaiga-ui&label=Visitors&countColor=%232ccce4&style=plastic&labelStyle=lower)](https://visitorbadge.io/status?path=https%3A%2F%2Fgithub.com%2Ftaiga-family%2Ftaiga-ui)
 ![GitHub commit activity (branch)](https://img.shields.io/github/commit-activity/y/taiga-family/taiga-ui)
-[![Code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)](https://github.com/prettier/prettier)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-[Website](https://taiga-ui.dev) • [Documentation](https://taiga-ui.dev/getting-started) • [Core team](#core-team)
+[Website](https://taiga-ui.dev) • [Team](https://pineoptic.one/about)
 
 </div>
 
 **Taiga UI** is fully-treeshakable Angular UI Kit consisting of multiple base libraries and several add-ons.
 
 It is based on [ng-polymorpheus](https://github.com/taiga-family/ng-polymorpheus) dynamic content approach and uses
-[Web APIs for Angular](https://github.com/ng-web-apis) for required browser APIs.
+[Web APIs for Angular](https://github.com/ng-web-apis) for required browser APIs, all of which are maintained by the
+same team at [Pineopticone](https://pineoptic.one), and has no external dependencies*
+
+_\* other than [libphonenumber-js](https://www.npmjs.com/package/libphonenumber-js) as a source of truth on
+international phone number formatting_
 
 ## Why Taiga UI
 
@@ -54,21 +51,24 @@ Read more about Taiga UI main features in
 | `3.x.y`  | `^12.0.0` - `^21.0.0` | 🔴 No longer supported    | ![npm version](https://img.shields.io/npm/v/@taiga-ui/cdk/v3-lts?label=%40taiga-ui%2Fcdk%20~%20v3) |
 | `2.x.y`  | `^9.0.0` - `^15.0.0`  | 🔴 No longer supported    | ![npm version](https://img.shields.io/npm/v/@taiga-ui/cdk/v2-lts?label=%40taiga-ui%2Fcdk%20~%20v2) |
 
-## Versions In This Repository
+## Repository branches
 
-- [main](https://github.com/taiga-family/taiga-ui/commits/main) - This is all of the current work, which is against v5
-- Previous major versions – [2.x](https://github.com/taiga-family/taiga-ui/tree/v2.x),
-  [3.x](https://github.com/taiga-family/taiga-ui/tree/v3.x), [4.x](https://github.com/taiga-family/taiga-ui/tree/v4.x)
-  and etc.
+- [`main`](https://github.com/taiga-family/taiga-ui/commits/main) is the development branch for v5.
+- Previous major versions have their own branches, including
+  [`v4.x`](https://github.com/taiga-family/taiga-ui/tree/v4.x),
+  [`v3.x`](https://github.com/taiga-family/taiga-ui/tree/v3.x), and
+  [`v2.x`](https://github.com/taiga-family/taiga-ui/tree/v2.x).
 
-## How to start
+## Getting started
 
-See our [Getting started](https://taiga-ui.dev/getting-started) page to start working with Taiga UI
+Run this command from your Angular project.
 
-You can also use our [StackBlitz starter](https://taiga-ui.dev/stackblitz) to create a quick sample with Taiga UI
+```sh
+ng add taiga-ui
+```
 
-🎨 Figma available only for 2.x and 3.x versions [here](https://www.figma.com/community/file/1220308188005380608). Next
-version of Figma library is in progress for the latest version of Taiga UI.
+See the [setup guide](https://taiga-ui.dev/getting-started) for more options, or try Taiga UI in
+[StackBlitz](https://taiga-ui.dev/stackblitz).
 
 ## Community
 
@@ -283,21 +283,22 @@ version of Figma library is in progress for the latest version of Taiga UI.
 
 ## Contributors
 
-See our [CONTRIBUTING.md](/CONTRIBUTING.md) guide. Try to [make pull request](https://github.dev/taiga-family/taiga-ui)
-online from Web IDE.
+See the [contribution guide](/CONTRIBUTING.md). For a quick edit, you can open the repository in the
+[GitHub web editor](https://github.dev/taiga-family/taiga-ui).
 
 <a href="https://github.com/taiga-family/taiga-ui/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=taiga-family/taiga-ui" />
 </a>
 
-## Stars 🌟
+## Figma
 
-[![Popular](https://starchart.cc/taiga-family/taiga-ui.svg?variant=adaptive)](https://starchart.cc/taiga-family/taiga-ui)
+🎨 Figma license is available for purchase either as an individual or in a company bundle, see
+[our products page](https://pineoptic.one/products).
 
-## License
+## Licensing and Enterprise Support
 
-🆓 Feel free to use our library in your commercial and private applications
+🆓 Feel free to use our library in your commercial and private applications. All Taiga UI packages are covered by
+[Apache 2.0](/LICENSE)
 
-All Taiga UI packages are covered by [Apache 2.0](/LICENSE)
-
-Read more about this license [here](https://choosealicense.com/licenses/apache-2.0/)
+🤝 **Enterprise Support** is available as a personalized offer. If you need strict SLA, LTS guarantees, migration
+assistance or any other enterprise-grade services, please contact us at [our home page](https://pineoptic.one/#contact)

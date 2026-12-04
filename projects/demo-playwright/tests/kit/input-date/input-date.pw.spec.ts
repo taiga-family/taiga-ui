@@ -121,6 +121,24 @@ test.describe('InputDate', () => {
             await expect.soft(page).toHaveScreenshot('04-input-date.png');
         });
 
+        test('year picker shows years with disabledItemHandler', async ({page}) => {
+            await tuiGoto(page, `${DemoRoute.InputDate}/API?disabledItemHandler$=1`);
+
+            await inputDate.textfield.scrollIntoViewIfNeeded();
+            await inputDate.textfield.click();
+            await inputDate.calendar.getByRole('button', {name: '2020'}).click();
+
+            await expect(
+                inputDate.calendar
+                    .getByTestId('tui-calendar-year__cell')
+                    .filter({hasText: '2020'}),
+            ).toBeVisible();
+
+            await documentationPage.prepareBeforeScreenshot();
+
+            await expect.soft(page).toHaveScreenshot('08-input-date.png');
+        });
+
         test.describe('Invalid date cases', () => {
             test('does not accept day > 31', async ({page}) => {
                 await tuiGoto(page, `${DemoRoute.InputDate}/API`);
