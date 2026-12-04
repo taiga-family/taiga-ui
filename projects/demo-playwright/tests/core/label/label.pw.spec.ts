@@ -45,7 +45,7 @@ test.describe('TuiLabel', () => {
             .filter({hasText: 'Newsletter'});
 
         await expect
-            .poll(() =>
+            .poll(async () =>
                 label.evaluate(
                     (element) =>
                         element.querySelector('input')!.getBoundingClientRect().left -
