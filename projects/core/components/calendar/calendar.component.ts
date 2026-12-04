@@ -92,7 +92,9 @@ export class TuiCalendar extends AbstractTuiCalendar {
             !value;
 
         if (this.adjustToLimits() && valid) {
-            this.updateMonth(value);
+            this.month.update(({month, year}) =>
+                (value || new TuiDay(year, month, 1)).dayLimit(this.min(), this.max()),
+            );
         }
     });
 
@@ -118,12 +120,6 @@ export class TuiCalendar extends AbstractTuiCalendar {
     protected onPickerYearClick(year: number): void {
         this.view.set('month');
         this.updateViewedMonth(new TuiMonth(year, this.month().month));
-    }
-
-    protected updateMonth(day?: TuiDay | null): void {
-        this.month.update(({month, year}) =>
-            (day || new TuiDay(year, month, 1)).dayLimit(this.min(), this.max()),
-        );
     }
 
     private updateViewedMonth(month: TuiMonth): void {
