@@ -1,3 +1,5 @@
+// TODO: When the supported browsers allow scoping with tui-textfield:has([tuiInputNumber]),
+// rename .t-input-number-buttons to .t-buttons and --t-input-number-offset-end to --t-offset-end.
 tui-textfield:where(*&) {
     &:has(> [tuiInputNumber]._with-buttons) {
         padding-inline-end: calc(var(--t-padding) + var(--t-input-number-offset-end));
