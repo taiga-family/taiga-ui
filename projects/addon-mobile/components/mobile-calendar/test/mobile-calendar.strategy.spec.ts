@@ -10,7 +10,7 @@ import {WA_IS_IOS} from '@ng-web-apis/platform';
 import {TuiMobileCalendarSheet} from '@taiga-ui/addon-mobile';
 import {MONTHS_IN_YEAR, TuiDayOfWeek, TuiMonth} from '@taiga-ui/cdk';
 import {tuiCalendarOptionsProvider} from '@taiga-ui/core';
-import {capture, instance, mock, verify, when} from 'ts-mockito';
+import {anyNumber, capture, instance, mock, verify, when} from 'ts-mockito';
 
 import {IOS_WEEK, RANGE, STARTING_YEAR} from '../mobile-calendar.const';
 import {TuiMobileCalendarStrategy} from '../mobile-calendar.strategy';
@@ -34,6 +34,32 @@ describe('TuiMobileCalendarStrategy', () => {
     class Test {
         protected readonly month = month;
     }
+
+    it('updates the rendered range before the scroll event after a large instant jump', () => {
+        const fixture = TestBed.createComponent(Test);
+        const strategy = fixture.debugElement.injector.get(TuiMobileCalendarStrategy);
+        const viewport = mock<CdkVirtualScrollViewport>();
+        let scrollOffset = 0;
+
+        when(viewport.getRenderedRange()).thenReturn({start: 0, end: 4});
+        when(viewport.getViewportSize()).thenReturn(800);
+        when(viewport.getDataLength()).thenReturn(monthCount);
+        when(viewport.measureScrollOffset()).thenCall(() => scrollOffset);
+        when(viewport.scrollToOffset(anyNumber(), 'instant')).thenCall(
+            (offset: number) => {
+                scrollOffset = offset;
+            },
+        );
+
+        strategy.attach(instance(viewport));
+        strategy.scrollToIndex(index, 'instant');
+
+        const [{start, end}] = capture(viewport.setRenderedRange).last();
+
+        expect(start).toBeGreaterThan(0);
+        expect(start).toBeLessThanOrEqual(index);
+        expect(end).toBeGreaterThan(index + 1);
+    });
 
     it('updates the rendered sheets and keeps the current month aligned when the week start changes', async () => {
         TestBed.configureTestingModule({
