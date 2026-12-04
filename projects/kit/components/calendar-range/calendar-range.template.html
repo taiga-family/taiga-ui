@@ -1,5 +1,6 @@
 <tui-calendar
     automation-id="tui-calendar-range__calendar"
+    [adjustToLimits]="!!items().length || mobile"
     [class.t-calendar]="!mobile"
     [disabledItemHandler]="disabledItemHandler() | tuiMapper: disabledMapper : currentValue() : minLength()"
     [markerHandler]="markerHandler()"
@@ -15,6 +16,7 @@
 />
 @if (!items().length && !mobile) {
     <tui-calendar
+        [adjustToLimits]="false"
         [disabledItemHandler]="disabledItemHandler() | tuiMapper: disabledMapper : currentValue() : minLength()"
         [markerHandler]="markerHandler()"
         [max]="max() | tuiMapper: capsMapper : currentValue() : maxLength() : false"

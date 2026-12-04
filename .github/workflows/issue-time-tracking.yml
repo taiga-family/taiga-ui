@@ -1,0 +1,40 @@
+name: 🤖 Issue Time Tracking
+
+run-name: 'Issue #${{ github.event.issue.number }} entered status <${{ github.event.status.name }}>'
+
+on:
+  issues:
+    types: [status_changed]
+
+permissions:
+  actions: read
+  issues: write
+
+concurrency:
+  group: issue-status-time-${{ github.event.issue.number }}
+  queue: max
+
+jobs:
+  update-fields:
+    runs-on: ubuntu-latest
+    steps:
+      - id: progress
+        if: github.event.changes.status.from.id == 4
+        uses: taiga-family/actions/track-issue-status-time@8a79c18821bcba0ddda3f1662ee10ab51940840d # v2.30.0
+        with:
+          field: Progress Time
+
+      - id: review
+        if: github.event.changes.status.from.id == 8
+        uses: taiga-family/actions/track-issue-status-time@8a79c18821bcba0ddda3f1662ee10ab51940840d # v2.30.0
+        with:
+          field: Review time
+
+      - id: enteredAt
+        if: steps.progress.outcome == 'skipped' && steps.review.outcome == 'skipped'
+        uses: taiga-family/actions/track-issue-status-time@8a79c18821bcba0ddda3f1662ee10ab51940840d # v2.30.0
+
+      - uses: taiga-family/actions/update-issue-fields@8a79c18821bcba0ddda3f1662ee10ab51940840d # v2.30.0
+        with:
+          updates:
+            ${{ steps.progress.outputs.updates || steps.review.outputs.updates || steps.enteredAt.outputs.updates }}

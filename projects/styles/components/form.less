@@ -60,7 +60,7 @@
         display: grid;
         flex-wrap: wrap;
         gap: inherit;
-        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
         border: none;
         padding: 0;
         margin: 0;
@@ -113,12 +113,5 @@
 
     [tuiLabel]:not([data-orientation='vertical']) {
         font: inherit;
-    }
-
-    &[data-size='s'],
-    &[data-size='m'] {
-        [tuiLabel]:not([data-orientation='vertical']) [tuiTooltip] {
-            block-size: 1.25rem;
-        }
     }
 }

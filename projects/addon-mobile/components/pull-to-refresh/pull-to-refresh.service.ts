@@ -58,7 +58,8 @@ export class TuiPullToRefreshService extends Observable<number> {
                       ),
                       map(({touches}) => touches[0]?.clientY ?? 0),
                       switchMap((start) =>
-                          tuiTypedFromEvent(this.el, 'touchmove').pipe(
+                          tuiTypedFromEvent(this.el, 'touchmove', {passive: true}).pipe(
+                              takeWhile(({defaultPrevented}) => !defaultPrevented),
                               tap((): void => {
                                   this.touched = true;
                               }),
@@ -70,6 +71,11 @@ export class TuiPullToRefreshService extends Observable<number> {
                                           this.touched = false;
                                       }),
                                   ),
+                              ),
+                              takeUntil(
+                                  tuiTypedFromEvent(this.el, 'touchcancel', {
+                                      passive: true,
+                                  }),
                               ),
                               takeUntil(tuiScrollFrom(this.scrollRef.nativeElement)),
                               endWith(0),

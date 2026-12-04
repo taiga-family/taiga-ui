@@ -20,6 +20,14 @@ export async function fileExists(filePath: string): Promise<boolean> {
     }
 }
 
+export async function readIfExists(filePath: string): Promise<string | null> {
+    try {
+        return await fs.readFile(filePath, 'utf-8');
+    } catch {
+        return null;
+    }
+}
+
 export async function readIndexHtml(folderPath: string): Promise<string> {
     const indexPath = path.join(folderPath, 'index.html');
 
@@ -55,26 +63,11 @@ export function getComponentDescription(content: string): string | undefined {
         return '';
     }
 
-    const templateContent = templateMatch[1];
-
-    // Remove control flow tags
-    const withoutControlFlow = (templateContent || '')
-        .split(/\n+/)
-        .filter(
-            (line) =>
-                !/^\s*@(?:for|if|switch|else|case|default|defer|empty)\b/.test(line),
-        )
-        .join('\n');
-
-    const cleanContent = withoutControlFlow
+    const region = (templateMatch[1] || '')
         .replaceAll(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-        .replaceAll(/<ng-template[^>]*>[\s\S]*?<\/ng-template>/gi, '')
-        .replaceAll(/<(\/?(?:p|div|ul|ol|li|code|a|button|tui-[^>]+))/gi, '<$1')
-        .replaceAll(/<[^>]+>/g, '')
-        .replaceAll(/\s+/g, ' ')
-        .trim();
+        .replaceAll(/<ng-template[^>]*>[\s\S]*?<\/ng-template>/gi, '');
 
-    return cleanContent;
+    return cleanTemplateText(region);
 }
 
 // parse example import.md and template.md
@@ -142,58 +135,98 @@ export function getComponentExample(content: string): string {
     return `\n### Example\n\n\`\`\`html\n${cleanHtml}\n\`\`\``;
 }
 
+/**
+ * Every `<table tuiDocAPI>` on the page, labelled by the heading that introduces it.
+ *
+ * A page documenting a family of components gives each member its own table under an `<h2>`
+ * ("MobileMenu"), and a component with styling knobs splits them off under "CSS customization".
+ * The first table documents the page's own component and keeps the plain `API` label whether or
+ * not a heading precedes it, which is what every single-table page reads.
+ */
+function readApiTables(content: string): Array<{label: string; body: string}> {
+    const tables: Array<{label: string; body: string}> = [];
+    let previousEnd = 0;
+
+    for (const match of content.matchAll(/<table tuiDocAPI[^>]*>([\s\S]*?)<\/table>/gi)) {
+        const before = [
+            ...content
+                .slice(previousEnd, match.index)
+                .matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gi),
+        ];
+
+        const heading = before[before.length - 1]?.[1]?.replaceAll(/<[^>]+>/g, '').trim();
+
+        tables.push({
+            label: tables.length ? heading || `API ${tables.length + 1}` : 'API',
+            body: match[1] ?? '',
+        });
+
+        previousEnd = match.index + match[0].length;
+    }
+
+    return tables;
+}
+
+/**
+ * A pipe splits a Markdown table cell even inside a code span, so a union type
+ * (`TuiSizeM | TuiSizeL`) would silently add a column and push the description out of place.
+ * Escaping is the only thing that keeps it in one cell.
+ */
+function cell(value: string): string {
+    return value.replaceAll('|', String.raw`\|`);
+}
+
 // parse API properties from tuiDocAPI
 export function getComponentApiFromTable(content: string): string {
-    const tableMatch = /<table tuiDocAPI[^>]*>([\s\S]*?)<\/table>/i.exec(content);
-
-    if (!tableMatch) {
-        return '';
-    }
-
-    const tableContent = tableMatch[1];
-    const apiRows = tableContent?.match(/<tr[^>]+name="[^"]+"[^>]*>[\s\S]*?<\/tr>/gi);
-
-    if (!apiRows) {
-        return '';
-    }
-
-    const inputRows: string[] = [];
-    const outputRows: string[] = [];
-
-    for (const row of apiRows) {
-        const nameMatch = /name="([^"]+)"/i.exec(row);
-        const typeMatch = /type="([^"]+)"/i.exec(row);
-        const descriptionMatch = />([^<>]+)<\/tr>/i.exec(row);
-
-        if (nameMatch && typeMatch) {
-            const name = nameMatch[1]?.trim();
-            const type = typeMatch[1]?.trim();
-            const description = descriptionMatch?.[1] ? descriptionMatch[1].trim() : '—';
-
-            // Check if it's an output (event): prioritize name starting with '(',
-            // then fall back to EventEmitter when it's not an input ('[').
-            const isOutput =
-                name?.startsWith('(') ||
-                (name?.startsWith('[') === false && type?.includes('EventEmitter'));
-
-            const rowContent = `| ${name} | \`${type}\` | ${description} |`;
-
-            if (isOutput) {
-                outputRows.push(rowContent);
-            } else {
-                inputRows.push(rowContent);
-            }
-        }
-    }
-
     let result = '';
 
-    if (inputRows.length > 0) {
-        result += `\n### API - Inputs\n\n| Property | Type | Description |\n|----------|-----|----------|\n${inputRows.join('\n')}`;
-    }
+    for (const {label, body} of readApiTables(content)) {
+        const apiRows = body.match(/<tr[^>]+name="[^"]+"[^>]*>[\s\S]*?<\/tr>/gi);
 
-    if (outputRows.length > 0) {
-        result += `\n\n### API - Outputs\n\n| Event | Type | Description |\n|-------|------|-------------|\n${outputRows.join('\n')}`;
+        if (!apiRows) {
+            continue;
+        }
+
+        const inputRows: string[] = [];
+        const outputRows: string[] = [];
+
+        for (const row of apiRows) {
+            const nameMatch = /name="([^"]+)"/i.exec(row);
+            const typeMatch = /type="([^"]+)"/i.exec(row);
+            const descriptionMatch = />([^<>]+)<\/tr>/i.exec(row);
+
+            if (nameMatch && typeMatch) {
+                const name = nameMatch[1]?.trim();
+                const type = typeMatch[1]?.trim();
+                const description = descriptionMatch?.[1]
+                    ? descriptionMatch[1].trim()
+                    : '—';
+
+                // Check if it's an output (event): prioritize name starting with '(',
+                // then fall back to EventEmitter when it's not an input ('[').
+                const isOutput =
+                    name?.startsWith('(') ||
+                    (name?.startsWith('[') === false && type?.includes('EventEmitter'));
+
+                const rowContent = `| ${cell(name ?? '')} | \`${cell(type ?? '')}\` | ${cell(description)} |`;
+
+                if (isOutput) {
+                    outputRows.push(rowContent);
+                } else {
+                    inputRows.push(rowContent);
+                }
+            }
+        }
+
+        if (inputRows.length > 0) {
+            // A following table opens after a blank line; the first one keeps the single
+            // leading newline the surrounding document already accounts for.
+            result += `${result ? '\n' : ''}\n### ${label} - Inputs\n\n| Property | Type | Description |\n|----------|-----|----------|\n${inputRows.join('\n')}`;
+        }
+
+        if (outputRows.length > 0) {
+            result += `\n\n### ${label} - Outputs\n\n| Event | Type | Description |\n|-------|------|-------------|\n${outputRows.join('\n')}`;
+        }
     }
 
     return result;
@@ -240,7 +273,7 @@ export function getComponentApiFromTemplates(content: string): string {
             const isOutput =
                 name?.startsWith('[') === false && type?.includes('EventEmitter');
 
-            const rowContent = `| ${name} | \`${type}\` | ${description} |`;
+            const rowContent = `| ${cell(name ?? '')} | \`${cell(type ?? '')}\` | ${cell(description)} |`;
 
             if (isOutput) {
                 outputRows.push(rowContent);
@@ -263,7 +296,21 @@ export function getComponentApiFromTemplates(content: string): string {
     return result;
 }
 
-// parse example index.ts and index.less files
+async function readExampleStyles(folderPath: string): Promise<{
+    language: 'css' | 'less';
+    source: string;
+}> {
+    const css = await readIfExists(path.join(folderPath, 'index.css'));
+
+    return css
+        ? {language: 'css', source: css.trim()}
+        : {
+              language: 'less',
+              source:
+                  (await readIfExists(path.join(folderPath, 'index.less')))?.trim() ?? '',
+          };
+}
+
 export async function getComponentSourceFiles(
     folderPath: string,
     hasExample: boolean,
@@ -273,7 +320,7 @@ export async function getComponentSourceFiles(
     }
 
     const tsPath = path.join(folderPath, 'index.ts');
-    const lessPath = path.join(folderPath, 'index.less');
+    const styles = await readExampleStyles(folderPath);
     let result = '';
 
     if (await fileExists(tsPath)) {
@@ -282,16 +329,102 @@ export async function getComponentSourceFiles(
         result += `\n### TypeScript\n\n\`\`\`ts\n${tsContent.trim()}\n\`\`\``;
     }
 
-    if (await fileExists(lessPath)) {
-        const lessContent = await fs.readFile(lessPath, 'utf-8');
-
-        result += `\n\n### LESS\n\n\`\`\`less\n${lessContent.trim()}\n\`\`\``;
+    if (styles.source) {
+        result += `\n\n### ${styles.language.toUpperCase()}\n\n\`\`\`${styles.language}\n${styles.source}\n\`\`\``;
     }
 
     return result;
 }
 
 // extract usage examples from demo folders
+/** A folder documents an example when it holds an `index.*` of its own. */
+async function isExampleFolder(folder: string): Promise<boolean> {
+    for (const name of ['index.html', 'index.ts', 'index.css', 'index.less']) {
+        if (await fileExists(path.join(folder, name))) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Example folder names under `examples/`, relative to it.
+ *
+ * Most pages keep one folder per example (`examples/1`). A page documenting several
+ * platforms groups them a level deeper (`examples/desktop/1`), so a child with no
+ * `index.*` of its own is descended into rather than skipped.
+ */
+async function readExampleFolders(examplesPath: string): Promise<string[]> {
+    const folders: string[] = [];
+
+    for (const entry of await fs.readdir(examplesPath, {withFileTypes: true})) {
+        // The import folder is rendered separately.
+        if (!entry.isDirectory() || entry.name === 'import') {
+            continue;
+        }
+
+        const folder = path.join(examplesPath, entry.name);
+
+        if (await isExampleFolder(folder)) {
+            folders.push(entry.name);
+            continue;
+        }
+
+        for (const nested of await fs.readdir(folder, {withFileTypes: true})) {
+            if (
+                nested.isDirectory() &&
+                (await isExampleFolder(path.join(folder, nested.name)))
+            ) {
+                folders.push(path.join(entry.name, nested.name));
+            }
+        }
+    }
+
+    return folders;
+}
+
+/**
+ * Folder an example binding points at, read from the component's own imports.
+ *
+ * `[content]="exampleD1"` names a field whose value imports `./examples/desktop/1/...`,
+ * which is the only link between the heading in the template and the folder on disk when
+ * the field is not named after the example's number.
+ */
+function folderForReference(tsContent: string, reference: string): string {
+    // Only a bare field name is looked up, so the name can go into the pattern as-is.
+    const declared = /^\w+$/.test(reference)
+        ? new RegExp(String.raw`\b${reference}\b`).exec(tsContent)?.index
+        : undefined;
+
+    return declared === undefined
+        ? ''
+        : (/\.\/examples\/([^'"]+?)\/index\.[a-z]+/.exec(
+              tsContent.slice(declared),
+          )?.[1] ?? '');
+}
+
+/** Natural order over folder names: numeric segments by value, the rest alphabetically. */
+function compareExampleFolders(a: string, b: string): number {
+    const left = a.split('/');
+    const right = b.split('/');
+
+    for (let i = 0; i < Math.max(left.length, right.length); i++) {
+        const one = left[i] ?? '';
+        const two = right[i] ?? '';
+
+        if (one === two) {
+            continue;
+        }
+
+        return Number.isFinite(Number(one)) && Number.isFinite(Number(two))
+            ? Number(one) - Number(two)
+            : one.localeCompare(two);
+    }
+
+    return 0;
+}
+
 export async function getUsageExamples(
     folderPath: string,
     includeAllExamples = true,
@@ -318,9 +451,25 @@ export async function getUsageExamples(
         exampleDescriptions = extractExampleDescriptions(mainContent);
     }
 
+    const tsContent = (await fileExists(mainIndexTsPath))
+        ? await fs.readFile(mainIndexTsPath, 'utf-8')
+        : '';
+
+    // A binding named after neither the example's number nor its folder (`[content]="exampleD1"`)
+    // keys its heading under the field name. Record it under the folder that field imports as
+    // well, which is how the loop below looks a heading up.
+    for (const [reference, info] of Object.entries(exampleDescriptions)) {
+        const folder = /^\d+$/.test(reference)
+            ? ''
+            : folderForReference(tsContent, reference);
+
+        if (folder && !exampleDescriptions[folder]) {
+            exampleDescriptions[folder] = info;
+        }
+    }
+
     // Also try to extract examples from TypeScript file for dynamic patterns
-    if (await fileExists(mainIndexTsPath)) {
-        const tsContent = await fs.readFile(mainIndexTsPath, 'utf-8');
+    if (tsContent) {
         // Try both readonly and non-readonly patterns
         const tsExamplesMatch =
             /(?:protected readonly |protected )examples = \[([\s\S]*?)\];/i.exec(
@@ -357,32 +506,19 @@ export async function getUsageExamples(
         name: string;
         html: string;
         ts: string;
-        less: string;
+        styles: Awaited<ReturnType<typeof readExampleStyles>>;
         heading: string;
         description: string;
     }> = [];
 
     try {
-        const entries = await fs.readdir(examplesPath, {withFileTypes: true});
-
-        for (const entry of entries) {
-            if (!entry.isDirectory()) {
-                continue;
-            }
-
-            const exampleFolder = path.join(examplesPath, entry.name);
+        for (const name of await readExampleFolders(examplesPath)) {
+            const exampleFolder = path.join(examplesPath, name);
             const htmlPath = path.join(exampleFolder, 'index.html');
             const tsPath = path.join(exampleFolder, 'index.ts');
-            const lessPath = path.join(exampleFolder, 'index.less');
-
-            // Skip import folder as it's handled separately
-            if (entry.name === 'import') {
-                continue;
-            }
-
+            const styles = await readExampleStyles(exampleFolder);
             let html = '';
             let ts = '';
-            let less = '';
 
             if (await fileExists(htmlPath)) {
                 html = await fs.readFile(htmlPath, 'utf-8');
@@ -392,21 +528,17 @@ export async function getUsageExamples(
                 ts = await fs.readFile(tsPath, 'utf-8');
             }
 
-            if (await fileExists(lessPath)) {
-                less = await fs.readFile(lessPath, 'utf-8');
-            }
-
-            if (html || ts || less) {
-                const exampleInfo = exampleDescriptions[entry.name] || {
-                    heading: `Example ${entry.name}`,
+            if (html || ts || styles.source) {
+                const exampleInfo = exampleDescriptions[name] || {
+                    heading: `Example ${name}`,
                     description: '',
                 };
 
                 examples.push({
-                    name: entry.name,
+                    name,
                     html: html.trim(),
                     ts: ts.trim(),
-                    less: less.trim(),
+                    styles,
                     heading: exampleInfo.heading,
                     description: exampleInfo.description,
                 });
@@ -423,24 +555,17 @@ export async function getUsageExamples(
     }
 
     // Folders are read in filesystem order ("1", "10", "2"…); restore example order.
-    examples.sort((a, b) => {
-        const left = Number(a.name);
-        const right = Number(b.name);
-
-        return Number.isFinite(left) && Number.isFinite(right)
-            ? left - right
-            : a.name.localeCompare(b.name);
-    });
+    examples.sort((a, b) => compareExampleFolders(a.name, b.name));
 
     let result = '\n### Usage Examples\n';
 
     for (const example of examples) {
-        result += `\n#### ${example.heading}\n`;
+        const parts: string[] = [];
 
         if (example.description) {
             // Already cleaned by extractExampleDescriptions; re-stripping tags here
             // would eat decoded markup such as `<tui-textfield />`.
-            result += `\n${example.description}\n`;
+            parts.push(example.description);
         }
 
         if (example.html) {
@@ -451,21 +576,162 @@ export async function getUsageExamples(
                 .replaceAll(/\n\s+/g, '\n') // Remove leading spaces
                 .trim();
 
-            result += `\n**Template:**\n\`\`\`html\n${cleanHtml}\n\`\`\``;
+            parts.push(`**Template:**\n\`\`\`html\n${cleanHtml}\n\`\`\``);
         }
 
         if (example.ts) {
-            result += `\n**TypeScript:**\n\`\`\`ts\n${example.ts}\n\`\`\``;
+            parts.push(`**TypeScript:**\n\`\`\`ts\n${example.ts}\n\`\`\``);
         }
 
-        if (example.less) {
-            result += `\n**LESS:**\n\`\`\`less\n${example.less}\n\`\`\``;
+        if (example.styles.source) {
+            const {language, source} = example.styles;
+
+            parts.push(
+                `**${language.toUpperCase()}:**\n\`\`\`${language}\n${source}\n\`\`\``,
+            );
         }
 
-        result += '\n';
+        result += `\n#### ${example.heading}\n\n${parts.join('\n\n')}\n`;
     }
 
     return result;
+}
+
+// <tui-doc-example [content]="exampleN" heading="..."> references, in document order.
+// Only bare identifiers are picked up (e.g. `example1`); pipe/number bindings such as
+// `1 | tuiExample` are handled by the examples/<N> folder scan instead.
+function extractContentExampleRefs(
+    content: string,
+): Array<{ref: string; heading: string}> {
+    const refs: Array<{ref: string; heading: string}> = [];
+    const tagRegex = /<tui-doc-example\b[^>]*>/gi;
+    let match: RegExpExecArray | null;
+
+    while ((match = tagRegex.exec(content)) !== null) {
+        const tag = match[0];
+        const refMatch = /\[content\]="([A-Za-z_$][\w$]*)"/.exec(tag);
+
+        if (!refMatch?.[1]) {
+            continue;
+        }
+
+        const headingMatch = /\bheading="([^"]+)"/i.exec(tag);
+        const idMatch = /\bid="([^"]+)"/i.exec(tag);
+        const heading =
+            headingMatch?.[1]?.trim() ||
+            (idMatch?.[1]
+                ? idMatch[1]
+                      .split('-')
+                      .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+                      .join(' ')
+                : refMatch[1]);
+
+        refs.push({ref: refMatch[1], heading});
+    }
+
+    return refs;
+}
+
+// Parse `<ref> = { Label: import('path'...), ... }` from index.ts, preserving key order.
+function parseExampleObjectFiles(
+    ts: string,
+    ref: string,
+): Array<{label: string; importPath: string}> {
+    // `ref` is a validated identifier from extractContentExampleRefs, so it's safe in RegExp.
+    const declMatch = new RegExp(String.raw`\b${ref}\s*=\s*\{`).exec(ts);
+
+    if (!declMatch) {
+        return [];
+    }
+
+    const body = readBalancedBraces(ts, declMatch.index + declMatch[0].length - 1);
+
+    if (body === null) {
+        return [];
+    }
+
+    const files: Array<{label: string; importPath: string}> = [];
+    const entryRegex = /([A-Za-z_$][\w$]*)\s*:\s*import\(\s*['"]([^'"]+)['"]/g;
+    let entry: RegExpExecArray | null;
+
+    while ((entry = entryRegex.exec(body)) !== null) {
+        if (entry[1] && entry[2]) {
+            files.push({label: entry[1], importPath: entry[2]});
+        }
+    }
+
+    return files;
+}
+
+// Code fence language for an example source file, or null for non-code imports
+// (e.g. `.md` prose snippets) which belong to the prose pipeline, not usage examples.
+function languageForFile(filePath: string): string | null {
+    switch (path.extname(filePath).toLowerCase()) {
+        case '.css':
+            return 'css';
+        case '.html':
+            return 'html';
+        case '.js':
+            return 'js';
+        case '.less':
+            return 'less';
+        case '.scss':
+            return 'scss';
+        case '.ts':
+            return 'ts';
+        default:
+            return null;
+    }
+}
+
+// Some pages (e.g. the Routable dialog) declare each example inline as a
+// `[content]="exampleN"` object of `import()`ed files instead of the standard
+// examples/<N> folder layout, so getUsageExamples finds nothing. Reconstruct the
+// blocks from index.ts + index.html so the exported markdown mirrors the page.
+export async function getContentObjectExamples(
+    folderPath: string,
+    content: string,
+): Promise<string> {
+    const tsPath = path.join(folderPath, 'index.ts');
+
+    if (!(await fileExists(tsPath))) {
+        return '';
+    }
+
+    const refs = extractContentExampleRefs(content);
+
+    if (refs.length === 0) {
+        return '';
+    }
+
+    const ts = await fs.readFile(tsPath, 'utf-8');
+    const blocks: string[] = [];
+
+    for (const {ref, heading} of refs) {
+        const parts: string[] = [];
+
+        for (const {label, importPath} of parseExampleObjectFiles(ts, ref)) {
+            // Drop the import query (e.g. `?raw`) before resolving to a real file.
+            const filePath = path.resolve(folderPath, importPath.replace(/\?.*$/, ''));
+            const language = languageForFile(filePath);
+
+            if (language === null || !(await fileExists(filePath))) {
+                continue;
+            }
+
+            const raw = (await fs.readFile(filePath, 'utf-8')).trim();
+
+            if (raw) {
+                parts.push(`**${label}:**\n\`\`\`${language}\n${raw}\n\`\`\``);
+            }
+        }
+
+        if (parts.length > 0) {
+            blocks.push(`\n#### ${heading}\n\n${parts.join('\n\n')}\n`);
+        }
+    }
+
+    return blocks.length > 0 ? `\n### Usage Examples\n${blocks.join('')}` : '';
 }
 
 function decodeHtmlEntities(text: string): string {
@@ -482,18 +748,29 @@ function decodeHtmlEntities(text: string): string {
 }
 
 // Turn a chunk of Angular template into plain prose: drop control-flow wrappers
-// (@if / @switch / @case …), strip HTML tags, decode entities, collapse whitespace.
+// (@if / @switch / @case …), keep <code> as inline code, strip other tags, decode entities.
+// Openers may span several lines (a @for over a wrapped array); the keyword list leaves
+// `@tui.*` icon names untouched.
 function cleanTemplateText(raw: string): string {
-    const withoutControlFlow = raw
+    const cleaned = raw
         .replaceAll(
-            /@(?:if|else|for|switch|case|default|empty|defer|placeholder|loading|error)\b[^{}]*\{/gi,
+            /@(?:for|if|else\s+if|else|switch|case|default|empty|defer|placeholder|loading|error)(?:\s*\([^{}]*\))?\s*\{/gi,
             ' ',
         )
-        .replaceAll(/[{}]/g, ' ');
+        .replaceAll(/[{}]/g, ' ')
+        // <code>x</code> → `x`, keeping entities encoded until the final decode so the
+        // tag-stripper below can't mistake a decoded `<select>` for a real tag and drop it.
+        .replaceAll(
+            /<code[^>]*>([\s\S]*?)<\/code>/gi,
+            (_match, code: string) =>
+                `\`${code
+                    .replaceAll(/<[^>]+>/g, '')
+                    .replaceAll('`', '')
+                    .trim()}\``,
+        )
+        .replaceAll(/<[^>]+>/g, '');
 
-    return decodeHtmlEntities(withoutControlFlow.replaceAll(/<[^>]+>/g, ''))
-        .replaceAll(/\s+/g, ' ')
-        .trim();
+    return decodeHtmlEntities(cleaned).replaceAll(/\s+/g, ' ').trim();
 }
 
 // Return the text inside the braces starting at `openBraceIndex`, respecting nesting.
@@ -635,17 +912,23 @@ export function extractExampleDescriptions(
         }
 
         if (!contentMatch?.[1]) {
-            // Try complex pattern: [content]="X | tuiExample: 'html,ts,less' : {'option.ts': selectOptionExample}"
+            // Try complex pattern: [content]="X | tuiExample: 'html,ts,css' : {'option.ts': selectOptionExample}"
             contentMatch = /\[content\]="(\d+)\s*\|\s*tuiExample[^"]*"[^"]*"/i.exec(
                 exampleMatch,
             );
         }
+
+        // A page may name its example fields freely (`[content]="exampleD1"`). The name
+        // then keys the entry, and the folder behind it is resolved from the component.
+        let reference = '';
 
         if (!contentMatch?.[1]) {
             // Try pattern: [content]="layerExample" or similar object references
             const objectMatch = /\[content\]="([^"]+)"/i.exec(exampleMatch);
 
             if (objectMatch?.[1]) {
+                reference = objectMatch[1].trim();
+
                 // For object references, we need to determine the example number differently
                 // Check if there's a component attribute that gives us the number
                 const componentMatch = /\[component\]="(\d+)\s*\|\s*tuiComponent"/i.exec(
@@ -658,11 +941,11 @@ export function extractExampleDescriptions(
             }
         }
 
-        if (!contentMatch?.[1]) {
+        if (!contentMatch?.[1] && !reference) {
             continue;
         }
 
-        const exampleNumber = contentMatch[1];
+        const exampleNumber = contentMatch?.[1] ?? reference;
 
         // Extract the heading - handle both static and dynamic patterns
         let heading = `Example ${exampleNumber}`;
@@ -703,6 +986,18 @@ export function extractExampleDescriptions(
             if (descriptionMatch?.[1]) {
                 description = cleanTemplateText(descriptionMatch[1]);
             }
+        }
+
+        if (!description) {
+            // `description` is an input like any other, so a page may pass the text as a plain
+            // attribute instead of projecting a template. Read it off the opening tag alone —
+            // a nested element inside the block may carry an attribute of the same name.
+            const [openingTag = ''] =
+                /^<tui-doc-example(?:[^>"']|"[^"]*"|'[^']*')*>/i.exec(exampleMatch) ?? [];
+
+            description = cleanTemplateText(
+                /\sdescription="([^"]+)"/i.exec(openingTag)?.[1] ?? '',
+            );
         }
 
         descriptions[exampleNumber] = {

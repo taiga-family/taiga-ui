@@ -3,6 +3,509 @@
 All notable changes to this project will be documented in this file. See
 [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.35.0](https://github.com/taiga-family/taiga-ui/compare/v5.34.1...v5.35.0) (2026-11-30)
+
+### 🐞 Bug Fixes
+
+- **addon-mobile:** restore variable mobile calendar height
+  ([#14983](https://github.com/taiga-family/taiga-ui/issues/14983))
+  ([9763e54](https://github.com/taiga-family/taiga-ui/commit/9763e54a854032e038c7cbf8376b51a24bb01676))
+- **core:** center the Safari password Caps Lock indicator
+  ([#15514](https://github.com/taiga-family/taiga-ui/issues/15514))
+  ([5529f97](https://github.com/taiga-family/taiga-ui/commit/5529f970c367653bcd9e07899c26be91d1e36512))
+- **core:** preserve modals during native video fullscreen
+  ([#15475](https://github.com/taiga-family/taiga-ui/issues/15475))
+  ([3dabeed](https://github.com/taiga-family/taiga-ui/commit/3dabeedfaf769029492a026c33f1c417d8a638dd))
+- **core:** show focus on chips during keyboard navigation in Safari
+  ([#15432](https://github.com/taiga-family/taiga-ui/issues/15432))
+  ([62ad589](https://github.com/taiga-family/taiga-ui/commit/62ad589afc04cc50f9f267af210fd70c0e44397a))
+- **kit:** `InputDateRange` prevent preset text overlap
+  ([#15476](https://github.com/taiga-family/taiga-ui/issues/15476))
+  ([f7c65d7](https://github.com/taiga-family/taiga-ui/commit/f7c65d783a85e96f2591869074c9af02bf9f1db2))
+- **kit:** disable `Pagination` arrows when disabled or empty
+  ([#15421](https://github.com/taiga-family/taiga-ui/issues/15421))
+  ([882c061](https://github.com/taiga-family/taiga-ui/commit/882c061285337ab6ac12bfc7135679d8622a784d))
+- **kit:** make `InputDateMulti` imports statically analyzable
+  ([#15507](https://github.com/taiga-family/taiga-ui/issues/15507))
+  ([d3e3a48](https://github.com/taiga-family/taiga-ui/commit/d3e3a48292749f9177f1f9d891e7e4a4b04d2ff2))
+
+### 🚀 Features
+
+- **core:** `Hint` show on longtap on mobile if host is an interactive element with its own clicks
+  ([#15513](https://github.com/taiga-family/taiga-ui/issues/15513))
+  ([343809d](https://github.com/taiga-family/taiga-ui/commit/343809d9c42fee9301dae4ce4dc8f5a458f8ea1f))
+- **kit:** `File`, `InputFiles` update design spec ([#15286](https://github.com/taiga-family/taiga-ui/issues/15286))
+  ([4ac1a4c](https://github.com/taiga-family/taiga-ui/commit/4ac1a4c83608ee571aff4bb68df8d61ed59a6500))
+
+### [5.34.1](https://github.com/taiga-family/taiga-ui/compare/v5.34.0...v5.34.1) (2026-11-24)
+
+### 🐞 Bug Fixes
+
+- **core:** `Hint` announce content on screen reader ([#15500](https://github.com/taiga-family/taiga-ui/issues/15500))
+  ([c4718f9](https://github.com/taiga-family/taiga-ui/commit/c4718f940412cf5c899e548ea7cf60c4ca990db6))
+- **core:** `Hint` fix incorrect pointer capture ([#15503](https://github.com/taiga-family/taiga-ui/issues/15503))
+  ([327d228](https://github.com/taiga-family/taiga-ui/commit/327d2284f3f4d6d4c344de57ddae44ef6126d5d3))
+- **core:** `Textfield` fix light mode background ([#15511](https://github.com/taiga-family/taiga-ui/issues/15511))
+  ([221a2b6](https://github.com/taiga-family/taiga-ui/commit/221a2b63bc5c051409691c1830a3c8eed3e13f72))
+
+## [5.34.0](https://github.com/taiga-family/taiga-ui/compare/v5.33.0...v5.34.0) (2026-11-23)
+
+### 🚀 Features
+
+- **addon-mobile:** `DropdownMobile` improve `FloatingContainer` DX
+  ([#15465](https://github.com/taiga-family/taiga-ui/issues/15465))
+  ([add0be1](https://github.com/taiga-family/taiga-ui/commit/add0be1b9de2bfa30e71a1ebbdc9f838a5eaa07d))
+- **addon-mobile:** expose liquid glass app bar height as CSS variable
+  ([#15496](https://github.com/taiga-family/taiga-ui/issues/15496))
+  ([9f20921](https://github.com/taiga-family/taiga-ui/commit/9f2092112e64c5bacecda1fbde9dc36a0ef921a3))
+- **core:** `Hint` make arrow offset configurable ([#15490](https://github.com/taiga-family/taiga-ui/issues/15490))
+  ([5eeb9c8](https://github.com/taiga-family/taiga-ui/commit/5eeb9c8949f4ac3e5180eec4217ddf5006045072))
+- **core:** `Popups` handle theme color automatically for modals
+  ([#15450](https://github.com/taiga-family/taiga-ui/issues/15450))
+  ([ab285cd](https://github.com/taiga-family/taiga-ui/commit/ab285cd4dbd29341eacf019a8dd03231bccd6b2b))
+
+### 🐞 Bug Fixes
+
+- **addon-doc:** `Example` fullscreen padding no longer leaks into example content
+  ([#15487](https://github.com/taiga-family/taiga-ui/issues/15487))
+  ([5a1a2e1](https://github.com/taiga-family/taiga-ui/commit/5a1a2e114dfbfab7b95f20259e8517bdfd73e18f))
+- **addon-table:** `Reorder` hide action after mouse focus
+  ([#15467](https://github.com/taiga-family/taiga-ui/issues/15467))
+  ([e63175e](https://github.com/taiga-family/taiga-ui/commit/e63175ed57584e3876d32f229a983d10286c0777))
+- **addon-table:** `TablePagination` improve text contrast for a11y
+  ([#15484](https://github.com/taiga-family/taiga-ui/issues/15484))
+  ([73a069b](https://github.com/taiga-family/taiga-ui/commit/73a069b5fc0e1a7ac54fb57b0b40ecf72ad4452d))
+- **addon-table:** clamp `TablePagination` to the last available page
+  ([#15454](https://github.com/taiga-family/taiga-ui/issues/15454))
+  ([3aa3a4f](https://github.com/taiga-family/taiga-ui/commit/3aa3a4f6f7ef140a202ef699e630f01fe5cdc9e7))
+- **core:** `Form` increase min width inside fieldset ([#15497](https://github.com/taiga-family/taiga-ui/issues/15497))
+  ([e8f907c](https://github.com/taiga-family/taiga-ui/commit/e8f907ca998bb51fa595b5ce185692e40b959527))
+- **core:** improve action text contrast for a11y ([#15482](https://github.com/taiga-family/taiga-ui/issues/15482))
+  ([42cb320](https://github.com/taiga-family/taiga-ui/commit/42cb320925ec5cad294cd36fbcb659c33ca0adae))
+- **core:** improve dark mode action color contrast for a11y
+  ([#15473](https://github.com/taiga-family/taiga-ui/issues/15473))
+  ([0ec89de](https://github.com/taiga-family/taiga-ui/commit/0ec89dec40190e4d70acaffa02098ee99af805bb))
+- **core:** improve negative text contrast for a11y ([#15461](https://github.com/taiga-family/taiga-ui/issues/15461))
+  ([9727970](https://github.com/taiga-family/taiga-ui/commit/97279708d47aa54cf1db334a7476c5b9ac9f16e8))
+- **core:** respect local dir in RTL detection ([#15439](https://github.com/taiga-family/taiga-ui/issues/15439))
+  ([78be653](https://github.com/taiga-family/taiga-ui/commit/78be653a3ba4676400c04ad09905377530e72b9a))
+- **kit:** `File` improve size contrast for a11y ([#15485](https://github.com/taiga-family/taiga-ui/issues/15485))
+  ([3358df0](https://github.com/taiga-family/taiga-ui/commit/3358df0f0d2aee96bd5f05361f0a44c5e0a118f6))
+- **kit:** `Pagination` honor the `focusable` input ([#15415](https://github.com/taiga-family/taiga-ui/issues/15415))
+  ([ec856a4](https://github.com/taiga-family/taiga-ui/commit/ec856a4bf61261b14e17c9c9ef90dd4380289e14))
+- **kit:** `Toast` prevents excessive offsets on devices with large safe areas
+  ([#15483](https://github.com/taiga-family/taiga-ui/issues/15483))
+  ([d657069](https://github.com/taiga-family/taiga-ui/commit/d65706913c4c6dc0a5ecc16e9484683c8d3d78e8))
+- **kit:** ignore empty file lists in `InputFiles` ([#15431](https://github.com/taiga-family/taiga-ui/issues/15431))
+  ([eac5cd2](https://github.com/taiga-family/taiga-ui/commit/eac5cd26d649410f0a0385e9709e8f6bf6f8e572))
+- **kit:** preserve selection anchors with hints ([#15233](https://github.com/taiga-family/taiga-ui/issues/15233))
+  ([7ca29e1](https://github.com/taiga-family/taiga-ui/commit/7ca29e1ca63a643b869289220d0e80e2246683b7))
+- **kit:** select zero and false on Enter in `ComboBox`
+  ([#15436](https://github.com/taiga-family/taiga-ui/issues/15436))
+  ([87090b5](https://github.com/taiga-family/taiga-ui/commit/87090b55bcfa2f8eea64cc8b5d978b2d9fe00ea7))
+- **layout:** `BlockStatus` do not resize images inside nested components
+  ([#15481](https://github.com/taiga-family/taiga-ui/issues/15481))
+  ([a0c685e](https://github.com/taiga-family/taiga-ui/commit/a0c685eba986465bfdba6478e12aa93b60496b56))
+- **layout:** `FloatingContainer` has unexpected scroll inside fullscreen dialog
+  ([#15460](https://github.com/taiga-family/taiga-ui/issues/15460))
+  ([36e8a3f](https://github.com/taiga-family/taiga-ui/commit/36e8a3f02acb71a35ace7a96b6c79bc8ad9934b2))
+
+## [5.33.0](https://github.com/taiga-family/taiga-ui/compare/v5.32.0...v5.33.0) (2026-11-16)
+
+### 🚀 Features
+
+- **addon-mobile:** `TabBar` enable liquid glass overlay by class and limit width
+  ([#15408](https://github.com/taiga-family/taiga-ui/issues/15408))
+  ([562173e](https://github.com/taiga-family/taiga-ui/commit/562173e455c1ee6701a5478f2b0c33054918a4ca))
+- **styles:** ship precompiled theme and mobile CSS ([#15392](https://github.com/taiga-family/taiga-ui/issues/15392))
+  ([eb45a97](https://github.com/taiga-family/taiga-ui/commit/eb45a97ad679e21ae4e6bb86f14ca4b337fb59dd))
+
+### 🐞 Bug Fixes
+
+- **addon-charts:** `BarChart` support negative values ([#15397](https://github.com/taiga-family/taiga-ui/issues/15397))
+  ([3cbb0df](https://github.com/taiga-family/taiga-ui/commit/3cbb0df173491a44dd772baa3c6154ea79cc03e0))
+- **addon-doc:** optimize CSS performance for `DocPage`
+  ([#15393](https://github.com/taiga-family/taiga-ui/issues/15393))
+  ([9dcdce3](https://github.com/taiga-family/taiga-ui/commit/9dcdce3ca0682cde1dab412a7a48cb4b0e057443))
+- **addon-mobile:** `Header` fix description line height for small sizes
+  ([#15406](https://github.com/taiga-family/taiga-ui/issues/15406))
+  ([c120405](https://github.com/taiga-family/taiga-ui/commit/c120405d62c4d01f6db483d496ef4b3407ff8a37))
+- **addon-mobile:** `radio` make android color styles independent from appearance
+  ([#15386](https://github.com/taiga-family/taiga-ui/issues/15386))
+  ([9bd72d1](https://github.com/taiga-family/taiga-ui/commit/9bd72d1416550c3f360f69c567a7257b429f57a9))
+- **addon-mobile:** bump contrast of checkbox and radio borders
+  ([#15380](https://github.com/taiga-family/taiga-ui/issues/15380))
+  ([a3141dd](https://github.com/taiga-family/taiga-ui/commit/a3141ddd16eecc195b723538733746d1a9047d2f))
+- **cdk:** count calendar days in UTC in `TuiDay.lengthBetween`
+  ([#15424](https://github.com/taiga-family/taiga-ui/issues/15424))
+  ([bb8e528](https://github.com/taiga-family/taiga-ui/commit/bb8e52857c6af775c34afe40bf71a166cc67ac60))
+- **cdk:** preserve years below 100 in UTC dates ([#15250](https://github.com/taiga-family/taiga-ui/issues/15250))
+  ([a4419f2](https://github.com/taiga-family/taiga-ui/commit/a4419f220211ff1d13688127653d710c19caf2b1))
+- **core:** `Hint` animate custom hint closing ([#15245](https://github.com/taiga-family/taiga-ui/issues/15245))
+  ([86554c0](https://github.com/taiga-family/taiga-ui/commit/86554c0f09490dbc1fa6cb06296c30221630c3f4))
+- **core:** prevent textfield chip arrow navigation error with internal label
+  ([#15404](https://github.com/taiga-family/taiga-ui/issues/15404))
+  ([c288de0](https://github.com/taiga-family/taiga-ui/commit/c288de04c95d4af873c0febea943dff6a1de71cc))
+- **core:** prevent translation of textfield measuring elements
+  ([#15366](https://github.com/taiga-family/taiga-ui/issues/15366))
+  ([8c86a15](https://github.com/taiga-family/taiga-ui/commit/8c86a154db3796ed135f7ab70c5f2dc99b9fa83d))
+- **core:** scrollbar respect TUI_ANCHOR_SUPPORT ([#15382](https://github.com/taiga-family/taiga-ui/issues/15382))
+  ([dff7aa6](https://github.com/taiga-family/taiga-ui/commit/dff7aa656989bf00e1d3df2c281ef4ef3be81985))
+- **kit:** `InputFiles` accept compound file extensions
+  ([#15417](https://github.com/taiga-family/taiga-ui/issues/15417))
+  ([bcff101](https://github.com/taiga-family/taiga-ui/commit/bcff1011706f6db1e0b650ba3cddb0e9b20c5045))
+- **kit:** `InputSlider` preserve value with event coalescing
+  ([#15336](https://github.com/taiga-family/taiga-ui/issues/15336))
+  ([b4f6220](https://github.com/taiga-family/taiga-ui/commit/b4f6220917e93b10ac998e2a82ead888a5641266))
+- **kit:** allow Tab navigation in read-only `Rating` ([#15441](https://github.com/taiga-family/taiga-ui/issues/15441))
+  ([c4d6e4e](https://github.com/taiga-family/taiga-ui/commit/c4d6e4e98e04854b32204db7181ac22926fad49a))
+- **kit:** distinguish midnight from empty time in `InputDateTime`
+  ([#15434](https://github.com/taiga-family/taiga-ui/issues/15434))
+  ([c3933c3](https://github.com/taiga-family/taiga-ui/commit/c3933c3b0135a466e1e2d6722a9d86993c73c87d))
+- **kit:** handle null time in `InputDateTime` bounds ([#15426](https://github.com/taiga-family/taiga-ui/issues/15426))
+  ([371ae7b](https://github.com/taiga-family/taiga-ui/commit/371ae7be16706b717a11fcc0e4e24bccea55cbda))
+- **kit:** preserve horizontal InputChip height in Safari
+  ([#15225](https://github.com/taiga-family/taiga-ui/issues/15225))
+  ([54316fb](https://github.com/taiga-family/taiga-ui/commit/54316fb2a4e91889250f41c94fe0dd4c2f49c6b3))
+- **kit:** preserve Tree expansion state for falsy values
+  ([#15331](https://github.com/taiga-family/taiga-ui/issues/15331))
+  ([e0a019c](https://github.com/taiga-family/taiga-ui/commit/e0a019c4816644a4c1356bce88d28600377978f4))
+- **kit:** prevent copy mask seam at fractional pixel ratios
+  ([#15290](https://github.com/taiga-family/taiga-ui/issues/15290))
+  ([e69c845](https://github.com/taiga-family/taiga-ui/commit/e69c8453fac4b61d3137329cfc0066cfa89b0f53))
+- **kit:** stop `Range` drag on pointer cancellation ([#15444](https://github.com/taiga-family/taiga-ui/issues/15444))
+  ([b04d91d](https://github.com/taiga-family/taiga-ui/commit/b04d91def99135fe4c3282ffd75475f0866bda86))
+- **layout:** `FloatingContainer` fix hole underneath iOS26 actions
+  ([#15422](https://github.com/taiga-family/taiga-ui/issues/15422))
+  ([8a04a2e](https://github.com/taiga-family/taiga-ui/commit/8a04a2e67c0b34129cfe3489e8a6a96e3ff28855))
+- **schematics:** migrate closeable in typed assertions
+  ([#14873](https://github.com/taiga-family/taiga-ui/issues/14873))
+  ([ee28b39](https://github.com/taiga-family/taiga-ui/commit/ee28b395272612b8af5280b97c0db10de34c99e7))
+
+## [5.32.0](https://github.com/taiga-family/taiga-ui/compare/v5.31.0...v5.32.0) (2026-11-09)
+
+### 🚀 Features
+
+- **addon-mobile:** `BottomSheet` update radius for new iOS
+  ([#15375](https://github.com/taiga-family/taiga-ui/issues/15375))
+  ([d075891](https://github.com/taiga-family/taiga-ui/commit/d075891d0129c272464e94ff8f0d9efc2dbad182))
+- **addon-mobile:** `SheetDialog` scroll to stop ([#15343](https://github.com/taiga-family/taiga-ui/issues/15343))
+  ([06e7c2d](https://github.com/taiga-family/taiga-ui/commit/06e7c2d1ea4561cfab6975a884ead99029d43f21))
+- **addon-mobile:** `SheetDialog` update radius for new iOS
+  ([#15360](https://github.com/taiga-family/taiga-ui/issues/15360))
+  ([a6f3dc9](https://github.com/taiga-family/taiga-ui/commit/a6f3dc9bc75b49ff35af6a9bcb647945f155fadb))
+
+### 🐞 Bug Fixes
+
+- **cdk:** clamp leap day when changing years ([#15252](https://github.com/taiga-family/taiga-ui/issues/15252))
+  ([cd58c64](https://github.com/taiga-family/taiga-ui/commit/cd58c64833d59669f9650e49b5a4d9c36d312265))
+- **core:** `Dropdown` fix anchor positioning when GPU styles are used
+  ([#15373](https://github.com/taiga-family/taiga-ui/issues/15373))
+  ([30b92e6](https://github.com/taiga-family/taiga-ui/commit/30b92e604d6e4dc8b5d0db6f70eed5fa0abaaca1))
+- **core:** stop word range at the first newline ([#15333](https://github.com/taiga-family/taiga-ui/issues/15333))
+  ([e5327e7](https://github.com/taiga-family/taiga-ui/commit/e5327e7fe50259bfabd97d4a657dde7f2618f8ed))
+- **experimental:** `ScrollWheel` fix initial jitter and blank screen in safari
+  ([#15346](https://github.com/taiga-family/taiga-ui/issues/15346))
+  ([0bc74ea](https://github.com/taiga-family/taiga-ui/commit/0bc74eaf8bef0fe03044a3a57c608a0c862af876))
+- **kit:** `ComboBox` use `identityMatcher` when matching an option to the value
+  ([#15384](https://github.com/taiga-family/taiga-ui/issues/15384))
+  ([d4d1060](https://github.com/taiga-family/taiga-ui/commit/d4d106065a652304c7ba36a634efebf2f97c4646))
+- **kit:** `InputDateMulti` loses days picked in quick succession
+  ([#15347](https://github.com/taiga-family/taiga-ui/issues/15347))
+  ([0b728b2](https://github.com/taiga-family/taiga-ui/commit/0b728b2290f779de74b36d6bd3b01012b408c00d))
+- **kit:** `ItemsWithMore` fix items jumping in multiline mode
+  ([#15339](https://github.com/taiga-family/taiga-ui/issues/15339))
+  ([8281ae4](https://github.com/taiga-family/taiga-ui/commit/8281ae4d3a0bf1e57730bca35ebc5d387144084d))
+- **kit:** `Switch` fix visual artifacts in Firefox when page is zoomed
+  ([#15370](https://github.com/taiga-family/taiga-ui/issues/15370))
+  ([a859b25](https://github.com/taiga-family/taiga-ui/commit/a859b256b7d7d71320c657b0701304cc2bb3163f))
+- **kit:** `Tree` not updating non-first children after async load
+  ([#15358](https://github.com/taiga-family/taiga-ui/issues/15358))
+  ([4e47601](https://github.com/taiga-family/taiga-ui/commit/4e4760111275f2adfe408baa8aeb50d9b6e3ef28))
+- **kit:** preserve non-strict combo box reactive form initial value
+  ([#15277](https://github.com/taiga-family/taiga-ui/issues/15277))
+  ([e957425](https://github.com/taiga-family/taiga-ui/commit/e957425f097749a0c0eba9dc9f25c3873e0f2d55))
+- **schematics:** migrate kit i18n token providers to signal (v5)
+  ([#14894](https://github.com/taiga-family/taiga-ui/issues/14894))
+  ([e50833d](https://github.com/taiga-family/taiga-ui/commit/e50833dd79474e205a85402761d1b91eac219e9b))
+
+## [5.31.0](https://github.com/taiga-family/taiga-ui/compare/v5.30.0...v5.31.0) (2026-11-02)
+
+### 🐞 Bug Fixes
+
+- **core:** `Hint` and `Dropdown` respect CSS zoom via shared `TuiCSSZoomService`
+  ([#15293](https://github.com/taiga-family/taiga-ui/issues/15293))
+  ([90c4bc1](https://github.com/taiga-family/taiga-ui/commit/90c4bc1fd4959ec78b669332e70bcf2e9e358d5f))
+- **core:** `TextfieldMulti` ignore zero item height ([#15309](https://github.com/taiga-family/taiga-ui/issues/15309))
+  ([e819bad](https://github.com/taiga-family/taiga-ui/commit/e819bad89a27ddc82b7d1dc27048a9b54a929e96))
+- declare jest-preset-angular as a direct dev dependency
+  ([#15307](https://github.com/taiga-family/taiga-ui/issues/15307))
+  ([0a91b3a](https://github.com/taiga-family/taiga-ui/commit/0a91b3a68c3a386bfe9e9af6594e9e18483b705c))
+- **kit:** `Tiles` keep order when drag skips lines ([#15287](https://github.com/taiga-family/taiga-ui/issues/15287))
+  ([e393eca](https://github.com/taiga-family/taiga-ui/commit/e393eca2e8f1e22b90e73c7b580f288b838800fd))
+- **kit:** preserve route injector in routable dialog ([#15114](https://github.com/taiga-family/taiga-ui/issues/15114))
+  ([afdf341](https://github.com/taiga-family/taiga-ui/commit/afdf341e56bc8cba37b1aa1756309b161a0d0e6a))
+- **kit:** round negative bigint values to the closest quantum
+  ([#15312](https://github.com/taiga-family/taiga-ui/issues/15312))
+  ([0f89460](https://github.com/taiga-family/taiga-ui/commit/0f89460538a5d87a6ce771be45b8949aba100b23))
+- **kit:** sync tabs active item index when items change
+  ([#15281](https://github.com/taiga-family/taiga-ui/issues/15281))
+  ([1ff20ee](https://github.com/taiga-family/taiga-ui/commit/1ff20eead66c36b86e4ae53929a6baf3fbdd5fdc))
+
+## [5.30.0](https://github.com/taiga-family/taiga-ui/compare/v5.29.0...v5.30.0) (2026-10-26)
+
+### 🐞 Bug Fixes
+
+- **addon-charts:** `LineChart`, `PieChart`, `BarChart` respect `tuiHintDirection`
+  ([#15224](https://github.com/taiga-family/taiga-ui/issues/15224))
+  ([abcaa5a](https://github.com/taiga-family/taiga-ui/commit/abcaa5ad7903e09d67374991ec325a60ea884615))
+- **addon-mobile:** `AppBar` use `body-m` font for subtitle on Android
+  ([#15285](https://github.com/taiga-family/taiga-ui/issues/15285))
+  ([a04b709](https://github.com/taiga-family/taiga-ui/commit/a04b70928866bce82979b2b8558fa7ec2b2e495d))
+- **cdk:** `TuiDayRange` use UTC in `toArray` ([#15221](https://github.com/taiga-family/taiga-ui/issues/15221))
+  ([b02f655](https://github.com/taiga-family/taiga-ui/commit/b02f65516536d2eae550f13fae43c63f23c969ec))
+- **cdk:** respect short TuiTime format modes ([#15275](https://github.com/taiga-family/taiga-ui/issues/15275))
+  ([fedf07b](https://github.com/taiga-family/taiga-ui/commit/fedf07b3b60ceeefea9ed6b4dd740af072976d77))
+- **core:** `DropdownSelection` do not reopen from stale range when selection is cleared
+  ([#15278](https://github.com/taiga-family/taiga-ui/issues/15278))
+  ([fd58532](https://github.com/taiga-family/taiga-ui/commit/fd58532909efc3905858461c8d2ff4a140a8cfc5))
+- **core:** correct bottom-aligned hint positioning ([#15280](https://github.com/taiga-family/taiga-ui/issues/15280))
+  ([c244be7](https://github.com/taiga-family/taiga-ui/commit/c244be731856b7f9e80224de87253814f2ad1071))
+- **kit:** `InputNumber` preserve appearance with step in dropdowns
+  ([#15228](https://github.com/taiga-family/taiga-ui/issues/15228))
+  ([8833820](https://github.com/taiga-family/taiga-ui/commit/8833820c80e4faa460d751c9478e2f9b1a28df2e))
+- **kit:** `Tree` respect `hasChildren` for the start item
+  ([#15272](https://github.com/taiga-family/taiga-ui/issues/15272))
+  ([c46c5ca](https://github.com/taiga-family/taiga-ui/commit/c46c5caef398d2bb0d350825f064c6705175359e))
+
+## [5.29.0](https://github.com/taiga-family/taiga-ui/compare/v5.28.0...v5.29.0) (2026-10-19)
+
+### 🚀 Features
+
+- **addon-mobile:** `SearchBar` add options ([#15235](https://github.com/taiga-family/taiga-ui/issues/15235))
+  ([82afbe2](https://github.com/taiga-family/taiga-ui/commit/82afbe253cc4afb2f815c681e8cf82d454707819))
+- **addon-mobile:** add ability to use separate buttons in liquid glass app bar
+  ([#15226](https://github.com/taiga-family/taiga-ui/issues/15226))
+  ([1e9bb71](https://github.com/taiga-family/taiga-ui/commit/1e9bb7124d0950f68cebf5929afaf497b7c0524a))
+
+### 🐞 Bug Fixes
+
+- **addon-charts:** render SVG sectors synchronously with reduced motion
+  ([#15215](https://github.com/taiga-family/taiga-ui/issues/15215))
+  ([46a3d01](https://github.com/taiga-family/taiga-ui/commit/46a3d0191e47d611c9d9d656f92256741c0b8856))
+- **addon-mobile:** `AppBar` fix liquid glass button padding
+  ([#15223](https://github.com/taiga-family/taiga-ui/issues/15223))
+  ([7552778](https://github.com/taiga-family/taiga-ui/commit/7552778a5e1d3fefc3975bfd9d6d7bdb4c8b1f3a))
+- **addon-mobile:** `DropdownSheet` no longer closes and reopens in a loop under a hovering pointer
+  ([#15248](https://github.com/taiga-family/taiga-ui/issues/15248))
+  ([65b019c](https://github.com/taiga-family/taiga-ui/commit/65b019c3b76f10413ae85dd6048e5d5c325856c5))
+- **addon-mobile:** `Searchbar` sync icon color ([#15230](https://github.com/taiga-family/taiga-ui/issues/15230))
+  ([7d9f62f](https://github.com/taiga-family/taiga-ui/commit/7d9f62ff72edbd816bff67d4914241ddfdcdbb60))
+- **addon-mobile:** fix `LiquidGlass` button brightness
+  ([#15238](https://github.com/taiga-family/taiga-ui/issues/15238))
+  ([8249323](https://github.com/taiga-family/taiga-ui/commit/8249323a7f7c4175050501a413f6edcff43a06e0))
+- **cdk:** round negative values to the closest quantum
+  ([#15214](https://github.com/taiga-family/taiga-ui/issues/15214))
+  ([779b362](https://github.com/taiga-family/taiga-ui/commit/779b362bcd1b0a1cb56aa18d240a899594813c72))
+- **kit:** `Switch` use native safari switch only with liquid glass option
+  ([#15243](https://github.com/taiga-family/taiga-ui/issues/15243))
+  ([0938bc6](https://github.com/taiga-family/taiga-ui/commit/0938bc6a9fd78a03b3c563170cd39b44abecf6e6))
+- **kit:** fix Copy button and wrapped text rendering in Safari
+  ([#15183](https://github.com/taiga-family/taiga-ui/issues/15183))
+  ([238275f](https://github.com/taiga-family/taiga-ui/commit/238275f7de9cfbbbff0c70d1526afc506a1e7661))
+- **layout:** `AppBar` align title to start when it overflows on iOS liquid glass
+  ([#15166](https://github.com/taiga-family/taiga-ui/issues/15166))
+  ([d4850a6](https://github.com/taiga-family/taiga-ui/commit/d4850a6a469fa8ccef4bd9f9cb9840110906e64d))
+
+## [5.28.0](https://github.com/taiga-family/taiga-ui/compare/v5.27.0...v5.28.0) (2026-10-12)
+
+### 🚀 Features
+
+- **addon-table:** `TableControl` add ability to disable row checkbox
+  ([#15185](https://github.com/taiga-family/taiga-ui/issues/15185))
+  ([124e51c](https://github.com/taiga-family/taiga-ui/commit/124e51c8f1206dfaa21c84472958e06cf855a087))
+
+### 🐞 Bug Fixes
+
+- **addon-charts:** add resize observer dependency ([#15154](https://github.com/taiga-family/taiga-ui/issues/15154))
+  ([269b10a](https://github.com/taiga-family/taiga-ui/commit/269b10abc26418a212fd8c6d7fc82038bad14c16))
+- **addon-mobile:** align invalid native Switch tint ([#15197](https://github.com/taiga-family/taiga-ui/issues/15197))
+  ([8b82617](https://github.com/taiga-family/taiga-ui/commit/8b826173e259543fb6ec2e3c1cd4c46366b180a9))
+- **cdk:** `tuiValue` keeps unparsed text of number inputs
+  ([#15181](https://github.com/taiga-family/taiga-ui/issues/15181))
+  ([9ae1a87](https://github.com/taiga-family/taiga-ui/commit/9ae1a87665d1e256fa8176b2c6edf6a42d7dc79f))
+- **cdk:** prevent SheetDialog jump on iOS autofocus ([#15179](https://github.com/taiga-family/taiga-ui/issues/15179))
+  ([7173290](https://github.com/taiga-family/taiga-ui/commit/7173290f255d6821a40bc79d285a47bd18a95c6e))
+- **core:** `Root` remove CSS inertness under modals ([#15193](https://github.com/taiga-family/taiga-ui/issues/15193))
+  ([02e91f6](https://github.com/taiga-family/taiga-ui/commit/02e91f6ef4b295560636c6af06ef19048b3d2b77))
+- **experimental:** use pressed colors for calendar cells
+  ([#15199](https://github.com/taiga-family/taiga-ui/issues/15199))
+  ([279d828](https://github.com/taiga-family/taiga-ui/commit/279d828747658799642eed2c89018967c58a5e64))
+- **kit:** avoid duplicate InputDateRange value changes outside bounds
+  ([#15205](https://github.com/taiga-family/taiga-ui/issues/15205))
+  ([9b9e89e](https://github.com/taiga-family/taiga-ui/commit/9b9e89e8c56c8e447f2c60b27f9822e55a98b821))
+- **kit:** prevent initial shimmer animation ([#15175](https://github.com/taiga-family/taiga-ui/issues/15175))
+  ([f2207e4](https://github.com/taiga-family/taiga-ui/commit/f2207e4d2dccaf14cbac064d3d59394c4b75c5ab))
+- **kit:** prevent InputChip from mutating value ([#15168](https://github.com/taiga-family/taiga-ui/issues/15168))
+  ([b524cd7](https://github.com/taiga-family/taiga-ui/commit/b524cd786cce4343b6b471cdc8f181ba735bc846))
+- **kit:** process Copy text before copying ([#15189](https://github.com/taiga-family/taiga-ui/issues/15189))
+  ([8a158e3](https://github.com/taiga-family/taiga-ui/commit/8a158e3b2d38307f32072a858b6df57c51f07ccf))
+- **layout:** elevate surface inside drawer ([#15198](https://github.com/taiga-family/taiga-ui/issues/15198))
+  ([75efc81](https://github.com/taiga-family/taiga-ui/commit/75efc8122fe6ad1d90f8c6c39b045dcccc83e43a))
+- **layout:** scope `PdfViewer` loader style to t-content
+  ([#15160](https://github.com/taiga-family/taiga-ui/issues/15160))
+  ([17c7950](https://github.com/taiga-family/taiga-ui/commit/17c79508051612084e147740aba0951c4491583b))
+- **styles:** minor styling fixes ([#15187](https://github.com/taiga-family/taiga-ui/issues/15187))
+  ([9d80d01](https://github.com/taiga-family/taiga-ui/commit/9d80d01e85c512e91b345184ad7a4007c13b43cc))
+
+## [5.27.0](https://github.com/taiga-family/taiga-ui/compare/v5.26.0...v5.27.0) (2026-10-05)
+
+### 🚀 Features
+
+- **addon-mobile:** `SearchBar` support progressive blur
+  ([#15145](https://github.com/taiga-family/taiga-ui/issues/15145))
+  ([8d0c3cb](https://github.com/taiga-family/taiga-ui/commit/8d0c3cb4e4c989bc5d594a0f7fcadcf55aa0b60e))
+- **kit:** `LineClamp` use anchor positioning when possible
+  ([#15110](https://github.com/taiga-family/taiga-ui/issues/15110))
+  ([32752fd](https://github.com/taiga-family/taiga-ui/commit/32752fde94b78f5d52adaa0d39b1016260558b3e))
+
+### 🐞 Bug Fixes
+
+- **addon-table:** `TableControl` supports Signal Forms
+  ([#15090](https://github.com/taiga-family/taiga-ui/issues/15090))
+  ([89f46ad](https://github.com/taiga-family/taiga-ui/commit/89f46ad993ad14e48dbb618a75a935b8b1eaae1a))
+- **addon-table:** prevent initial tuiSortChange emit ([#15081](https://github.com/taiga-family/taiga-ui/issues/15081))
+  ([ae5b993](https://github.com/taiga-family/taiga-ui/commit/ae5b993238292fb23a49f7a3d654262d70f9e44b))
+- **cdk:** preserve synchronous control value resets ([#15128](https://github.com/taiga-family/taiga-ui/issues/15128))
+  ([123114d](https://github.com/taiga-family/taiga-ui/commit/123114d91c1a6bd1613fadb71583d870f3f3374e))
+- **core:** `Cell` respect appearance background on hover
+  ([#15123](https://github.com/taiga-family/taiga-ui/issues/15123))
+  ([1cce3a8](https://github.com/taiga-family/taiga-ui/commit/1cce3a8801c47b514c6cd632fafd4b35ab457c24))
+- **core:** `Hint` prevent showing over dialogs ([#15142](https://github.com/taiga-family/taiga-ui/issues/15142))
+  ([f7748a4](https://github.com/taiga-family/taiga-ui/commit/f7748a47f411591e2e4815b70eccaf16a457f88b))
+- **demo:** caption mismatched ([#15086](https://github.com/taiga-family/taiga-ui/issues/15086))
+  ([d1c85cd](https://github.com/taiga-family/taiga-ui/commit/d1c85cdf2c5adaeb457c3950bfca8751d0b4dc27))
+- **kit:** `Textarea` with `min` => `minRows` / `max` => `maxRows` props supports signal forms
+  ([#15078](https://github.com/taiga-family/taiga-ui/issues/15078))
+  ([5fd5455](https://github.com/taiga-family/taiga-ui/commit/5fd5455f1bce41fbcaac3b520b54b3254f023518))
+- **kit:** preserve digits when filling input number with postfix
+  ([#15146](https://github.com/taiga-family/taiga-ui/issues/15146))
+  ([afbd4a4](https://github.com/taiga-family/taiga-ui/commit/afbd4a4a65d2c32df7bc276796c7d92a8095bb98))
+- **kit:** prevent phone country dropdown reopening ([#15073](https://github.com/taiga-family/taiga-ui/issues/15073))
+  ([0927ede](https://github.com/taiga-family/taiga-ui/commit/0927ede51d22da0633018d08902bbc58aafb4bad))
+- **kit:** prevent status dot from shrinking ([#15136](https://github.com/taiga-family/taiga-ui/issues/15136))
+  ([c759586](https://github.com/taiga-family/taiga-ui/commit/c759586244140e4aaa76c1cace00628c245ab0c7))
+- **kit:** render long Copy text in Safari ([#15120](https://github.com/taiga-family/taiga-ui/issues/15120))
+  ([7f3244c](https://github.com/taiga-family/taiga-ui/commit/7f3244c8eac6d4c8cffbd1961a4d98eb38295ee4))
+- **layout:** tui-list margin-inline-start fix for v5 ([#15134](https://github.com/taiga-family/taiga-ui/issues/15134))
+  ([2005144](https://github.com/taiga-family/taiga-ui/commit/2005144208acebbfdd872cb6afca6235f1d65c41))
+
+## [5.26.0](https://github.com/taiga-family/taiga-ui/compare/v5.25.0...v5.26.0) (2026-09-28)
+
+### 🚀 Features
+
+- **addon-mobile:** update liquid glass styles ([#15069](https://github.com/taiga-family/taiga-ui/issues/15069))
+  ([c41720c](https://github.com/taiga-family/taiga-ui/commit/c41720ca6230830bd61063c7a10726bf153814f1))
+- **cdk:** `Portals` allow Node addition ([#15068](https://github.com/taiga-family/taiga-ui/issues/15068))
+  ([2b008f8](https://github.com/taiga-family/taiga-ui/commit/2b008f84659545e584ba114273c88d0fa10c8189))
+- **core:** `Dropdown` use anchor positioning when possible
+  ([#15032](https://github.com/taiga-family/taiga-ui/issues/15032))
+  ([3fb67e2](https://github.com/taiga-family/taiga-ui/commit/3fb67e26b7716f6f340c72cd5f98cd714a44128f))
+- **kit:** `InputTime` & `InputDateTime` support `[tuiTimeFormat]="{separators}"`
+  ([#15057](https://github.com/taiga-family/taiga-ui/issues/15057))
+  ([21e3a70](https://github.com/taiga-family/taiga-ui/commit/21e3a7052c23dceb17ab8cb8932b66c412be2729))
+- **testing:** add dropdown mobile locators ([#15044](https://github.com/taiga-family/taiga-ui/issues/15044))
+  ([59f66d3](https://github.com/taiga-family/taiga-ui/commit/59f66d3bc24e65a35d735d080641b2afd47307b6))
+- **testing:** add radio harness ([#15091](https://github.com/taiga-family/taiga-ui/issues/15091))
+  ([65b0734](https://github.com/taiga-family/taiga-ui/commit/65b07348ce9c1f57ba35d8b2871aa4a2f87a36ff))
+- **testing:** implement locators to use in testing ([#14673](https://github.com/taiga-family/taiga-ui/issues/14673))
+  ([8492908](https://github.com/taiga-family/taiga-ui/commit/849290889541b30aedf57187b7b7795d8d2533aa))
+
+### 🐞 Bug Fixes
+
+- **addon-doc:** code fix text selection reset in firefox when pressing cmd/ctrl
+  ([#15054](https://github.com/taiga-family/taiga-ui/issues/15054))
+  ([6a7ee5d](https://github.com/taiga-family/taiga-ui/commit/6a7ee5d8ac7111302e79afb9b496ef3b9d8307a5))
+- **addon-mobile:** `SheetDialog` close immediately on fast swipe
+  ([#15067](https://github.com/taiga-family/taiga-ui/issues/15067))
+  ([cb3e040](https://github.com/taiga-family/taiga-ui/commit/cb3e04043cbf56b33ae341e295bf6155023bee88))
+- **addon-mobile:** reset BottomSheet height on resize ([#15094](https://github.com/taiga-family/taiga-ui/issues/15094))
+  ([ae2268c](https://github.com/taiga-family/taiga-ui/commit/ae2268caba47c5d36757391a079bbbbabd966d8d))
+- **addon-table:** `CheckboxRow` fix indeterminate flickering
+  ([#15076](https://github.com/taiga-family/taiga-ui/issues/15076))
+  ([b0d0662](https://github.com/taiga-family/taiga-ui/commit/b0d0662b77e7f48b44e50a48707d9e3859c4f417))
+- **core:** `Hint` should not close right after first tap on iOS
+  ([#15060](https://github.com/taiga-family/taiga-ui/issues/15060))
+  ([10c5f2a](https://github.com/taiga-family/taiga-ui/commit/10c5f2af8d29858e9cd109801dc292db6ad29a31))
+- **core:** `Scrollbar` fix bounce on rubberband overscroll
+  ([#15048](https://github.com/taiga-family/taiga-ui/issues/15048))
+  ([d2dbf0b](https://github.com/taiga-family/taiga-ui/commit/d2dbf0b3eff479f46947d76a0e8427e970de20d6))
+- **core:** safari animation fix for pie/ring charts ([#15039](https://github.com/taiga-family/taiga-ui/issues/15039))
+  ([ee619e8](https://github.com/taiga-family/taiga-ui/commit/ee619e8a25524d09d49fe71e1402c033e7a0bef9))
+- **kit:** `InputNumber` prevent press and hold on disabled buttons
+  ([#15035](https://github.com/taiga-family/taiga-ui/issues/15035))
+  ([405e17f](https://github.com/taiga-family/taiga-ui/commit/405e17fb9bc1e1453b3dcfe5df5f22787cf6f8e6))
+- **kit:** `Push` hide empty header ([#15098](https://github.com/taiga-family/taiga-ui/issues/15098))
+  ([d3ca9dc](https://github.com/taiga-family/taiga-ui/commit/d3ca9dc7d23d9470cf0ff787600292d697802148))
+- **kit:** `Tooltip` fix size selector ([#15095](https://github.com/taiga-family/taiga-ui/issues/15095))
+  ([65a15ff](https://github.com/taiga-family/taiga-ui/commit/65a15ffd015bd6a2bb1fb20baf38ed577d463067))
+- **kit:** scroll CalendarRange period items ([#15063](https://github.com/taiga-family/taiga-ui/issues/15063))
+  ([f9e00ed](https://github.com/taiga-family/taiga-ui/commit/f9e00ed987cda6b483c8705eac0ce9e38d562d24))
+
+## [5.25.0](https://github.com/taiga-family/taiga-ui/compare/v5.24.0...v5.25.0) (2026-09-21)
+
+### 🚀 Features
+
+- **addon-doc:** add "Copy page" action to documentation pages
+  ([#14936](https://github.com/taiga-family/taiga-ui/issues/14936))
+  ([1db305f](https://github.com/taiga-family/taiga-ui/commit/1db305ffac3d9d565ad050a5a0e9d862612416d8))
+- **addon-doc:** version-driven New/Updated navigation badges
+  ([#14971](https://github.com/taiga-family/taiga-ui/issues/14971))
+  ([bb107a8](https://github.com/taiga-family/taiga-ui/commit/bb107a803380a89df802baff66c850a80393f2bb))
+- **kit:** `InputTime` & `InputDateTime` support `[tuiTimeFormat]="{dayPeriod}"`
+  ([#15001](https://github.com/taiga-family/taiga-ui/issues/15001))
+  ([84573ff](https://github.com/taiga-family/taiga-ui/commit/84573ff4f818bfe76af2e50f34a8ca181a93fd0d))
+
+### 🐞 Bug Fixes
+
+- **addon-commerce:** `InputCardGroup` allow overriding compact width
+  ([#15005](https://github.com/taiga-family/taiga-ui/issues/15005))
+  ([e2f81ba](https://github.com/taiga-family/taiga-ui/commit/e2f81ba43455cb0902f8810f3c54593d1c1ec094))
+- **addon-doc:** track code blocks by index to avoid NG0956
+  ([#15015](https://github.com/taiga-family/taiga-ui/issues/15015))
+  ([87be0a8](https://github.com/taiga-family/taiga-ui/commit/87be0a804e3c232ff8616c0cf99dc658952e3657))
+- **addon-mobile:** cancel pending month scroll ([#14993](https://github.com/taiga-family/taiga-ui/issues/14993))
+  ([27d4ed9](https://github.com/taiga-family/taiga-ui/commit/27d4ed99ca204d9702bcb041396eec564d15de4d))
+- **core:** `Scrollbar` properly react to 'native' option
+  ([#15009](https://github.com/taiga-family/taiga-ui/issues/15009))
+  ([8d3dc7a](https://github.com/taiga-family/taiga-ui/commit/8d3dc7a7de73c66414427a584dfbd7c3df4cf624))
+- **kit:** `Present` emit presence changes once ([#14221](https://github.com/taiga-family/taiga-ui/issues/14221))
+  ([#15018](https://github.com/taiga-family/taiga-ui/issues/15018))
+  ([ec7deca](https://github.com/taiga-family/taiga-ui/commit/ec7decaee8a00560d1ada8b4c79905695c664804))
+- **kit:** file validator does not throw when filename is empty
+  ([#15000](https://github.com/taiga-family/taiga-ui/issues/15000))
+  ([51d7c08](https://github.com/taiga-family/taiga-ui/commit/51d7c08d7e036237120a280dfef9e14e89d96860))
+- **layout:** `Header` align text to the center next to bigger content
+  ([#15012](https://github.com/taiga-family/taiga-ui/issues/15012))
+  ([8a9f557](https://github.com/taiga-family/taiga-ui/commit/8a9f5579d1a17808f3d50dc186feb707343f263d))
+- **schematics:** add TODO for removed tui-group__auto-width-item class in v5
+  ([#14945](https://github.com/taiga-family/taiga-ui/issues/14945))
+  ([6e7912e](https://github.com/taiga-family/taiga-ui/commit/6e7912e121d1f7d6f2dbfe8a3363842e8df47716))
+- **schematics:** keep nested element migrations inside *tuiSidebar in v5
+  ([#14920](https://github.com/taiga-family/taiga-ui/issues/14920))
+  ([82f9053](https://github.com/taiga-family/taiga-ui/commit/82f90530db259eb24fa0ba630b4dbc1efb80519b))
+- **schematics:** migrate `[tuiDropdownMobile]` binding to `[tuiDropdownSheet]` in v5
+  ([#14918](https://github.com/taiga-family/taiga-ui/issues/14918))
+  ([63685aa](https://github.com/taiga-family/taiga-ui/commit/63685aa4d9fd02bfcc51926ed2ae129aace66c62))
+- **schematics:** warn on opaque dynamic `[tuiHeader]` bindings in v5 migration
+  ([#14919](https://github.com/taiga-family/taiga-ui/issues/14919))
+  ([e516f42](https://github.com/taiga-family/taiga-ui/commit/e516f42dec20a28d23299ca634c7bda32b69dc50))
+- **styles:** improve contrast ratio of light theme `text-positive` and `text-negative`
+  ([#15017](https://github.com/taiga-family/taiga-ui/issues/15017))
+  ([68844a2](https://github.com/taiga-family/taiga-ui/commit/68844a2681aea54bfb7b56420bde258c3f1e8749))
+- **styles:** restore StackBlitz Less compatibility ([#14998](https://github.com/taiga-family/taiga-ui/issues/14998))
+  ([73e65f6](https://github.com/taiga-family/taiga-ui/commit/73e65f6dbec52929e8bd16ccf167f6a73c5dc39b))
+
 ## [5.24.0](https://github.com/taiga-family/taiga-ui/compare/v5.23.0...v5.24.0) (2026-09-14)
 
 ### 🐞 Bug Fixes

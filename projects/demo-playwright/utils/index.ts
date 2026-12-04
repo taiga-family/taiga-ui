@@ -1,4 +1,5 @@
 export * from './common';
+export * from './element-objects';
 export * from './goto';
 export * from './hide-element';
 export * from './mock-date';
@@ -7,4 +8,5 @@ export * from './page-objects';
 export * from './performance-collector';
 export * from './wait-for-fonts';
 export * from './wait-icons';
+export * from './wait-images';
 export * from './wait-stable-state';

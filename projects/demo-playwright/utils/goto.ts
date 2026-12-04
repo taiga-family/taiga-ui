@@ -1,12 +1,29 @@
-import {existsSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 
-import {expect, type Page} from '@playwright/test';
+import {expect, type Page, test} from '@playwright/test';
 
 import {tuiRemoveElement} from './hide-element';
 import {tuiMockDate} from './mock-date';
 import {tuiWaitForFonts} from './wait-for-fonts';
 import {waitIcons} from './wait-icons';
+import {waitImages} from './wait-images';
 import {waitStableState} from './wait-stable-state';
+
+interface FontStub {
+    filename: string;
+    contentType: string;
+}
+
+const FONT_MANIFEST = `${__dirname}/../stubs/fonts.json`;
+let fontStubs: Record<string, FontStub> | null = null;
+
+function getFontStub(url: string): FontStub | undefined {
+    fontStubs ??= existsSync(FONT_MANIFEST)
+        ? (JSON.parse(readFileSync(FONT_MANIFEST, 'utf8')) as Record<string, FontStub>)
+        : {};
+
+    return fontStubs[url];
+}
 
 interface TuiGotoOptions extends NonNullable<Parameters<Page['goto']>[1]> {
     date?: Date | null;
@@ -15,6 +32,12 @@ interface TuiGotoOptions extends NonNullable<Parameters<Page['goto']>[1]> {
     enableNightMode?: boolean;
     hideVersionManager?: boolean;
     hideText?: boolean;
+    /**
+     * Pass `false` to emulate browsers without CSS anchor positioning
+     * and cover the legacy JS positioning path
+     */
+    anchorPositioning?: boolean;
+    networkIdle?: boolean;
 }
 
 export async function tuiGoto(
@@ -26,6 +49,8 @@ export async function tuiGoto(
         enableNightMode = false,
         hideVersionManager = false,
         hideText = !!process.env.PW_HIDE_TEXT,
+        anchorPositioning = true,
+        networkIdle = true,
         language,
         ...playwrightGotoOptions
     }: TuiGotoOptions = {},
@@ -50,6 +75,25 @@ export async function tuiGoto(
         );
     }
 
+    if (!anchorPositioning) {
+        await page.addInitScript(() => {
+            const supports = globalThis.CSS.supports.bind(globalThis.CSS);
+
+            globalThis.CSS.supports = (property: string, value?: string): boolean => {
+                if (
+                    property.includes('anchor') ||
+                    (property === 'position-visibility' && value === 'anchors-valid')
+                ) {
+                    return false;
+                }
+
+                return value === undefined
+                    ? supports(property)
+                    : supports(property, value);
+            };
+        });
+    }
+
     if (date) {
         await tuiMockDate(page, date);
     }
@@ -63,8 +107,18 @@ export async function tuiGoto(
             }),
     );
 
-    await page.route(/\.(woff2?|ttf)$/, async (route) => {
-        const filename = new URL(route.request().url()).pathname.split('/').pop() ?? '';
+    await page.route(/fonts\.gstatic\.com|\.(woff2?|ttf)$/, async (route) => {
+        const url = route.request().url();
+        const stub = getFontStub(url);
+
+        if (stub) {
+            return route.fulfill({
+                path: `${__dirname}/../stubs/${stub.filename}`,
+                contentType: stub.contentType,
+            });
+        }
+
+        const filename = new URL(url).pathname.split('/').pop() ?? '';
         const filePath = `${__dirname}/../stubs/${filename}`;
 
         return existsSync(filePath) ? route.fulfill({path: filePath}) : route.continue();
@@ -84,12 +138,9 @@ export async function tuiGoto(
     await page.waitForLoadState('domcontentloaded');
     await page.waitForLoadState('load');
     await expect(app).toBeAttached();
-
-    await waitIcons({
-        page,
-        timeout: 200,
-        icons: await page.locator('tui-icon').all(),
-    });
+    await waitForRoutedPage(page, networkIdle);
+    await waitIcons({page});
+    await waitImages({page});
 
     await tuiWaitForFonts(page);
     await waitStableState(app);
@@ -121,5 +172,47 @@ export async function tuiGoto(
         });
     }
 
+    if (!anchorPositioning) {
+        /**
+         * The CSS.supports override above only affects JavaScript calls.
+         * CSS @supports rules are evaluated by the browser's CSS engine at parse time.
+         * This stylesheet neutralizes anchor-positioning CSS properties with !important
+         * to ensure the legacy JS positioning path is genuinely tested.
+         */
+        await page.addStyleTag({
+            content: `
+            *, *::before, *::after {
+              anchor-name: none !important;
+              position-anchor: none !important;
+              position-visibility: always !important;
+              position-try-fallbacks: none !important;
+            }
+
+            /* Reset @supports (anchor-name: ...) block overrides for scrollbar */
+            .t-scrollbar, tui-scroll-controls {
+              position: sticky !important;
+              inset: 0 !important;
+            }
+        `,
+        });
+    }
+
     return response;
+}
+
+async function waitForRoutedPage(page: Page, networkIdle: boolean): Promise<void> {
+    await expect(page.locator('router-outlet + *').first()).toBeAttached({
+        timeout: 30_000,
+    });
+
+    if (!networkIdle) {
+        return;
+    }
+
+    await page.waitForLoadState('networkidle', {timeout: 10_000}).catch(() => {
+        test.info().annotations.push({
+            type: 'warning',
+            description: `tuiGoto: network is still busy on ${page.url()}`,
+        });
+    });
 }
