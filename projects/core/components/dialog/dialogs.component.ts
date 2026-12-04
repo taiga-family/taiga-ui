@@ -27,6 +27,9 @@ import {TUI_DIALOGS} from './dialog.tokens';
     // So that we do not force OnPush on custom dialogs
     // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
     changeDetection: ChangeDetectionStrategy.Default,
+    host: {
+        '[style.pointer-events]': 'dialogs().length ? "auto" : "none"',
+    },
 })
 export class TuiDialogs {
     protected readonly dialogs: Signal<ReadonlyArray<TuiPopover<any, any>>> = toSignal(
