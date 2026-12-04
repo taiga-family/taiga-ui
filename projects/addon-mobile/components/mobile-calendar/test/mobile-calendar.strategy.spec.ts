@@ -45,9 +45,11 @@ describe('TuiMobileCalendarStrategy', () => {
         when(viewport.getViewportSize()).thenReturn(800);
         when(viewport.getDataLength()).thenReturn(monthCount);
         when(viewport.measureScrollOffset()).thenCall(() => scrollOffset);
-        when(viewport.scrollToOffset(anyNumber(), 'instant')).thenCall((offset: number) => {
-            scrollOffset = offset;
-        });
+        when(viewport.scrollToOffset(anyNumber(), 'instant')).thenCall(
+            (offset: number) => {
+                scrollOffset = offset;
+            },
+        );
 
         strategy.attach(instance(viewport));
         strategy.scrollToIndex(index, 'instant');
