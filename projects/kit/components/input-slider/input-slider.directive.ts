@@ -109,13 +109,14 @@ export class TuiInputSliderDirective {
 
         const subscription = fromEvent(slider.el, 'input')
             .pipe(
-                tap(() =>
-                    this.inputNumber.setValue(
-                        this.keyStepsTransformer().toControlValue(
-                            slider.el.valueAsNumber,
-                        ),
-                    ),
-                ),
+                tap(() => {
+                    const value = this.keyStepsTransformer().toControlValue(
+                        slider.el.valueAsNumber,
+                    );
+
+                    this.inputNumber.setValue(value);
+                    this.inputNumber.onChange(value);
+                }),
                 filter(() => !this.isMobile),
                 switchMap(() =>
                     fromEvent(this.el.ownerDocument, 'pointerup', {once: true}),
