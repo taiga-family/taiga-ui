@@ -184,6 +184,18 @@ describe('Calendar', () => {
         expect(valueOnDayClick).toBe(day);
     });
 
+    it('does not emit day click when value change destroys calendar', () => {
+        const day = new TuiDay(2025, 0, 1);
+        const emit = jest.spyOn(component.dayClick, 'emit');
+        const valueChange = jest.fn(() => fixture.destroy());
+
+        component.value.subscribe(valueChange);
+        component.onDayClick(day);
+
+        expect(valueChange).toHaveBeenCalledWith(day);
+        expect(emit).not.toHaveBeenCalled();
+    });
+
     it('right button should not toggle after max value', async () => {
         const calendar = await loader.getHarness(
             TuiCalendarHarness.with({selector: '#max-case'}),

@@ -19,7 +19,7 @@ import {
 } from '@taiga-ui/cdk/date-time';
 import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
 import {type TuiBooleanHandler, type TuiMapper} from '@taiga-ui/cdk/types';
-import {tuiProvide} from '@taiga-ui/cdk/utils/di';
+import {tuiInjectIsDestroyed, tuiProvide} from '@taiga-ui/cdk/utils/di';
 import {tuiNullableSame} from '@taiga-ui/cdk/utils/miscellaneous';
 import {TuiScrollbar} from '@taiga-ui/core/components/scrollbar';
 import {tuiAsAuxiliary} from '@taiga-ui/core/tokens';
@@ -49,6 +49,8 @@ import {TuiCalendarYear} from './calendar-year.component';
     host: {'(mousedown.prevent.zoneless)': '0'},
 })
 export class TuiCalendar extends AbstractTuiCalendar {
+    private readonly isDestroyed = tuiInjectIsDestroyed();
+
     protected readonly options = inject(TUI_CALENDAR_SHEET_OPTIONS);
 
     /** @deprecated: service input, do not use */
@@ -104,7 +106,10 @@ export class TuiCalendar extends AbstractTuiCalendar {
 
     public onDayClick(day: TuiDay): void {
         this.value.set(day);
-        this.dayClick.emit(day);
+
+        if (!this.isDestroyed()) {
+            this.dayClick.emit(day);
+        }
     }
 
     public onHoveredItemChange(day: TuiDay | null): void {
