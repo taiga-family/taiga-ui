@@ -54,6 +54,12 @@ import {TuiDatePicker} from './date-picker';
 export class TuiCalendarMultiComponent<
     T extends 'multi' | 'range' | 'single',
 > extends TuiDatePicker<T> {
+    private readonly align = signal<'end' | 'start'>('start');
+    private readonly offset = computed(
+        (last = TuiMonth.lengthBetween(this.min(), this.max())) =>
+            this.align() === 'end' ? (last % this.months()) - this.months() + 1 : 0,
+    );
+
     protected readonly carousel = viewChild(TuiCarouselComponent);
     protected readonly visible = signal<Record<string, number>>({});
     protected readonly scroll = viewChild.required(TuiCarouselComponent, {
@@ -72,21 +78,20 @@ export class TuiCalendarMultiComponent<
         (carousel = this.carousel()) => carousel?.index() === carousel?.max(),
     );
 
-    protected readonly index = computed(
-        () => this.month().year * 12 + this.month().month,
-    );
-
     public readonly months = input<1 | 2 | 3>(2);
 
     protected override updateMonth(day?: TuiDay | null): void {
-        this.month.update(({year, month}) => {
-            const updated = new TuiDay(day?.year || year, day?.month || month, 1);
-            const limited = updated.dayLimit(this.min(), this.max());
+        const month = this.month();
+        const requested = day ?? new TuiDay(month.year, month.month, 1);
+        const limited = requested.dayLimit(this.min(), this.max());
+        const key = new TuiMonth(limited.year, limited.month).toJSON();
 
-            return Object.keys(this.visible()).includes(limited.toJSON().slice(0, -3))
-                ? new TuiMonth(year, month)
-                : limited;
-        });
+        if (key in this.visible()) {
+            return;
+        }
+
+        this.month.set(limited);
+        this.align.update((a) => (requested.monthSameOrAfter(this.max()) ? 'end' : a));
     }
 
     protected onSpin(step: number): void {
@@ -103,5 +108,17 @@ export class TuiCalendarMultiComponent<
 
             return visible ? {...current, [month.toJSON()]: removed || height} : rest;
         });
+    }
+
+    protected getStart(index: number): number {
+        const {year, month} = this.min();
+
+        return year * 12 + month + this.offset() + index * this.months();
+    }
+
+    protected getIndex(month: TuiMonth): number {
+        const offset = TuiMonth.lengthBetween(this.min(), month) - this.offset();
+
+        return Math.floor(offset / this.months());
     }
 }

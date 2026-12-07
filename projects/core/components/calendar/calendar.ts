@@ -15,7 +15,6 @@ type Value = TuiDay | TuiDayRange | readonly TuiDay[];
 export abstract class AbstractTuiCalendar<T extends Value = Value> {
     public readonly month = model(TuiMonth.currentLocal());
     public readonly value = model<T | null>(null);
-
     public readonly min = input(TUI_FIRST_DAY, {
         transform: (x: TuiDay | null) => x ?? TUI_FIRST_DAY,
     });
