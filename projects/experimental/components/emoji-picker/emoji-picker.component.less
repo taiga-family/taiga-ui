@@ -1,5 +1,4 @@
 :host {
-    position: relative;
     display: block;
     margin: 0 0.25rem;
     padding-block-end: 0.25rem;
@@ -21,6 +20,7 @@
     inset-block-start: inherit;
     scroll-margin-block-start: inherit;
     background: inherit;
+    contain: layout;
     padding: 0;
     margin: 0;
     border: 0;
@@ -28,6 +28,10 @@
 
     &_visible {
         opacity: 1;
+    }
+
+    &_empty {
+        max-block-size: 0;
     }
 
     &::after {
@@ -61,6 +65,10 @@
     block-size: 2rem;
     inline-size: 100%;
     flex-wrap: wrap;
+
+    &:empty {
+        inset-block-end: 0;
+    }
 }
 
 .t-button {

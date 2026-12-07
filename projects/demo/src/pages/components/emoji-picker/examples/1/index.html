@@ -7,7 +7,7 @@
     Show picker
     <tui-emoji-picker
         *tuiDropdown="let close"
-        waIntersectionRootMargin="-100px 0px 0px 0px"
+        waIntersectionRootMargin="-101px 0px 0px 0px"
         (emoji)="alerts.open($event.unicode).subscribe(); close()"
     >
         <header>
@@ -21,7 +21,7 @@
                         (click.stop)="scrollTo($index)"
                     >
                         <tui-icon [icon]="icon" />
-                        {{ groups()?.[$index] }}
+                        {{ groups()?.[$index < 2 ? $index : $index + 1] }}
                     </button>
                 }
             </tui-tabs>

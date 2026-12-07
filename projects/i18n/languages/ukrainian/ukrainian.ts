@@ -19,7 +19,7 @@ export const TUI_UKRAINIAN_LANGUAGE: TuiLanguage = {
         'Подорожі та місця',
         'Активність',
         "Об'єкти",
-        'Cимволи',
+        'Символи',
         'Прапори',
     ],
     ...TUI_UKRAINIAN_LANGUAGE_CORE,

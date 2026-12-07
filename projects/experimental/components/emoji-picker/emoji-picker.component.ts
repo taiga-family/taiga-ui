@@ -45,13 +45,11 @@ import {TUI_EMOJI_PICKER_OPTIONS, type TuiEmoji} from './emoji-picker.options';
     ],
 })
 export class TuiEmojiPicker {
-    protected readonly value = contentChild(TUI_TEXTFIELD_VALUE);
-    protected readonly labels = inject(TUI_EMOJI_PICKER_GROUPS);
-    protected readonly options = inject(TUI_EMOJI_PICKER_OPTIONS);
-    protected readonly items = computed(
-        () => this.emojis() || this.options.emojis() || [],
-    );
+    private readonly value = contentChild(TUI_TEXTFIELD_VALUE);
+    private readonly options = inject(TUI_EMOJI_PICKER_OPTIONS);
+    private readonly items = computed(() => this.emojis() || this.options.emojis() || []);
 
+    protected readonly labels = inject(TUI_EMOJI_PICKER_GROUPS);
     protected readonly groups = computed(
         () =>
             Array.from(new Set(this.items().map(({group}) => group)))
@@ -66,9 +64,9 @@ export class TuiEmojiPicker {
                     map.set(
                         current,
                         this.items().filter(
-                            ({tags = [], unicode, group}) =>
+                            ({tags = [], unicode, group, label}) =>
                                 group === current &&
-                                TUI_DEFAULT_MATCHER(tags.concat(unicode), value),
+                                TUI_DEFAULT_MATCHER(tags.concat(unicode, label), value),
                         ),
                     ),
                 new Map(),
@@ -87,10 +85,7 @@ export class TuiEmojiPicker {
         return icon.includes('.') ? `@img.${icon}` : `@font.${icon}`;
     }
 
-    protected toSkins(
-        {skins = []}: TuiEmoji,
-        group: PolymorpheusContent,
-    ): readonly TuiEmoji[] {
+    protected toSkins({skins = []}: TuiEmoji, group: PolymorpheusContent): TuiEmoji[] {
         return skins.map((skin) => ({...skin, group}));
     }
 
