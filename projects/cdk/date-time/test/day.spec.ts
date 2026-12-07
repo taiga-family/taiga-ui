@@ -5,6 +5,27 @@ import {tuiMockDateInside} from './helpers';
 
 describe('TuiDay', () => {
     describe('static method', () => {
+        it('counts calendar days across a skipped local day', () => {
+            const from = new TuiDay(2011, 11, 29);
+            const to = new TuiDay(2011, 11, 31);
+            // Pacific/Apia skipped December 30, 2011.
+            const fromLocal = jest
+                .spyOn(from, 'toLocalNativeDate')
+                .mockReturnValue(new Date('2011-12-29T00:00:00-10:00'));
+
+            const toLocal = jest
+                .spyOn(to, 'toLocalNativeDate')
+                .mockReturnValue(new Date('2011-12-31T00:00:00+14:00'));
+
+            try {
+                expect(TuiDay.lengthBetween(from, to)).toBe(2);
+                expect(TuiDay.lengthBetween(to, from)).toBe(-2);
+            } finally {
+                fromLocal.mockRestore();
+                toLocal.mockRestore();
+            }
+        });
+
         describe('isValidDay returns', () => {
             describe('false if invalid date is passed', () => {
                 it('NaN', () => {
@@ -832,6 +853,34 @@ describe('TuiDay', () => {
                     expect(result.day).toBe(31);
                 });
 
+                it('clamps February 29 when changing years', () => {
+                    const day = new TuiDay(2024, 1, 29);
+
+                    expect(day.append({year: 1}).toJSON()).toBe('2025-02-28');
+                    expect(day.append({year: -1}).toJSON()).toBe('2023-02-28');
+                    expect(day.append({month: 12}).toJSON()).toBe('2025-02-28');
+                    expect(day.append({month: -12}).toJSON()).toBe('2023-02-28');
+                });
+
+                it('preserves February 29 when moving to a leap year', () => {
+                    const day = new TuiDay(2024, 1, 29);
+
+                    expect(day.append({year: 4}).toJSON()).toBe('2028-02-29');
+                });
+
+                it('applies day offsets after clamping February 29', () => {
+                    const day = new TuiDay(2024, 1, 29);
+
+                    expect(day.append({year: 1, day: 1}).toJSON()).toBe('2025-03-01');
+                    expect(day.append({year: 1, day: -1}).toJSON()).toBe('2025-02-27');
+                });
+
+                it('keeps February 28 when adding a year', () => {
+                    const day = new TuiDay(2024, 1, 28);
+
+                    expect(day.append({year: 1}).toJSON()).toBe('2025-02-28');
+                });
+
                 it('TuiDay {year: 2018, month: 1, day: 28} if {month: 1}', () => {
                     const result = new TuiDay(2018, 0, 31).append({month: 1});
 
@@ -999,6 +1048,26 @@ describe('TuiDay', () => {
                 const result = new TuiDay(2000, 0, 1);
 
                 expect(result.toUtcNativeDate()).toEqual(new Date(Date.UTC(2000, 0, 1)));
+            });
+
+            it.each([
+                [0, 0, 1],
+                [0, 1, 29],
+                [1, 0, 1],
+                [42, 4, 27],
+                [99, 11, 31],
+                [100, 0, 1],
+                [2000, 1, 29],
+                [9999, 11, 31],
+            ])('preserves %i-%i-%i in UTC', (year, month, day) => {
+                const value = new TuiDay(year, month, day);
+                const date = value.toUtcNativeDate();
+
+                expect(TuiDay.fromUtcNativeDate(date)).toEqual(value);
+                expect(date.getUTCHours()).toBe(0);
+                expect(date.getUTCMinutes()).toBe(0);
+                expect(date.getUTCSeconds()).toBe(0);
+                expect(date.getUTCMilliseconds()).toBe(0);
             });
 
             describe('dayLimit returns', () => {

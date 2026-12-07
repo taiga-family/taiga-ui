@@ -34,7 +34,13 @@ export default [
             'projects/demo/src/pages/markup/breakpoints/index.ts',
             '**/*.pw.spec.ts',
             '**/*.po.ts',
+            '**/*.eo.ts',
         ],
+    },
+    {
+        // standard-version emits patch releases as `###` right after the top-level `#`
+        files: ['**/CHANGELOG.md'],
+        rules: {'markdown/heading-increment': 'off'},
     },
     {
         files: ['**/*.html'],

@@ -50,8 +50,9 @@ import {TUI_INPUT_DATE_OPTIONS, type TuiInputDateOptions} from './input-date.opt
 
 @Directive({
     host: {
-        '[attr.inputmode]': 'mobile && open() ? "none" : "numeric"',
+        inputmode: 'numeric',
         '[disabled]': 'disabled()',
+        '(blur)': 'el.inputMode = "numeric"',
         '(click.capture.stop)': 'onClick()',
         '(input)': 'onValueChange($event.target.value)',
     },
@@ -77,7 +78,6 @@ export abstract class TuiInputDateBase<
     protected readonly icon = tuiIconEnd(this.options.icon);
     protected readonly handlers = inject<TuiItemsHandlers<T>>(TuiItemsHandlersDirective);
     protected readonly format = inject(TUI_DATE_FORMAT);
-
     protected readonly dropdownEnabled = tuiDropdownEnabled(
         computed(() => !this.native && this.interactive()),
     );
@@ -102,6 +102,7 @@ export abstract class TuiInputDateBase<
 
         if (calendar) {
             this.processCalendar(calendar);
+            this.el.inputMode = 'none';
         }
     });
 
@@ -110,8 +111,14 @@ export abstract class TuiInputDateBase<
             const changed = value !== this.toCalendarValue(this.value());
             const same = value instanceof TuiDayRange && value.from === value.to;
 
-            if (value && changed && !same) {
+            if (!changed || same) {
+                return;
+            }
+
+            if (value) {
                 this.setDate(value);
+            } else {
+                this.onChange(null);
             }
         });
 
@@ -137,10 +144,7 @@ export abstract class TuiInputDateBase<
     public setDate(value: TuiDay | TuiDayRange | readonly TuiDay[]): void {
         this.onChange(value as T);
         this.open.set(false);
-
-        if (!this.el.closest('tui-dropdown,tui-drawer')) {
-            this.el.blur();
-        }
+        this.el.inputMode = 'none';
     }
 
     protected processCalendar(calendar: AbstractTuiCalendar): void {
@@ -156,6 +160,8 @@ export abstract class TuiInputDateBase<
     }
 
     protected onClick(): void {
+        this.el.inputMode = this.el.inputMode === 'none' ? 'numeric' : this.el.inputMode;
+
         if (!this.mobile && this.dropdownEnabled()) {
             this.open.update((open) => !open);
         }

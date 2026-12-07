@@ -4,7 +4,7 @@ import {
     TuiDocumentationApiPagePO,
     TuiDocumentationPagePO,
     tuiGoto,
-    TuiInputPhonePO,
+    TuiInputPhoneEO,
 } from '@demo-playwright/utils';
 import {expect, type Locator, test} from '@playwright/test';
 import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
@@ -13,12 +13,12 @@ test.describe('InputPhone', () => {
     test.describe('API page', () => {
         let example: Locator;
         let value: Locator;
-        let inputPhone: TuiInputPhonePO;
+        let inputPhone: TuiInputPhoneEO;
 
         test.beforeEach(({page}) => {
             example = new TuiDocumentationPagePO(page).demo;
             value = new TuiDocumentationPagePO(page).value;
-            inputPhone = new TuiInputPhonePO(
+            inputPhone = new TuiInputPhoneEO(
                 example.locator(TUI_TEXTFIELD_LOCATORS.HOST).first(),
             );
         });
@@ -1437,6 +1437,11 @@ test.describe('InputPhone', () => {
             });
 
             test.describe('New typed character is equal to the previous (already existing) fixed character', () => {
+                test.beforeEach(async () => {
+                    await input.focus();
+                    await expect(input).toHaveValue('+7 ');
+                });
+
                 test('+7 | => Type 7 => +7 (7', async () => {
                     await input.pressSequentially('7');
 

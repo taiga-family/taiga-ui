@@ -1,0 +1,7 @@
+:root {
+    --tui-dropdown-mobile-offset: 5.25rem;
+}
+
+header[tuiDocHeader] {
+    visibility: visible;
+}

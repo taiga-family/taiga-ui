@@ -14,9 +14,15 @@ import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
 import {type TuiContext, type TuiMapper} from '@taiga-ui/cdk/types';
 import {tuiSum} from '@taiga-ui/cdk/utils/math';
 import {tuiGenerateId} from '@taiga-ui/cdk/utils/miscellaneous';
-import {TuiHint, TuiHintHover, tuiHintOptionsProvider} from '@taiga-ui/core/portals/hint';
+import {TuiHint, TuiHintHover} from '@taiga-ui/core/portals/hint';
 import {type TuiSizeL, type TuiSizeS} from '@taiga-ui/core/types';
 import {type PolymorpheusContent} from '@taiga-ui/polymorpheus';
+
+function getMagnitude(set: readonly number[], collapsed: boolean): number {
+    const magnitudes = set.map(Math.abs);
+
+    return collapsed ? tuiSum(...magnitudes) : Math.max(0, ...magnitudes);
+}
 
 @Component({
     selector: 'tui-bar-chart',
@@ -24,21 +30,15 @@ import {type PolymorpheusContent} from '@taiga-ui/polymorpheus';
     templateUrl: './bar-chart.template.html',
     styleUrl: './bar-chart.style.less',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    viewProviders: [tuiHintOptionsProvider({direction: 'top'})],
 })
 export class TuiBarChart {
-    private readonly hintOptions = inject(TuiChartHint, {optional: true});
     private readonly autoId = tuiGenerateId();
 
     private readonly getMax = computed(() =>
-        this.collapsed()
-            ? Math.max(
-                  // eslint-disable-next-line no-restricted-syntax
-                  ...this.value().reduce((result, next) =>
-                      result.map((value, index) => value + (next[index] || 0)),
-                  ),
-              )
-            : this.value().reduce((max, value) => Math.max(...value, max), 0),
+        Math.max(
+            0,
+            ...this.transposed().map((set) => getMagnitude(set, this.collapsed())),
+        ),
     );
 
     protected readonly transposed = computed(() =>
@@ -49,6 +49,7 @@ export class TuiBarChart {
         ),
     );
 
+    protected readonly hintOptions = inject(TuiChartHint, {optional: true});
     protected readonly drivers = viewChildren(TuiHintHover);
 
     public readonly value = input<ReadonlyArray<readonly number[]>>([]);
@@ -61,8 +62,7 @@ export class TuiBarChart {
     public readonly percentMapper: TuiMapper<
         [readonly number[], boolean, number],
         number
-    > = (set, collapsed, max) =>
-        (100 * (collapsed ? tuiSum(...set) : Math.max(...set))) / max;
+    > = (set, collapsed, max) => (100 * getMagnitude(set, collapsed)) / max;
 
     protected get hintContent(): PolymorpheusContent<TuiContext<number>> {
         return this.hintOptions?.content() || '';

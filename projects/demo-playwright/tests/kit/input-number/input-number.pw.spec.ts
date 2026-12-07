@@ -7,6 +7,7 @@ import {
     CMD,
     InputNumberPO,
     TuiDocumentationApiPagePO,
+    TuiDocumentationPagePO,
     tuiGoto,
 } from '@demo-playwright/utils';
 import {expect, type Locator, test} from '@playwright/test';
@@ -238,6 +239,38 @@ describe('InputNumber', () => {
 
         describe('[step] prop', () => {
             test.use({viewport: {width: 350, height: 500}});
+
+            test('keeps the end icon inside the readonly input', async ({page}) => {
+                await tuiGoto(
+                    page,
+                    `${DemoRoute.InputNumber}/API?iconEnd=@tui.search&step=1&readonly=true`,
+                );
+                await inputNumber.textfield.scrollIntoViewIfNeeded();
+
+                await expect
+                    .soft(inputNumber.host)
+                    .toHaveScreenshot('input-number-readonly-with-step-and-end-icon.png');
+
+                await expect
+                    .poll(async () =>
+                        inputNumber.textfield.evaluate((input) => {
+                            const host = input.closest('tui-textfield');
+                            const {right, top, height} = input.getBoundingClientRect();
+                            const iconWidth = Number.parseFloat(
+                                getComputedStyle(host!, '::after').width,
+                            );
+
+                            // Hit-testing the ::after icon returns its host.
+                            return (
+                                document.elementFromPoint(
+                                    right - iconWidth / 2,
+                                    top + height / 2,
+                                ) === host
+                            );
+                        }),
+                    )
+                    .toBe(true);
+            });
 
             describe('[step]=1 & initially empty textfield', () => {
                 beforeEach(async ({page}) => {
@@ -673,6 +706,8 @@ describe('InputNumber', () => {
             (
                 [
                     {prefix: '$', postfix: ''},
+                    {prefix: '', postfix: '%'},
+                    {prefix: '', postfix: '€'},
                     {prefix: '', postfix: 'kg'},
                     {prefix: '$', postfix: 'kg'},
                     {prefix: '', postfix: 'Even too long postfix changes nothing'},
@@ -684,7 +719,7 @@ describe('InputNumber', () => {
                     beforeEach(async ({page}) => {
                         await tuiGoto(
                             page,
-                            `${DemoRoute.InputNumber}/API?prefix=${prefix}&postfix=${postfix}`,
+                            `${DemoRoute.InputNumber}/API?prefix=${encodeURIComponent(prefix)}&postfix=${encodeURIComponent(postfix)}&sandboxExpanded=true`,
                         );
                     });
 
@@ -700,12 +735,36 @@ describe('InputNumber', () => {
                         );
                     });
 
+                    test('fills an empty unfocused textfield', async () => {
+                        await inputNumber.textfield.fill('42');
+
+                        await expect(inputNumber.textfield).toHaveValue(
+                            `${prefix}42${postfix}`,
+                        );
+                        await expect(value).toContainText('"value": 42');
+                    });
+
+                    test('fills a textfield after clearing and blurring', async () => {
+                        await inputNumber.textfield.fill('42');
+                        await inputNumber.textfield.clear();
+                        await inputNumber.textfield.blur();
+
+                        await expect(inputNumber.textfield).toHaveValue('');
+
+                        await inputNumber.textfield.fill('42');
+
+                        await expect(inputNumber.textfield).toHaveValue(
+                            `${prefix}42${postfix}`,
+                        );
+                        await expect(value).toContainText('"value": 42');
+                    });
+
                     test('does not shows prefix for READONLY empty textfield on focus', async ({
                         page,
                     }) => {
                         await tuiGoto(
                             page,
-                            `${DemoRoute.InputNumber}/API?prefix=${prefix}&postfix=${postfix}&readonly=true`,
+                            `${DemoRoute.InputNumber}/API?prefix=${encodeURIComponent(prefix)}&postfix=${encodeURIComponent(postfix)}&readonly=true`,
                         );
                         await inputNumber.textfield.focus();
 
@@ -1784,5 +1843,22 @@ describe('InputNumber', () => {
             await expect(inputNumber.textfield).toHaveValue('12.30');
             await expect(value).toContainText('"value": 12.3');
         });
+    });
+
+    test('fills the currency example after clearing and blurring', async ({page}) => {
+        await tuiGoto(page, DemoRoute.InputNumber);
+
+        const textfield = new TuiDocumentationPagePO(page)
+            .getExample('#fluid-typography')
+            .locator('input[tuiInputNumber]');
+
+        await textfield.clear();
+        await textfield.blur();
+
+        await expect(textfield).toHaveValue('');
+
+        await textfield.fill('42');
+
+        await expect(textfield).toHaveValue('42 €');
     });
 });

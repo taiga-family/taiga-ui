@@ -28,6 +28,7 @@
         [tuiHint]="activeItemIndex() >= 0 ? hintContent : ''"
         [tuiHintAppearance]="hintAppearance"
         [tuiHintContext]="{$implicit: activeItemIndex()}"
+        [tuiHintDirection]="hintOptions?.direction() ?? 'top-end'"
         (mouseleave)="activeItemIndex.set(-1)"
     >
         <circle
@@ -51,6 +52,7 @@
                 [tuiHint]="hintContent"
                 [tuiHintAppearance]="hintAppearance"
                 [tuiHintContext]="{$implicit: $index}"
+                [tuiHintDirection]="hintOptions?.direction() ?? 'top-end'"
                 [tuiHintManual]="false"
                 [tuiPieChart]="segments()[$index] || [0, 0]"
                 (blur)="activeItemIndex.set(-1)"

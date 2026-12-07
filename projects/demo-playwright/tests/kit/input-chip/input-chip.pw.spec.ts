@@ -3,8 +3,8 @@ import {
     TuiDocumentationApiPagePO,
     TuiDocumentationPagePO,
     tuiGoto,
-    TuiInputChipPO,
-    TuiMultiSelectPO,
+    TuiInputChipEO,
+    TuiMultiSelectEO,
 } from '@demo-playwright/utils';
 import {expect, type Locator, test} from '@playwright/test';
 import {
@@ -19,10 +19,55 @@ test.describe('InputChip', () => {
     test.describe('Examples', () => {
         test.beforeEach(async ({page}) => tuiGoto(page, DemoRoute.InputChip));
 
+        test('shows keyboard focus on chips after clicking the input', async ({page}) => {
+            const example = new TuiDocumentationPagePO(page).getExample('#chips');
+            const textfield = example.locator(TUI_TEXTFIELD_LOCATORS.HOST).first();
+            const {input} = new TuiInputChipEO(example);
+            const chips = textfield.locator('tui-input-chip');
+            const focusVisible = page.locator(':focus-visible');
+            const middle = chips.filter({hasText: 'love'});
+            const last = chips.filter({hasText: 'Angular'});
+
+            await input.click();
+            await expect(input).toBeFocused();
+
+            await page.keyboard.press('ArrowLeft');
+            await expect(last.and(focusVisible)).toBeFocused();
+
+            await page.keyboard.press('ArrowLeft');
+            await expect(middle.and(focusVisible)).toBeFocused();
+
+            await page.keyboard.press('ArrowRight');
+            await expect(last.and(focusVisible)).toBeFocused();
+
+            await last.getByText('Angular', {exact: true}).click();
+            await expect(input).toBeFocused();
+            await expect(chips.and(focusVisible)).toHaveCount(0);
+        });
+
+        test('horizontal textfield keeps its label and values visible', async ({
+            page,
+        }) => {
+            const doc = new TuiDocumentationPagePO(page);
+            const textfield = doc
+                .getExample('#basic')
+                .locator(TUI_TEXTFIELD_LOCATORS.HOST)
+                .first();
+
+            await expect(textfield).toHaveAttribute('style', /--t-item-height:/);
+            await expect(textfield).toHaveCSS('height', '56px');
+
+            await page.evaluate(() =>
+                document.documentElement.style.setProperty('--t-font-offset', '12'),
+            );
+
+            await expect(textfield).toHaveCSS('height', '86px');
+        });
+
         test('errors / overflow visual state (basic)', async ({page}) => {
             const doc = new TuiDocumentationPagePO(page);
             const basic = doc.getExample('#basic');
-            const chip = new TuiInputChipPO(basic);
+            const chip = new TuiInputChipEO(basic);
 
             await chip.addChip('Very looooooooooooooooooooooooong Text');
 
@@ -37,7 +82,7 @@ test.describe('InputChip', () => {
         test('forbid leading/trailing spaces normalization', async ({page}) => {
             const doc = new TuiDocumentationPagePO(page);
             const basic = doc.getExample('#basic');
-            const chip = new TuiInputChipPO(basic);
+            const chip = new TuiInputChipEO(basic);
 
             await chip.addChip(' taiga ui library ');
 
@@ -49,9 +94,10 @@ test.describe('InputChip', () => {
         }) => {
             const doc = new TuiDocumentationPagePO(page);
             const basic = doc.getExample('#basic');
-            const chip = new TuiInputChipPO(basic);
+            const chip = new TuiInputChipEO(basic);
 
             await chip.cleaner.click();
+            await expect(chip.chips).toHaveCount(0);
             await chip.addChip('repo\ttest\tseparator');
 
             await expect.soft(basic).toHaveScreenshot('input-chip-basic-separator.png');
@@ -60,9 +106,10 @@ test.describe('InputChip', () => {
         test('regex separator works when copying values with newline', async ({page}) => {
             const doc = new TuiDocumentationPagePO(page);
             const basic = doc.getExample('#basic');
-            const chip = new TuiInputChipPO(basic);
+            const chip = new TuiInputChipEO(basic);
 
             await chip.cleaner.click();
+            await expect(chip.chips).toHaveCount(0);
             await chip.addChip('repo\ntest\nseparator');
 
             await expect.soft(basic).toHaveScreenshot('input-chip-basic-separator-2.png');
@@ -71,7 +118,7 @@ test.describe('InputChip', () => {
         test('editing disabled chip', async ({page}) => {
             const doc = new TuiDocumentationPagePO(page);
             const example = doc.getExample('#disabled-items');
-            const chip = new TuiInputChipPO(example);
+            const chip = new TuiInputChipEO(example);
 
             await chip.chips.first().dblclick();
 
@@ -113,10 +160,35 @@ test.describe('InputChip', () => {
     });
 
     test.describe('API', () => {
+        test.describe('horizontal mode', () => {
+            for (const [size, height] of [
+                ['s', 32],
+                ['m', 44],
+                ['l', 56],
+            ] as const) {
+                test(`keeps ${size} textfield height with chips`, async ({page}) => {
+                    await tuiGoto(
+                        page,
+                        `${DemoRoute.InputChip}/API?rows=1&tuiTextfieldSize=${size}`,
+                    );
+                    const example = new TuiDocumentationApiPagePO(page).demo;
+                    const inputChip = new TuiInputChipEO(example);
+                    const textfield = example.locator(TUI_TEXTFIELD_LOCATORS.HOST);
+
+                    await expect(textfield).toHaveCSS('height', `${height}px`);
+
+                    await inputChip.input.fill('one,two,three');
+                    await inputChip.input.press('Enter');
+                    await expect(inputChip.chips).toHaveCount(3);
+                    await expect(textfield).toHaveCSS('height', `${height}px`);
+                });
+            }
+        });
+
         test('custom separator', async ({page}) => {
             await tuiGoto(page, `${DemoRoute.InputChip}/API?separator=-`);
             const example = new TuiDocumentationApiPagePO(page).demo;
-            const inputChip = new TuiInputChipPO(example);
+            const inputChip = new TuiInputChipEO(example);
 
             await inputChip.input.fill('123-456-789');
             await inputChip.input.blur();
@@ -130,7 +202,7 @@ test.describe('InputChip', () => {
         test('custom separator splits edited chip', async ({page}) => {
             await tuiGoto(page, `${DemoRoute.InputChip}/API?separator=-`);
             const example = new TuiDocumentationApiPagePO(page).demo;
-            const inputChip = new TuiInputChipPO(example);
+            const inputChip = new TuiInputChipEO(example);
 
             await inputChip.input.fill('111-222-333');
             await inputChip.input.blur();
@@ -155,7 +227,7 @@ test.describe('InputChip', () => {
         test('unique false', async ({page}) => {
             await tuiGoto(page, `${DemoRoute.InputChip}/API?unique=false`);
             const example = new TuiDocumentationApiPagePO(page).demo;
-            const inputChip = new TuiInputChipPO(example);
+            const inputChip = new TuiInputChipEO(example);
 
             await inputChip.input.fill('123,123,123');
             await inputChip.input.blur();
@@ -169,7 +241,7 @@ test.describe('InputChip', () => {
         test('unique true', async ({page}) => {
             await tuiGoto(page, `${DemoRoute.InputChip}/API?unique=true`);
             const example = new TuiDocumentationApiPagePO(page).demo;
-            const inputChip = new TuiInputChipPO(example);
+            const inputChip = new TuiInputChipEO(example);
 
             await inputChip.input.fill('123,123,123');
             await inputChip.input.blur();
@@ -184,7 +256,7 @@ test.describe('InputChip', () => {
             await tuiGoto(page, `${DemoRoute.InputChip}/API`);
 
             const api = new TuiDocumentationApiPagePO(page);
-            const inputChip = new TuiInputChipPO(api.demo);
+            const inputChip = new TuiInputChipEO(api.demo);
             const toggle = await api.getToggle(api.getRow('disabled'));
 
             await inputChip.input.fill('1,2,3');
@@ -200,7 +272,7 @@ test.describe('InputChip', () => {
             await tuiGoto(page, `${DemoRoute.InputChip}/API`);
             const apiPage = new TuiDocumentationApiPagePO(page);
             const example = apiPage.demo;
-            const inputChip = new TuiInputChipPO(example);
+            const inputChip = new TuiInputChipEO(example);
 
             await inputChip.input.fill('123');
             await inputChip.input.blur();
@@ -217,7 +289,7 @@ test.describe('InputChip', () => {
         test('chip cleaner', async ({page}) => {
             await tuiGoto(page, `${DemoRoute.InputChip}/API`);
             const example = new TuiDocumentationApiPagePO(page).demo;
-            const inputChip = new TuiInputChipPO(example);
+            const inputChip = new TuiInputChipEO(example);
 
             await inputChip.input.fill('123,456,789');
             await inputChip.input.blur();
@@ -235,7 +307,7 @@ test.describe('InputChip', () => {
         test('textfield cleaner', async ({page}) => {
             await tuiGoto(page, `${DemoRoute.InputChip}/API`);
             const example = new TuiDocumentationApiPagePO(page).demo;
-            const inputChip = new TuiInputChipPO(example);
+            const inputChip = new TuiInputChipEO(example);
 
             await inputChip.input.fill('123,456,789');
             await inputChip.input.blur();
@@ -251,7 +323,7 @@ test.describe('InputChip', () => {
 
         test.describe('updateOn=submit', () => {
             let api!: TuiDocumentationApiPagePO;
-            let inputChip!: TuiInputChipPO;
+            let inputChip!: TuiInputChipEO;
             let submit!: Locator;
 
             test.beforeEach(async ({page}) => {
@@ -261,7 +333,7 @@ test.describe('InputChip', () => {
                 );
 
                 api = new TuiDocumentationApiPagePO(page);
-                inputChip = new TuiInputChipPO(api.demo);
+                inputChip = new TuiInputChipEO(api.demo);
                 submit = api.submitFormControlButton;
             });
 
@@ -337,7 +409,7 @@ test.describe('InputChip', () => {
 
         test.describe('dropdown', () => {
             test('any value', async () => {
-                const multiselect = new TuiMultiSelectPO(example);
+                const multiselect = new TuiMultiSelectEO(example);
 
                 await multiselect.input.fill('eric');
                 await expect(multiselect.dropdown).toBeAttached();
@@ -353,7 +425,7 @@ test.describe('InputChip', () => {
                         'Only allowing items from the list and hiding values when not focused behind a custom content',
                 });
 
-                const multiselect = new TuiMultiSelectPO(block);
+                const multiselect = new TuiMultiSelectEO(block);
 
                 await multiselect.input.fill('eric');
                 await expect(multiselect.dropdown).toBeAttached();
@@ -371,7 +443,7 @@ test.describe('InputChip', () => {
                         'Only allowing items from the list and hiding values when not focused behind a custom content',
                 });
 
-                const multiselect = new TuiMultiSelectPO(block);
+                const multiselect = new TuiMultiSelectEO(block);
 
                 await multiselect.input.fill('eric');
                 await expect(multiselect.dropdown).toBeAttached();
@@ -392,7 +464,7 @@ test.describe('InputChip', () => {
                         'Using checkboxes in the dropdown and making the textfield non-writable',
                 });
 
-                const multiselect = new TuiMultiSelectPO(block);
+                const multiselect = new TuiMultiSelectEO(block);
 
                 await block.locator(TUI_TEXTFIELD_LOCATORS.HOST).click();
                 await expect(multiselect.dropdown).toBeAttached();
@@ -413,7 +485,7 @@ test.describe('InputChip', () => {
                         'Using checkboxes in the dropdown and making the textfield non-writable',
                 });
 
-                const multiselect = new TuiMultiSelectPO(block);
+                const multiselect = new TuiMultiSelectEO(block);
 
                 await block.locator('tui-textfield').click();
                 await expect(multiselect.dropdown).toBeAttached();
@@ -433,7 +505,7 @@ test.describe('InputChip', () => {
                     .locator(TUI_LABEL_LOCATORS.HOST)
                     .filter({hasText: 'Working with objects'});
 
-                const multiselect = new TuiMultiSelectPO(block);
+                const multiselect = new TuiMultiSelectEO(block);
 
                 await example.scrollIntoViewIfNeeded();
                 await block.locator(TUI_TEXTFIELD_LOCATORS.HOST).click();
@@ -463,7 +535,7 @@ test.describe('InputChip', () => {
                     .locator(TUI_LABEL_LOCATORS.HOST)
                     .filter({hasText: 'Working with objects'});
 
-                const multiselect = new TuiMultiSelectPO(block);
+                const multiselect = new TuiMultiSelectEO(block);
 
                 const checked = multiselect.dropdown.locator(
                     'input[type="checkbox"]:checked',

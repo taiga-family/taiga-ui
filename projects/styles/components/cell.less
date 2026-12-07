@@ -1,11 +1,14 @@
 @import '@taiga-ui/styles/utils';
 
+:where([tuiCell]&) {
+    .button-clear();
+}
+
 [tuiCell]:where(*&) {
     --t-pad: 0.125rem 1rem;
     --t-radius: var(--tui-radius-s);
 
     .transition(~'background');
-    .button-clear();
 
     position: relative;
     display: flex;
@@ -143,8 +146,8 @@
         }
 
         &[data-height='compact'] {
-            --t-block-size: calc(var(--tui-height-s) - 0.25rem);
-            --t-pad: 0 1rem;
+            --t-block-size: calc(var(--tui-height-s) - 0.625rem);
+            --t-pad: 0.1875rem 1rem;
         }
 
         [tuiTitle] {
@@ -178,8 +181,8 @@
         }
 
         &[data-height='compact'] {
-            --t-block-size: calc(var(--tui-height-m) - 0.5rem);
-            --t-pad: 0 1rem;
+            --t-block-size: calc(var(--tui-height-m) - 1rem);
+            --t-pad: 0.25rem 1rem;
         }
 
         [tuiTitle] {
@@ -211,8 +214,8 @@
         }
 
         &[data-height='compact'] {
-            --t-block-size: calc(var(--tui-height-l) - 1rem);
-            --t-pad: 0 1rem;
+            --t-block-size: calc(var(--tui-height-l) - 2rem);
+            --t-pad: 0.5rem 1rem;
         }
 
         [tuiAvatar] {
@@ -280,20 +283,10 @@
 }
 
 @media @tui-mouse {
-    a[tuiCell]:where(*&):hover,
-    button[tuiCell]:where(*&):hover,
-    label[tuiCell]:where(*&):hover {
-        &:not(:disabled, [data-state='disabled']) {
-            background: var(--tui-background-neutral-1);
-            cursor: pointer;
-        }
-    }
-
-    label[tuiCell]:where(*&):hover {
-        &:not(:has(input:disabled)) {
-            background: var(--tui-background-neutral-1);
-            cursor: pointer;
-        }
+    :where(:is(a, button, label)[tuiCell]:hover:not(:disabled, [data-state='disabled'])&),
+    :where(label[tuiCell]:hover:not(:has(input:disabled))&) {
+        background: var(--tui-background-neutral-1);
+        cursor: pointer;
     }
 }
 
