@@ -1,0 +1,10 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
+}
+
+span {
+    color: var(--tui-text-negative);
+}
