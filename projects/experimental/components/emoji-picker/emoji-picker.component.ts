@@ -13,8 +13,8 @@ import {
     WaIntersectionObserverDirective,
 } from '@ng-web-apis/intersection-observer';
 import {TUI_DEFAULT_MATCHER} from '@taiga-ui/cdk/constants';
-import {TuiMapperPipe} from '@taiga-ui/cdk/pipes';
-import {tuiGetClosestFocusable} from '@taiga-ui/cdk/utils';
+import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
+import {tuiGetClosestFocusable} from '@taiga-ui/cdk/utils/focus';
 import {TuiButton} from '@taiga-ui/core/components/button';
 import {TuiDropdown, type TuiDropdownDirective} from '@taiga-ui/core/portals/dropdown';
 import {TUI_TEXTFIELD_VALUE} from '@taiga-ui/core/tokens';

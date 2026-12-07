@@ -1,7 +1,7 @@
 import {type Signal, signal} from '@angular/core';
 import {type TuiStringHandler} from '@taiga-ui/cdk/types';
-import {tuiIsNumber} from '@taiga-ui/cdk/utils';
 import {tuiCreateOptions} from '@taiga-ui/cdk/utils/di';
+import {tuiIsNumber} from '@taiga-ui/cdk/utils/miscellaneous';
 import {type PolymorpheusContent} from '@taiga-ui/polymorpheus';
 
 const ICONS = [
