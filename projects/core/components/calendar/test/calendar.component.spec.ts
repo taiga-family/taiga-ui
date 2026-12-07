@@ -1,14 +1,20 @@
 import {type HarnessLoader} from '@angular/cdk/testing';
 import {TestbedHarnessEnvironment} from '@angular/cdk/testing/testbed';
-import {ChangeDetectionStrategy, Component, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, Directive, viewChild} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {TuiDay, TuiMonth} from '@taiga-ui/cdk';
-import {provideTaiga, TuiCalendar} from '@taiga-ui/core';
+import {provideTaiga, TuiCalendar, TuiWithItemsHandlers} from '@taiga-ui/core';
 import {TuiCalendarHarness} from '@taiga-ui/testing';
+
+@Directive({
+    selector: '[handlers]',
+    hostDirectives: [TuiWithItemsHandlers],
+})
+class Handlers {}
 
 describe('Calendar', () => {
     @Component({
-        imports: [TuiCalendar],
+        imports: [Handlers, TuiCalendar],
         template: `
             <tui-calendar
                 [value]="value"
@@ -31,6 +37,15 @@ describe('Calendar', () => {
                 id="year-view"
                 initialView="year"
             />
+            <div
+                handlers
+                [disabledItemHandler]="dayHandler"
+            >
+                <tui-calendar
+                    id="disabled-handler-case"
+                    initialView="year"
+                />
+            </div>
         `,
         changeDetection: ChangeDetectionStrategy.OnPush,
     })
@@ -44,6 +59,7 @@ describe('Calendar', () => {
         public maxViewedMonth = new TuiDay(2019, 3, 1);
         public dayClick: any = jest.fn();
         public hoveredItemChange: any = jest.fn();
+        public readonly dayHandler = (item: TuiDay): boolean => item.dayOfWeek() > 4;
     }
 
     let fixture: ComponentFixture<Test>;
@@ -106,6 +122,15 @@ describe('Calendar', () => {
         expect(await calendar.primitiveCalendarShown()).toBe(false);
     });
 
+    it('year picker ignores inherited disabledItemHandler typed for days', () => {
+        const el = fixture.nativeElement.querySelector('#disabled-handler-case');
+
+        expect(
+            el.querySelectorAll('[automation-id="tui-calendar-year__cell"]').length,
+        ).toBe(200);
+        expect(el.querySelectorAll('.t-cell_disabled').length).toBe(0);
+    });
+
     it('onPaginationYearClick shows primitive year picker component', async () => {
         const calendar = await loader.getHarness(TuiCalendarHarness);
 
@@ -157,6 +182,18 @@ describe('Calendar', () => {
         component.onDayClick(day);
 
         expect(valueOnDayClick).toBe(day);
+    });
+
+    it('does not emit day click when value change destroys calendar', () => {
+        const day = new TuiDay(2025, 0, 1);
+        const emit = jest.spyOn(component.dayClick, 'emit');
+        const valueChange = jest.fn(() => fixture.destroy());
+
+        component.value.subscribe(valueChange);
+        component.onDayClick(day);
+
+        expect(valueChange).toHaveBeenCalledWith(day);
+        expect(emit).not.toHaveBeenCalled();
     });
 
     it('right button should not toggle after max value', async () => {

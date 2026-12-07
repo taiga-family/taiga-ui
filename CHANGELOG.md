@@ -3,6 +3,64 @@
 All notable changes to this project will be documented in this file. See
 [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.36.0](https://github.com/taiga-family/taiga-ui/compare/v5.35.0...v5.36.0) (2026-12-07)
+
+### 🚀 Features
+
+- **core:** `Cell` update design spec ([#15566](https://github.com/taiga-family/taiga-ui/issues/15566))
+  ([17dd96f](https://github.com/taiga-family/taiga-ui/commit/17dd96f857ac2e7b0829aebdd922f53854e305df))
+- **kit:** `DataListGroupWrapper` with single unlabeled group shows `Select all` checkbox-option
+  ([#15495](https://github.com/taiga-family/taiga-ui/issues/15495))
+  ([b8efc90](https://github.com/taiga-family/taiga-ui/commit/b8efc908d443598594cb442598f442c6887836b0))
+
+### 🐞 Bug Fixes
+
+- **addon-mobile:** `DropdownSheet` no longer closes right away inside a custom portal host
+  ([#15371](https://github.com/taiga-family/taiga-ui/issues/15371))
+  ([7fd8d38](https://github.com/taiga-family/taiga-ui/commit/7fd8d385f31da1c10afccc675247bc84492aebf4))
+- **addon-mobile:** `SheetDialog` fix JIT compilation ([#15550](https://github.com/taiga-family/taiga-ui/issues/15550))
+  ([c148d19](https://github.com/taiga-family/taiga-ui/commit/c148d19c2a872c18fbf7dc7182ddb8e96dbda7a3))
+- **addon-mobile:** let nested gestures take precedence over `PullToRefresh`
+  ([#15545](https://github.com/taiga-family/taiga-ui/issues/15545))
+  ([41c30ea](https://github.com/taiga-family/taiga-ui/commit/41c30ead97742fc5bcf81ff69e0b98f144d31afa))
+- **addon-table:** preserve items when reordering with keyboard
+  ([#15449](https://github.com/taiga-family/taiga-ui/issues/15449))
+  ([9d3e64a](https://github.com/taiga-family/taiga-ui/commit/9d3e64a86ac4690c0ed75b04009791453892f9c9))
+- **cdk:** `NativeValidator` keeps existing `aria-describedby` ids
+  ([#15560](https://github.com/taiga-family/taiga-ui/issues/15560))
+  ([926cd41](https://github.com/taiga-family/taiga-ui/commit/926cd41afe2eb73a6fb6e81bd3c69e80066e40f9))
+- **cdk:** skip patching `removeChild` during SSR ([#15574](https://github.com/taiga-family/taiga-ui/issues/15574))
+  ([b19d825](https://github.com/taiga-family/taiga-ui/commit/b19d825a3860de52e74f4958ddc3f4fcbb6dda0a))
+- **core:** `Calendar` year picker ignores inherited `disabledItemHandler`
+  ([#15563](https://github.com/taiga-family/taiga-ui/issues/15563))
+  ([60d1084](https://github.com/taiga-family/taiga-ui/commit/60d10846b41481caf4c1480bbe078fef1bf20207))
+- **core:** `Carousel` update scroll on index manual change
+  ([#15551](https://github.com/taiga-family/taiga-ui/issues/15551))
+  ([916b484](https://github.com/taiga-family/taiga-ui/commit/916b4846f01ab3244c0a668f6b554b5a2f5bc188))
+- **core:** `Textfield` fix dropdown opening on touchstart
+  ([#15559](https://github.com/taiga-family/taiga-ui/issues/15559))
+  ([ff8d1f1](https://github.com/taiga-family/taiga-ui/commit/ff8d1f1df4bc72bb9a09a1d8b2d5995540a76120))
+- **core:** prevent calendar day click emit after destroy
+  ([#15565](https://github.com/taiga-family/taiga-ui/issues/15565))
+  ([7157cff](https://github.com/taiga-family/taiga-ui/commit/7157cff973ed7021756c8f33f5d4f33d50546bdc))
+- **core:** stop word range at the selection boundary ([#15456](https://github.com/taiga-family/taiga-ui/issues/15456))
+  ([cebc71e](https://github.com/taiga-family/taiga-ui/commit/cebc71e8dfd4da2694e40702a7e4b96e881bf80d))
+- **i18n:** correct Korean mistranslations ([#15576](https://github.com/taiga-family/taiga-ui/issues/15576))
+  ([5bb9900](https://github.com/taiga-family/taiga-ui/commit/5bb99001ce37a2e95e9febbbd600e9d6802f84d1))
+- **kit:** `InputDate` adjust visible month to limits when dropdown opens
+  ([#15552](https://github.com/taiga-family/taiga-ui/issues/15552))
+  ([195d6cc](https://github.com/taiga-family/taiga-ui/commit/195d6cc1a0c4814b349d6a1d1757266041103c2d))
+- **kit:** `InputDate` fix focus loss on date pick ([#15541](https://github.com/taiga-family/taiga-ui/issues/15541))
+  ([1e0be1c](https://github.com/taiga-family/taiga-ui/commit/1e0be1c33f064e1af9346c7d256b8cb459f3c362))
+- **kit:** clip file previews to rounded corners in Safari
+  ([#15546](https://github.com/taiga-family/taiga-ui/issues/15546))
+  ([e7c838d](https://github.com/taiga-family/taiga-ui/commit/e7c838d62e8802d04e74141dc7328cd52b7ebda6))
+- **kit:** keep the InputNumber end icon inside the field
+  ([#15522](https://github.com/taiga-family/taiga-ui/issues/15522))
+  ([2d5e514](https://github.com/taiga-family/taiga-ui/commit/2d5e514a934e996acad7fb69d1bc8a3452c7b386))
+- **layout:** `InputSearch` fix destroy cleanup ([#15557](https://github.com/taiga-family/taiga-ui/issues/15557))
+  ([4a0f794](https://github.com/taiga-family/taiga-ui/commit/4a0f794ea8e11da8ecdc35b362a1893a84ef0063))
+
 ## [5.35.0](https://github.com/taiga-family/taiga-ui/compare/v5.34.1...v5.35.0) (2026-11-30)
 
 ### 🐞 Bug Fixes

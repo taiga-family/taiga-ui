@@ -16,6 +16,8 @@ export class TuiVisualViewport {
         .subscribe(({offsetLeft, offsetTop, height, width, scale}) => {
             this.minInnerHeight = Math.min(this.minInnerHeight, this.w.innerHeight);
 
+            this.style.setProperty('--tui-portrait-height', tuiPx(this.w.screen.height));
+            this.style.setProperty('--tui-landscape-height', tuiPx(this.w.screen.width));
             this.style.setProperty('--tui-viewport-x', tuiPx(offsetLeft));
             this.style.setProperty('--tui-viewport-y', tuiPx(offsetTop));
             this.style.setProperty('--tui-viewport-height', tuiPx(height));

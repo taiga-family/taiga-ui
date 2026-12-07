@@ -4,19 +4,10 @@
     type="components"
 >
     <ng-template pageTab>
-        <div
-            appearance="negative"
-            tuiNotification
-        >
-            <div tuiTitle>
-                Work in progress, do not use!
-                <div tuiSubtitle>There are known issues in Safari, as always</div>
-            </div>
-        </div>
-        <p>
+        <div>
             A component for spinning wheels or other infinitely scrollable containers, not to be confused with virtual
             scrolling which typically has ends.
-        </p>
+        </div>
         @for (example of ['Basic', 'Scroll snapping']; track example) {
             <tui-doc-example
                 [component]="$index + 1 | tuiComponent"
