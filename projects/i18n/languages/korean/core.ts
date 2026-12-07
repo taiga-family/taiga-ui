@@ -20,7 +20,7 @@ export const TUI_KOREAN_LANGUAGE_CORE: TuiLanguageCore = {
     close: '닫기',
     back: '뒤로',
     clear: '필드 지우기',
-    nothingFoundMessage: '검색 결과가 없습니다',
+    nothingFoundMessage: '해당하는 항목이 없습니다',
     defaultErrorMessage: '값이 잘못되었습니다',
     spinTexts: ['이전', '다음'],
     shortWeekDays: ['월', '화', '수', '목', '금', '토', '일'],
