@@ -2,6 +2,10 @@ import {type Page} from '@playwright/test';
 
 const DEFAULT_MOCKS = [
     {
+        patterns: [/\/assets\/images\/party-parrot\.gif(?:\?.*)?$/],
+        mockImage: `${__dirname}/../stubs/party-parrot.png`,
+    },
+    {
         patterns: [
             /.*avatar.jpg/,
             /.*avatars.githubusercontent.com.*/,

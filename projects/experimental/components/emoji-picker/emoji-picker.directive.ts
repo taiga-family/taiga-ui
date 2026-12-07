@@ -55,7 +55,7 @@ export class TuiEmojiPickerDirective {
         const sibling = vertical > 0 ? 'nextElementSibling' : 'previousElementSibling';
         let group = this.el.parentElement?.[sibling];
 
-        while (group && !group.lastElementChild?.childElementCount) {
+        while (group?.matches('fieldset') && !group.lastElementChild?.childElementCount) {
             group = group[sibling];
         }
 
