@@ -1,0 +1,40 @@
+<button
+    tuiButton
+    tuiDropdown
+    tuiDropdownAuto
+    type="button"
+>
+    Show picker
+    <tui-emoji-picker
+        *tuiDropdown="let close"
+        waIntersectionRootMargin="-100px 0px 0px 0px"
+        (emoji)="alerts.open($event.unicode).subscribe(); close()"
+    >
+        <header>
+            <tui-tabs
+                size="m"
+                [activeItemIndex]="index()"
+            >
+                @for (icon of icons; track $index) {
+                    <button
+                        tuiTab
+                        (click.stop)="scrollTo($index)"
+                    >
+                        <tui-icon [icon]="icon" />
+                        {{ groups()?.[$index] }}
+                    </button>
+                }
+            </tui-tabs>
+            <tui-textfield
+                iconStart="@tui.search"
+                tuiTextfieldSize="m"
+            >
+                <input
+                    placeholder="Search emoji"
+                    tuiInput
+                    [(ngModel)]="value"
+                />
+            </tui-textfield>
+        </header>
+    </tui-emoji-picker>
+</button>

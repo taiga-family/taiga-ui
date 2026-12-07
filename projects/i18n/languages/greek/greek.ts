@@ -10,6 +10,18 @@ import {TUI_GREEK_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_GREEK_LANGUAGE: TuiLanguage = {
     name: 'greek',
+    emojiGroups: [
+        'Φατσούλες και συναισθήματα',
+        'Άνθρωποι και σώμα',
+        'Στοιχεία',
+        'Ζώα και φύση',
+        'Φαγητό και ποτό',
+        'Ταξίδια και μέρη',
+        'Δραστηριότητες',
+        'Αντικείμενα',
+        'Σύμβολα',
+        'Σημαίες',
+    ],
     ...TUI_GREEK_LANGUAGE_CORE,
     ...TUI_GREEK_LANGUAGE_KIT,
     ...TUI_GREEK_LANGUAGE_ADDON_TABLE,

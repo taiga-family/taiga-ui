@@ -1,0 +1,50 @@
+<ng-content />
+@for (group of groups(); track $index; let first = $first) {
+    @if (grouped().get(group)?.length ?? 0; as length) {
+        <fieldset
+            class="t-group"
+            [class.t-group_visible]="isVisible($index)"
+            (waIntersectionObservee)="onIntersection(group, !!$event[0]?.isIntersecting)"
+        >
+            <legend class="t-label">
+                <ng-container *polymorpheusOutlet="group as label">
+                    {{ labels()?.[label] ?? label }}
+                </ng-container>
+            </legend>
+            <div
+                class="t-wrapper"
+                [tuiEmojiPicker]="length"
+            >
+                @if (isVisible($index)) {
+                    @for (item of grouped().get(group); track $index) {
+                        <button
+                            #dropdown="tuiDropdown"
+                            appearance="flat"
+                            size="s"
+                            tuiDropdown
+                            tuiDropdownContext
+                            tuiIconButton
+                            type="button"
+                            class="t-button"
+                            [class.t-button_dropdown]="item.skins?.length"
+                            [iconStart]="getIcon(item.unicode)"
+                            [tabIndex]="first && $first ? 0 : -1"
+                            (click)="emoji.emit(item)"
+                            (keydown.arrowDown)="onKeydown($event, dropdown)"
+                        >
+                            {{ item.label }}
+                            @if (item.skins?.length; as length) {
+                                <tui-emoji-picker
+                                    *tuiDropdown="let close"
+                                    [emojis]="item | tuiMapper: toSkins : item.label"
+                                    [style.min-inline-size.rem]="length * 2"
+                                    (emoji)="emoji.emit($event); close()"
+                                />
+                            }
+                        </button>
+                    }
+                }
+            </div>
+        </fieldset>
+    }
+}

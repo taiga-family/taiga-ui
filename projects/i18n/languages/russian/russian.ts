@@ -10,6 +10,18 @@ import {TUI_RUSSIAN_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_RUSSIAN_LANGUAGE: TuiLanguage = {
     name: 'russian',
+    emojiGroups: [
+        'Смайлики и эмоции',
+        'Люди и тело',
+        'Компонент',
+        'Животные и природа',
+        'Еда и напитки',
+        'Путешествия и местности',
+        'Занятия',
+        'Предметы',
+        'Символы',
+        'Флаги',
+    ],
     ...TUI_RUSSIAN_LANGUAGE_CORE,
     ...TUI_RUSSIAN_LANGUAGE_KIT,
     ...TUI_RUSSIAN_LANGUAGE_ADDON_COMMERCE,

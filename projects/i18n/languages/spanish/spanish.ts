@@ -10,6 +10,18 @@ import {TUI_SPANISH_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_SPANISH_LANGUAGE: TuiLanguage = {
     name: 'spanish',
+    emojiGroups: [
+        'Emoticonos y emociones',
+        'Personas y cuerpo',
+        'Componentes',
+        'Animales y naturaleza',
+        'Comida y bebida',
+        'Viajes y lugares',
+        'Actividades',
+        'Objetos',
+        'Símbolos',
+        'Banderas',
+    ],
     ...TUI_SPANISH_LANGUAGE_CORE,
     ...TUI_SPANISH_LANGUAGE_KIT,
     ...TUI_SPANISH_LANGUAGE_ADDON_TABLE,

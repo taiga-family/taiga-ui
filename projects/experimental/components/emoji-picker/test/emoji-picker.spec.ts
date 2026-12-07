@@ -1,0 +1,111 @@
+import {type ComponentFixture, TestBed} from '@angular/core/testing';
+import {By} from '@angular/platform-browser';
+import {provideTaiga, TuiRoot} from '@taiga-ui/core';
+import {
+    type TuiEmoji,
+    TuiEmojiPicker,
+    TuiEmojiPickerDirective,
+} from '@taiga-ui/experimental';
+
+describe('EmojiPicker', () => {
+    let fixture: ComponentFixture<TuiEmojiPicker>;
+
+    const first = Array.from({length: 5}, (_, index) => ({
+        group: 'First',
+        label: String(index),
+        unicode: String(index),
+    }));
+
+    const second = first.slice(0, 3).map((item) => ({...item, group: 'Second'}));
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({providers: [provideTaiga()]});
+        TestBed.createComponent(TuiRoot).detectChanges();
+        fixture = TestBed.createComponent(TuiEmojiPicker);
+    });
+
+    function render(emojis: readonly TuiEmoji[]): void {
+        fixture.componentRef.setInput('emojis', emojis);
+        fixture.detectChanges();
+    }
+
+    function intersect(index: number, isIntersecting: boolean): void {
+        const groups = fixture.debugElement.queryAll(By.css('fieldset'));
+
+        groups[index]?.triggerEventHandler('waIntersectionObservee', [{isIntersecting}]);
+        fixture.detectChanges();
+    }
+
+    it('keeps group order, skips components and places ungrouped items last', () => {
+        render([
+            {unicode: 'A', label: 'Other'},
+            ...second,
+            {unicode: 'B', label: 'Component', group: 2},
+            {unicode: '😀', label: 'Smile', group: 0},
+            ...first,
+        ]);
+
+        expect(
+            fixture.debugElement
+                .queryAll(By.css('legend'))
+                .map(({nativeElement}) => nativeElement.textContent.trim()),
+        ).toEqual(['Second', 'Smileys & Emotion', 'First', '']);
+    });
+
+    it('renders adjacent groups while reporting only observed visibility', () => {
+        render([...first, ...second, {unicode: 'A', label: 'Other', group: 'Third'}]);
+        intersect(0, true);
+
+        const visible = fixture.componentInstance.visible();
+
+        expect(visible.get('First')).toBe(true);
+        expect(fixture.debugElement.queryAll(By.css('button'))).toHaveLength(8);
+        intersect(0, false);
+        expect(fixture.componentInstance.visible().get('First')).toBe(false);
+        expect(visible.get('First')).toBe(true);
+        expect(fixture.debugElement.queryAll(By.css('button'))).toHaveLength(0);
+    });
+
+    it('emits the selected item', () => {
+        const selected: TuiEmoji[] = [];
+
+        fixture.componentInstance.emoji.subscribe((item) => selected.push(item));
+        render(first);
+        intersect(0, true);
+        fixture.debugElement.query(By.css('button')).nativeElement.click();
+
+        expect(selected).toEqual([first[0]]);
+    });
+
+    it('preserves the column across groups and clamps to the last button of a short row', () => {
+        render([...first, ...second]);
+        intersect(0, true);
+
+        const buttons = fixture.debugElement.queryAll(By.css('button'));
+        const grids = fixture.debugElement.queryAll(
+            By.directive(TuiEmojiPickerDirective),
+        );
+
+        for (const grid of grids) {
+            grid.triggerEventHandler('resize', [{contentRect: {width: 96, height: 32}}]);
+        }
+
+        fixture.detectChanges();
+
+        const press = (key: string): void => {
+            document.activeElement?.dispatchEvent(
+                new KeyboardEvent('keydown', {key, bubbles: true}),
+            );
+        };
+
+        buttons[2]?.nativeElement.focus();
+        press('ArrowRight');
+        expect(document.activeElement).toBe(buttons[2]?.nativeElement);
+        press('ArrowDown');
+        expect(document.activeElement).toBe(buttons[4]?.nativeElement);
+        press('ArrowDown');
+        expect(document.activeElement).toBe(buttons[6]?.nativeElement);
+        press('ArrowUp');
+        expect(document.activeElement).toBe(buttons[4]?.nativeElement);
+    });
+});

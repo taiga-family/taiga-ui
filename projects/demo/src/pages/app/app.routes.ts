@@ -348,6 +348,11 @@ export const ROUTES: Routes = [
         title: 'Drawer',
     }),
     route({
+        path: DemoRoute.EmojiPicker,
+        loadComponent: async () => import('../components/emoji-picker'),
+        title: 'EmojiPicker',
+    }),
+    route({
         path: DemoRoute.Error,
         loadComponent: async () => import('../components/error'),
         title: 'Error',

@@ -10,6 +10,18 @@ import {TUI_VIETNAMESE_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_VIETNAMESE_LANGUAGE: TuiLanguage = {
     name: 'vietnamese',
+    emojiGroups: [
+        'Mặt cười & cảm xúc',
+        'Người & cơ thể',
+        'Thành phần',
+        'Động vật & thiên nhiên',
+        'Thức ăn & đồ uống',
+        'Du lịch & địa điểm',
+        'Hoạt động',
+        'Đồ vật',
+        'Ký hiệu',
+        'Cờ',
+    ],
     ...TUI_VIETNAMESE_LANGUAGE_CORE,
     ...TUI_VIETNAMESE_LANGUAGE_KIT,
     ...TUI_VIETNAMESE_LANGUAGE_ADDON_TABLE,

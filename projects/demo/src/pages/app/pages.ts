@@ -581,6 +581,12 @@ export const pages: DocRoutePages = [
     },
     {
         section: 'Components',
+        title: 'EmojiPicker',
+        keywords: 'emoji, picker',
+        route: DemoRoute.EmojiPicker,
+    },
+    {
+        section: 'Components',
         title: 'Compass',
         keywords: 'compass, user, point, dot, карта, точка',
         route: DemoRoute.Compass,
