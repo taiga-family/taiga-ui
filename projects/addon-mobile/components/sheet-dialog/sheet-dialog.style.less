@@ -152,6 +152,10 @@
     }
 }
 
+* ::ng-deep > ng-component {
+    border-radius: inherit;
+}
+
 * ::ng-deep,
 * ::ng-deep > [tuiSlides] > *,
 * ::ng-deep > ng-component,
@@ -176,7 +180,7 @@
     }
 }
 
-:host-context(.tui-liquid-glass) {
+:host-context([data-platform='ios'].tui-liquid-glass) {
     border-radius: 2.25rem 2.25rem 0 0;
 
     &._bar {
