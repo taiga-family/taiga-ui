@@ -723,3 +723,50 @@ export default class Example {
         this.items.find((item) => item.nickname === value)?.name ?? '';
 }
 ```
+
+#### Select all
+
+Pass an empty array with `[labels]="[]"` and wrap the single group in an outer array with `[items]="[items]"` to provide a checkbox for selecting the entire group.
+
+**Template:**
+```html
+<tui-textfield multi tuiChevron tuiDropdownMobile >
+<input placeholder="Select fruits" tuiInputChip tuiSelectLike [formControl]="control" />
+<tui-data-list-wrapper *tuiDropdown tuiMultiSelectGroup [items]="[items]" [labels]="[]" />
+</tui-textfield>
+```
+
+**TypeScript:**
+```ts
+import {Component} from '@angular/core';
+import {FormControl, ReactiveFormsModule} from '@angular/forms';
+import {changeDetection} from '@demo/emulate/change-detection';
+import {encapsulation} from '@demo/emulate/encapsulation';
+import {TuiDropdownMobile} from '@taiga-ui/addon-mobile';
+import {TuiSelectLike} from '@taiga-ui/core';
+import {
+    TuiChevron,
+    TuiDataListWrapper,
+    TuiInputChip,
+    TuiMultiSelect,
+} from '@taiga-ui/kit';
+
+@Component({
+    imports: [
+        ReactiveFormsModule,
+        TuiChevron,
+        TuiDataListWrapper,
+        TuiDropdownMobile,
+        TuiInputChip,
+        TuiMultiSelect,
+        TuiSelectLike,
+    ],
+    templateUrl: './index.html',
+    encapsulation,
+    changeDetection,
+})
+export default class Example {
+    protected readonly items = ['Apple', 'Banana', 'Orange'];
+    protected readonly control = new FormControl<string[]>([], {nonNullable: true});
+}
+```

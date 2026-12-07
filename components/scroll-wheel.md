@@ -3,7 +3,7 @@
 - **Package**: `EXPERIMENTAL`
 - **Type**: components
 
-Work in progress, do not use! There are known issues in Safari, as always A component for spinning wheels or other infinitely scrollable containers, not to be confused with virtual scrolling which typically has ends.
+A component for spinning wheels or other infinitely scrollable containers, not to be confused with virtual scrolling which typically has ends.
 
 ### API - Inputs
 

@@ -141,7 +141,7 @@
 - [Range](https://taiga-ui.dev/components/range.md) — A two-thumb slider for selecting a range of values
 - [Rating](https://taiga-ui.dev/components/rating.md)
 - [Reorder](https://taiga-ui.dev/components/reorder.md) — Component to change order of elements in an array
-- [Scroll Wheel](https://taiga-ui.dev/components/scroll-wheel.md) — Work in progress, do not use! There are known issues in Safari, as always A component for spinning wheels or other infinitely scrollable containers, not to be confused with virtual scrolling which typically has ends.
+- [Scroll Wheel](https://taiga-ui.dev/components/scroll-wheel.md) — A component for spinning wheels or other infinitely scrollable containers, not to be confused with virtual scrolling which typically has ends.
 - [Scrollbar](https://taiga-ui.dev/components/scrollbar.md) — `Scrollbar` implements a custom scrollbar in Taiga UI style. Native scrollbar is hidden to keep native platform scroll experience Use `TUI_SCROLL_REF` token to get a scrollable container. For example, when working with virtual scroll.
 - [Search](https://taiga-ui.dev/components/search.md) — A wrapping component for search or filtering the table
 - [Search Bar](https://taiga-ui.dev/components/search-bar.md) — `TuiSearchBar` is a mobile search field. Put `tuiSearchBar` on any element — semantically that is `<search>` — project a native `<input tuiSearchBar>` into it and a `<button tuiButtonX>` next to it. The searchbar only lays them out per platform: on iOS the button sits to the right of the field, on Android it moves inside the field on the leading side and turns into a back arrow.
