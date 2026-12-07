@@ -39,14 +39,14 @@ class TreeLoader implements TuiTreeLoader<Item> {
 @Component({
     imports: [AsyncPipe, TuiLoader, TuiTree],
     templateUrl: './index.html',
-    styleUrl: './index.less',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
     providers: [
         TuiTreeService,
         {
             provide: TUI_TREE_START,
-            useValue: {text: 'Topmost'},
+            useValue: {text: 'Topmost', children: true},
         },
         {
             provide: TUI_TREE_LOADER,

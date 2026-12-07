@@ -26,10 +26,7 @@
 
     <ng-template pageTab>
         <div [style.max-width.rem]="20">
-            <tui-textfield
-                tuiTextfieldSize="m"
-                class="tui-space_bottom-4"
-            >
+            <tui-textfield tuiTextfieldSize="m">
                 <input
                     tuiInputNumber
                     [formControl]="control"
@@ -47,6 +44,7 @@
                                   decimalMode: numberFormatDoc.decimalMode(),
                                   rounding: numberFormatDoc.rounding(),
                                   thousandSeparator: numberFormatDoc.thousandSeparator(),
+                                  thousandSeparatorPattern: numberFormatDoc.thousandSeparatorPattern(),
                                   decimalSeparator: numberFormatDoc.decimalSeparator(),
                               }
                 }}

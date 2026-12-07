@@ -1,12 +1,14 @@
 import {
-    type AfterViewInit,
+    afterNextRender,
     ChangeDetectionStrategy,
     Component,
     ElementRef,
     inject,
+    viewChild,
     viewChildren,
 } from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {WaResizeObserver} from '@ng-web-apis/resize-observer';
 import {TUI_TRUE_HANDLER} from '@taiga-ui/cdk/constants';
 import {TuiAnimated} from '@taiga-ui/cdk/directives/animated';
 import {tuiCloseWatcher, tuiZonefull} from '@taiga-ui/cdk/observables';
@@ -18,39 +20,49 @@ import {TUI_DIALOGS_CLOSE} from '@taiga-ui/core/portals/dialog';
 import {injectContext, PolymorpheusOutlet} from '@taiga-ui/polymorpheus';
 import {exhaustMap, filter, isObservable, map, merge, of, Subject, take} from 'rxjs';
 
-import {type TuiSheetDialogOptions} from './sheet-dialog.options';
+import {
+    type TuiSheetDialogContext,
+    type TuiSheetDialogOptions,
+} from './sheet-dialog.options';
+import {TuiSheetDialogClose} from './sheet-dialog-close.directive';
 
 const REQUIRED_ERROR = new Error(ngDevMode ? 'Required dialog was dismissed' : '');
 
 @Component({
     selector: 'tui-sheet-dialog',
-    imports: [PolymorpheusOutlet, TuiButton],
+    imports: [PolymorpheusOutlet, TuiButton, WaResizeObserver],
     templateUrl: './sheet-dialog.template.html',
     styleUrl: './sheet-dialog.style.less',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    hostDirectives: [TuiAnimated, TuiScrollRef],
+    hostDirectives: [
+        TuiAnimated,
+        TuiScrollRef,
+        {directive: TuiSheetDialogClose, outputs: ['tuiSheetDialogClose']},
+    ],
     host: {
         '[attr.data-appearance]': 'context.appearance',
+        '[attr.data-zone-bottom]': '"var(--tui-background-elevation-1)"',
         '[class._bar]': 'context.bar',
         '[class._closeable]': 'context.closable',
         '[style.--tui-offset.px]': 'context.offset',
         '(click.self)': 'close$.next()',
-        '(document:touchcancel.zoneless)': 'onPointerChange(-1)',
-        '(document:touchend.zoneless)': 'onPointerChange(-1)',
-        '(document:touchstart.passive.zoneless)': 'onPointerChange(1)',
-        '(scroll.zoneless)': 'onPointerChange(0)',
+        '(document:touchstart.passive.zoneless)': 'interacted = true',
+        '(tuiSheetDialogClose)': 'close$.next()',
+        '(wheel.passive.zoneless)': 'interacted = true',
     },
 })
-export class TuiSheetDialogComponent<I> implements AfterViewInit {
+export class TuiSheetDialogComponent {
     private readonly stops = viewChildren('stops', {read: ElementRef});
+    private readonly sheet = viewChild('sheet', {read: ElementRef});
     private readonly el = tuiInjectElement();
-    private pointers = 0;
 
-    protected readonly context =
-        injectContext<TuiPortalContext<TuiSheetDialogOptions<I>, any>>();
+    protected readonly context: TuiSheetDialogContext = {
+        ...injectContext<TuiPortalContext<TuiSheetDialogOptions>>(),
+        scrollTo: (index, behavior) => this.scrollTo(index, behavior),
+    };
 
     protected readonly close$ = new Subject<void>();
-
+    protected interacted = false;
     protected readonly $ = merge(
         this.close$,
         tuiCloseWatcher(),
@@ -74,24 +86,19 @@ export class TuiSheetDialogComponent<I> implements AfterViewInit {
         )
         .subscribe(() => this.close());
 
-    public ngAfterViewInit(): void {
-        this.el.scrollTop = this.initial || 0;
+    constructor() {
+        afterNextRender(() => this.onResize());
     }
 
-    protected onPointerChange(delta: number): void {
-        this.pointers = Math.max(this.pointers + delta, 0);
+    public get initial(): number {
+        return this.context.closable ? this.getTop(this.context.initial) : 0;
+    }
 
-        if (!this.pointers && this.el.scrollTop <= 0) {
-            this.close$.next();
+    // Re-pin async content to the initial snap; mandatory scroll-snap jumps to the bottom otherwise.
+    protected onResize(): void {
+        if (!this.interacted) {
+            this.el.scrollTop = this.initial;
         }
-    }
-
-    private get initial(): number | undefined {
-        return this.context.closable
-            ? this.stops()
-                  .map((e) => e.nativeElement.offsetTop - this.context.offset)
-                  .concat(this.el.clientHeight ?? Infinity)[this.context.initial]
-            : 0;
     }
 
     private close(): void {
@@ -100,5 +107,17 @@ export class TuiSheetDialogComponent<I> implements AfterViewInit {
         } else {
             this.context.$implicit.complete();
         }
+    }
+
+    private scrollTo(index: number, behavior: ScrollBehavior = 'smooth'): void {
+        this.interacted = true;
+        this.el.scrollTo({top: this.getTop(index), behavior});
+    }
+
+    private getTop(index: number): number {
+        const tops = this.stops().map(({nativeElement}) => nativeElement.offsetTop);
+        const top = this.sheet()?.nativeElement.offsetTop ?? 0;
+
+        return tops.concat(top)[Math.min(Math.max(index, 0), tops.length)] ?? 0;
     }
 }

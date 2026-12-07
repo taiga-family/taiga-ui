@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TuiControl} from '@taiga-ui/cdk/classes';
+import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {tuiFallbackValueProvider} from '@taiga-ui/cdk/tokens';
 import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
 import {tuiClamp, tuiQuantize} from '@taiga-ui/cdk/utils/math';
@@ -52,8 +53,22 @@ export class TuiRange extends TuiControl<[number, number]> {
 
     protected lastActiveThumb: 'end' | 'start' = 'end';
 
-    public readonly min = input(0);
-    public readonly max = input(100);
+    /**
+     * TODO(v6): check https://github.com/angular/angular/issues/70600 status:
+     * Solved? Drop `[number, number] | undefined` workaround and `transform`
+     */
+    public readonly min = input<number, number | [number, number] | undefined>(0, {
+        transform: (min) => (typeof min === 'number' ? min : 0),
+    });
+
+    /**
+     * TODO(v6): check https://github.com/angular/angular/issues/70600 status:
+     * Solved? Drop `[number, number] | undefined` workaround and `transform`
+     */
+    public readonly max = input<number, number | [number, number] | undefined>(100, {
+        transform: (max) => (typeof max === 'number' ? max : 100),
+    });
+
     public readonly step = input(1);
     public readonly segments = input(1);
     public readonly keySteps = input<TuiKeySteps>();
@@ -108,7 +123,7 @@ export class TuiRange extends TuiControl<[number, number]> {
     }
 
     protected get rtl(): boolean {
-        return this.el.matches('[dir="rtl"] :scope');
+        return this.el.matches(TUI_RTL_SELECTOR);
     }
 
     protected changeByStep(coefficient: number, target: HTMLElement): void {

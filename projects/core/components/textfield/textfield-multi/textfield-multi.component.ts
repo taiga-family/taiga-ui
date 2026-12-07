@@ -17,7 +17,7 @@ import {TUI_DEFAULT_MATCHER, TUI_VERSION} from '@taiga-ui/cdk/constants';
 import {TuiItem} from '@taiga-ui/cdk/directives/item';
 import {tuiZonefree} from '@taiga-ui/cdk/observables';
 import {tuiProvide} from '@taiga-ui/cdk/utils/di';
-import {tuiIsElement} from '@taiga-ui/cdk/utils/dom';
+import {tuiIsElement, tuiIsHTMLElement} from '@taiga-ui/cdk/utils/dom';
 import {tuiArrayToggle, tuiPx} from '@taiga-ui/cdk/utils/miscellaneous';
 import {
     TUI_BUTTON_OPTIONS,
@@ -26,6 +26,7 @@ import {
 import {TuiCell} from '@taiga-ui/core/components/cell';
 import {tuiAsDataListHost} from '@taiga-ui/core/components/data-list';
 import {TuiScrollControls, TuiScrollRef} from '@taiga-ui/core/components/scrollbar';
+import {tuiAppearanceOptionsProvider} from '@taiga-ui/core/directives/appearance';
 import {TuiButtonX, tuiButtonXOptionsProvider} from '@taiga-ui/core/directives/button-x';
 import {TUI_ITEMS_HANDLERS} from '@taiga-ui/core/directives/items-handlers';
 import {tuiFilterByInputOptionsProvider} from '@taiga-ui/core/pipes/filter-by-input';
@@ -49,6 +50,7 @@ import {TUI_TEXTFIELD_ITEM} from './textfield-item.component';
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
+        tuiAppearanceOptionsProvider({appearance: ''}),
         tuiButtonOptionsProvider({size: 'xs', appearance: 'icon'}),
         tuiButtonXOptionsProvider(() => inject(TUI_BUTTON_OPTIONS)),
         tuiAsDataListHost(TuiTextfieldMultiComponent),
@@ -66,6 +68,7 @@ import {TUI_TEXTFIELD_ITEM} from './textfield-item.component';
     host: {
         '[attr.data-state]': 'disabled ? "disabled" : null',
         '[class._empty]': '!items().length',
+        '[class._horizontal]': 'rows() === 1',
         '[style.--t-item-height.px]': 'height()',
         '[style.--t-rows]': 'rows()',
         '(click.prevent)': 'onClick($event.target)',
@@ -108,16 +111,23 @@ export class TuiTextfieldMultiComponent<T> extends TuiTextfieldComponent<T> {
     }
 
     protected onItems(target: HTMLElement): void {
-        this.height.set(target.querySelector('tui-textfield-item')?.clientHeight);
+        this.height.set(
+            target.querySelector('tui-textfield-item')?.clientHeight || undefined,
+        );
     }
 
-    protected onLeft(event: any): void {
+    protected onLeft(event: Event): void {
         if (this.value() || !tuiIsElement(event.currentTarget)) {
             return;
         }
 
         event.preventDefault();
-        event.currentTarget.previousElementSibling?.firstElementChild?.focus();
+
+        const element = event.currentTarget.previousElementSibling?.firstElementChild;
+
+        if (tuiIsHTMLElement(element)) {
+            element.focus({focusVisible: true} as FocusOptions);
+        }
     }
 
     protected focusInput(): void {

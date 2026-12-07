@@ -1,6 +1,6 @@
 import {NgTemplateOutlet} from '@angular/common';
 import {
-    type AfterViewInit,
+    afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
     contentChild,
@@ -17,6 +17,7 @@ import {
     WaIntersectionObserver,
     WaIntersectionObserverDirective,
 } from '@ng-web-apis/intersection-observer';
+import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {TuiItem} from '@taiga-ui/cdk/directives/item';
 import {tuiProvide} from '@taiga-ui/cdk/utils/di';
 import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
@@ -34,7 +35,7 @@ import {debounceTime, fromEvent} from 'rxjs';
     hostDirectives: [WaIntersectionObserverDirective],
     host: {waIntersectionThreshold: '0.5', '[style.max-block-size.px]': 'height()'},
 })
-export class TuiCarouselComponent implements AfterViewInit {
+export class TuiCarouselComponent {
     private readonly el = tuiInjectElement();
     private readonly win = inject(WA_WINDOW);
     private readonly behavior = inject(TUI_REDUCED_MOTION) ? 'auto' : 'smooth';
@@ -48,6 +49,14 @@ export class TuiCarouselComponent implements AfterViewInit {
     public readonly max = input(Infinity);
 
     constructor() {
+        afterRenderEffect({
+            earlyRead: () =>
+                this.index() > this.min() ? this.d * this.el.clientWidth : 0,
+            write: (left) => {
+                this.el.scrollLeft = left();
+            },
+        });
+
         const scrollEnd$ =
             'onscrollend' in this.el
                 ? fromEvent(this.el, 'scrollend')
@@ -60,12 +69,6 @@ export class TuiCarouselComponent implements AfterViewInit {
 
             this.snap();
         });
-    }
-
-    public ngAfterViewInit(): void {
-        if (this.index() > this.min()) {
-            this.el.scrollLeft = this.d * this.el.clientWidth;
-        }
     }
 
     public next(): void {
@@ -89,7 +92,11 @@ export class TuiCarouselComponent implements AfterViewInit {
             requestAnimationFrame(() => {
                 this.el.style.overflow = '';
 
-                if (this.index() > this.min() && this.index() < this.max()) {
+                if (
+                    this.index() > this.min() &&
+                    this.index() < this.max() &&
+                    this.el.scrollLeft !== this.d * this.el.clientWidth
+                ) {
                     this.el.addEventListener('scroll', scroll, {once: true});
                     scroll();
                 }
@@ -104,7 +111,7 @@ export class TuiCarouselComponent implements AfterViewInit {
     }
 
     private get d(): number {
-        return this.el.matches('[dir="rtl"] :scope') ? -1 : 1;
+        return this.el.matches(TUI_RTL_SELECTOR) ? -1 : 1;
     }
 
     private get fallback(): boolean {

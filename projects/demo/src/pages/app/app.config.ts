@@ -14,11 +14,13 @@ import {
     Router,
     type UrlTree,
     withInMemoryScrolling,
+    withViewTransitions,
 } from '@angular/router';
 import {environment} from '@demo/environments/environment';
 import {WA_LOCAL_STORAGE} from '@ng-web-apis/common';
 import {WA_IS_E2E} from '@ng-web-apis/platform';
 import {
+    TUI_DOC_ACTIONS,
     TUI_DOC_CODE_EDITOR,
     TUI_DOC_DEFAULT_TABS,
     TUI_DOC_EXAMPLE_CONTENT_PROCESSOR,
@@ -32,13 +34,15 @@ import {
     TUI_DOC_TITLE,
     TUI_DOC_TYPE_REFERENCE_HANDLER,
     TUI_DOC_URL_STATE_HANDLER,
+    TUI_DOC_VERSION,
+    TUI_EXAMPLE_PRIMARY_FILE_NAME,
     tuiDocExampleOptionsProvider,
     tuiDocIconsProvider,
     type TuiDocSourceCodePathOptions,
     tuiSortPages,
     TuiViewportScroller,
 } from '@taiga-ui/addon-doc';
-import {TUI_FALSE_HANDLER, TUI_PLATFORM} from '@taiga-ui/cdk';
+import {TUI_FALSE_HANDLER, TUI_PLATFORM, TUI_VERSION} from '@taiga-ui/cdk';
 import {
     provideTaiga,
     TUI_DIALOGS_CLOSE,
@@ -46,6 +50,7 @@ import {
     TUI_DROPDOWN_HOVER_OPTIONS,
     TUI_HINT_DEFAULT_OPTIONS,
     TUI_HINT_OPTIONS,
+    TUI_REDUCED_MOTION,
     tuiNotificationOptionsProvider,
 } from '@taiga-ui/core';
 import {TUI_POPOUT_CONFIG} from '@taiga-ui/experimental';
@@ -55,8 +60,9 @@ import {catchError, filter, map, merge, of} from 'rxjs';
 
 import {TUI_PLATFORM_KEY} from '../../components/settings/platform-key';
 import {AuthService} from '../components/dialog/examples/5/service';
-import {SEE_ALSO_GROUPS} from './app.const';
+import {DOC_PAGES_ICONS, SEE_ALSO_GROUPS} from './app.const';
 import {ROUTES} from './app.routes';
+import {PAGE_ACTIONS_CONTENT} from './copy-page/copy-page.component';
 import {LOGO_CONTENT} from './logo/logo.component';
 import {metrikaOptionsProvider} from './metrika/metrika.service';
 import {pages} from './pages';
@@ -73,8 +79,28 @@ export const config: ApplicationConfig = {
                 scrollPositionRestoration: 'enabled',
                 anchorScrolling: 'enabled',
             }),
+            withViewTransitions({
+                skipInitialTransition: true,
+                onViewTransitionCreated: ({transition}) => {
+                    const router = inject(Router);
+                    const targetUrl = router.getCurrentNavigation()?.finalUrl;
+
+                    if (
+                        inject(TUI_REDUCED_MOTION) ||
+                        (targetUrl &&
+                            router.isActive(targetUrl, {
+                                paths: 'exact',
+                                matrixParams: 'exact',
+                                queryParams: 'ignored',
+                                fragment: 'ignored',
+                            }))
+                    ) {
+                        transition.skipTransition();
+                    }
+                },
+            }),
         ),
-        provideTaiga(),
+        provideTaiga({themeColors: ['#f6f6f6', '#333333']}),
         tuiNotificationOptionsProvider({size: 'm'}),
         provideHttpClient(withFetch()),
         {
@@ -130,10 +156,14 @@ export const config: ApplicationConfig = {
             useValue: 'Taiga UI: ',
         },
         {
+            provide: TUI_DOC_VERSION,
+            useValue: TUI_VERSION,
+        },
+        {
             provide: TUI_DOC_PAGES,
             useValue: tuiSortPages(
                 pages,
-                new Set(['Documentation', 'Foundations', 'Icons']),
+                new Set(['AI tools', 'Documentation', 'Foundations', 'Icons']),
             ),
         },
         {
@@ -143,6 +173,10 @@ export const config: ApplicationConfig = {
         {
             provide: TUI_DOC_DEFAULT_TABS,
             useValue: ['Examples', 'API', 'Setup', 'How to use'],
+        },
+        {
+            provide: TUI_DOC_ACTIONS,
+            useValue: PAGE_ACTIONS_CONTENT,
         },
         {
             provide: TUI_DOC_LOGO,
@@ -225,7 +259,15 @@ export const config: ApplicationConfig = {
                 }
             },
         },
-        tuiDocExampleOptionsProvider({fullsize: false}),
+        tuiDocExampleOptionsProvider({
+            fullsize: false,
+            tabTitles: new Map([
+                [TUI_EXAMPLE_PRIMARY_FILE_NAME.CSS, 'Styles'],
+                [TUI_EXAMPLE_PRIMARY_FILE_NAME.HTML, 'Layout'],
+                [TUI_EXAMPLE_PRIMARY_FILE_NAME.LESS, 'Styles'],
+                [TUI_EXAMPLE_PRIMARY_FILE_NAME.TS, 'Code'],
+            ]),
+        }),
         metrikaOptionsProvider({id: environment.ym}),
         tuiLanguageSwitcher(async (language: TuiLanguageName): Promise<unknown> => {
             switch (language) {
@@ -267,6 +309,8 @@ export const config: ApplicationConfig = {
                     return import('@taiga-ui/i18n/languages/russian');
                 case 'spanish':
                     return import('@taiga-ui/i18n/languages/spanish');
+                case 'tajik':
+                    return import('@taiga-ui/i18n/languages/tajik');
                 case 'turkish':
                     return import('@taiga-ui/i18n/languages/turkish');
                 case 'ukrainian':
@@ -294,16 +338,7 @@ export const config: ApplicationConfig = {
         },
         {
             provide: TUI_DOC_PAGES_ICONS,
-            useValue: {
-                'Getting Started': '@tui.rocket',
-                Documentation: '@tui.file-code-corner',
-                Components: '@tui.puzzle',
-                Form: '@tui.form',
-                Layout: '@tui.layout-panel-left',
-                Navigation: '@tui.compass',
-                Charts: '@tui.chart-pie',
-                Tools: '@tui.hammer',
-            },
+            useValue: DOC_PAGES_ICONS,
         },
         {
             provide: TUI_DOC_SOURCE_CODE_TEXT,

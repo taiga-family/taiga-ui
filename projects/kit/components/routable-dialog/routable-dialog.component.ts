@@ -3,13 +3,14 @@ import {
     Component,
     inject,
     INJECTOR,
+    type Injector,
     type Type,
 } from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, Router} from '@angular/router';
 import {TuiDialogService} from '@taiga-ui/core/portals/dialog';
 import {PolymorpheusComponent} from '@taiga-ui/polymorpheus';
-import {delay, from, of, switchMap} from 'rxjs';
+import {delay, from, of, switchMap, tap} from 'rxjs';
 
 @Component({
     selector: 'tui-routable-dialog',
@@ -19,8 +20,10 @@ import {delay, from, of, switchMap} from 'rxjs';
 export default class TuiRoutableDialog {
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
-    private readonly injector = inject(INJECTOR);
-    private readonly initialUrl = this.router.url;
+    private readonly injector = inject<Injector>(
+        this.route.snapshot.data['injector'] ?? INJECTOR,
+    );
+
     private readonly dialog = inject(TuiDialogService);
 
     constructor() {
@@ -39,19 +42,14 @@ export default class TuiRoutableDialog {
                         this.route.snapshot.data['dialogOptions'],
                     ),
                 ),
+                tap({complete: () => this.navigateToParent()}),
                 takeUntilDestroyed(),
             )
-            .subscribe({complete: () => this.onDialogClosing()});
+            .subscribe();
     }
 
     private get lazyLoadedBackUrl(): string {
         return (this.route.parent?.snapshot.url || []).map(() => '..').join('/');
-    }
-
-    private onDialogClosing(): void {
-        if (this.initialUrl === this.router.url) {
-            this.navigateToParent();
-        }
     }
 
     private navigateToParent(): void {

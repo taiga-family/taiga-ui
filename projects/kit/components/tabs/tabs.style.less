@@ -25,6 +25,10 @@
         color: var(--tui-text-primary);
         box-shadow: none;
         anchor-name: --tui-tab-active;
+
+        &[data-tui-anchor] {
+            anchor-name: --tui-tab-active, var(--tui-anchor) !important;
+        }
     }
 
     &:focus-visible {

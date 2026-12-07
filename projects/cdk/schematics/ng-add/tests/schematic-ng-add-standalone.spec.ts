@@ -47,6 +47,7 @@ describe('ng-add [Standalone]', () => {
         expect(tree.readContent('package.json')).toBe(
             `{
   "dependencies": {
+    "@angular/cdk": "^13.0.0",
     "@angular/core": "~13.0.0",
     "@taiga-ui/cdk": "${TAIGA_VERSION}",
     "@taiga-ui/core": "${TAIGA_VERSION}",
@@ -100,8 +101,8 @@ describe('ng-add [Standalone]', () => {
             "options": {
               "main": "test/main.ts",
               "styles": [
-                "node_modules/@taiga-ui/styles/taiga-ui-theme.less",
-                "node_modules/@taiga-ui/styles/taiga-ui-fonts.less"
+                "node_modules/@taiga-ui/styles/taiga-ui-theme.css",
+                "node_modules/@taiga-ui/styles/taiga-ui-fonts.css"
               ],
               "assets": [
                 {
@@ -139,8 +140,8 @@ describe('ng-add [Standalone]', () => {
             "options": {
               "main": "test/main.ts",
             "styles": [
-              "node_modules/@taiga-ui/styles/taiga-ui-theme.less",
-              "node_modules/@taiga-ui/styles/taiga-ui-fonts.less",
+              "node_modules/@taiga-ui/styles/taiga-ui-theme.css",
+              "node_modules/@taiga-ui/styles/taiga-ui-fonts.css",
               "some.style"
             ],
             "assets": [
@@ -179,8 +180,8 @@ describe('ng-add [Standalone]', () => {
             "options": {
               "main": "test/main.ts",
             "styles": [
-              "node_modules/@taiga-ui/styles/taiga-ui-theme.less",
-              "node_modules/@taiga-ui/styles/taiga-ui-fonts.less",
+              "node_modules/@taiga-ui/styles/taiga-ui-theme.css",
+              "node_modules/@taiga-ui/styles/taiga-ui-fonts.css",
               "some.style"
             ],
             "assets": [
