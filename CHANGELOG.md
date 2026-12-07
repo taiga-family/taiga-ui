@@ -3,6 +3,32 @@
 All notable changes to this project will be documented in this file. See
 [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.112.0](https://github.com/taiga-family/taiga-ui/compare/v4.111.0...v4.112.0) (2026-12-07)
+
+### 🐞 Bug Fixes
+
+- **core:** `Calendar` year picker ignores inherited `disabledItemHandler`
+  ([#15561](https://github.com/taiga-family/taiga-ui/issues/15561))
+  ([c1a5dc6](https://github.com/taiga-family/taiga-ui/commit/c1a5dc6691ce6f9a62ef8f46b15de8d53b8e8b61))
+- **core:** `Dialog` fix Safari pointer-events getting stuck
+  ([#15535](https://github.com/taiga-family/taiga-ui/issues/15535))
+  ([cc30aea](https://github.com/taiga-family/taiga-ui/commit/cc30aea516a111769eedb483842b921e677ecb70))
+- **core:** `Dialogs` fix fullscreen background color ([#15539](https://github.com/taiga-family/taiga-ui/issues/15539))
+  ([a332ce8](https://github.com/taiga-family/taiga-ui/commit/a332ce85a89877ba970906a772fa18005a8cc9ad))
+- **core:** `Textfield` keep floating label out of text selection
+  ([#15572](https://github.com/taiga-family/taiga-ui/issues/15572))
+  ([9a1de6a](https://github.com/taiga-family/taiga-ui/commit/9a1de6a3f1637fca03a56eeddd1fdc04753653f9))
+- **kit:** `InputSlider` preserve value with event coalescing
+  ([#15334](https://github.com/taiga-family/taiga-ui/issues/15334))
+  ([#15573](https://github.com/taiga-family/taiga-ui/issues/15573))
+  ([61cb7ed](https://github.com/taiga-family/taiga-ui/commit/61cb7ed222e665f6a5c80eea415cdb3ad751f100))
+- **kit:** clip file previews to rounded corners in Safari
+  ([#15547](https://github.com/taiga-family/taiga-ui/issues/15547))
+  ([ac46d93](https://github.com/taiga-family/taiga-ui/commit/ac46d93249b1ad7168d4efff486e4c33922c95e8))
+- **kit:** keep the InputNumber end icon inside the field
+  ([#15523](https://github.com/taiga-family/taiga-ui/issues/15523))
+  ([017dcc1](https://github.com/taiga-family/taiga-ui/commit/017dcc172c64ce4ff5e8d1646f77bf45a6d6c980))
+
 ## [4.111.0](https://github.com/taiga-family/taiga-ui/compare/v4.110.0...v4.111.0) (2026-11-30)
 
 ### 🐞 Bug Fixes
