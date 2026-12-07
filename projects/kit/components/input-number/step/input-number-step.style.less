@@ -112,4 +112,9 @@ tui-textfield {
             margin-inline-end: 0;
         }
     }
+
+    &[style*='--t-icon-end:']:has(> [tuiInputNumberV='@{tui-version}'][readonly]._with-buttons)::after {
+        z-index: 1;
+        pointer-events: auto;
+    }
 }
