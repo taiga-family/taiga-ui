@@ -3,6 +3,7 @@ export type TuiDocRoutePages = ReadonlyArray<TuiDocRoutePage | TuiDocRoutePageGr
 export interface TuiDocRoutePageBase {
     readonly section?: string;
     readonly title: string;
+    readonly version?: string;
 }
 
 export interface TuiDocRoutePage extends TuiDocRoutePageBase {
@@ -21,6 +22,7 @@ export type TuiRawLoaderContent = Promise<{readonly default: unknown}> | string;
 
 export const TUI_EXAMPLE_PRIMARY_FILE_NAME = {
     TS: 'TypeScript',
+    CSS: 'CSS',
     LESS: 'LESS',
     HTML: 'HTML',
 } as const;

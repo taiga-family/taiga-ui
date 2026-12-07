@@ -1,9 +1,10 @@
-/*
-TODO: if :has() is supported by all browsers
- - use tui-textfield:has([tuiInputNumber]) .t-input-number {...}
- - rename .t-input-number-buttons => .t-buttons
- */
+// TODO: When the supported browsers allow scoping with tui-textfield:has([tuiInputNumber]),
+// rename .t-input-number-buttons to .t-buttons and --t-input-number-offset-end to --t-offset-end.
 tui-textfield:where(*&) {
+    &:has(> [tuiInputNumber]._with-buttons) {
+        padding-inline-end: calc(var(--t-padding) + var(--t-input-number-offset-end));
+    }
+
     .t-input-number-buttons.t-input-number-buttons {
         position: absolute;
         display: flex;
@@ -17,6 +18,10 @@ tui-textfield:where(*&) {
             flex: 1 1 0;
             min-block-size: 0;
             border-radius: 0;
+
+            &:disabled {
+                pointer-events: none;
+            }
 
             &:first-child {
                 border-top-right-radius: inherit;
@@ -40,11 +45,6 @@ tui-textfield:where(*&) {
         }
     }
 
-    /*
-TODO: if :has() is supported by all browsers
- - use tui-textfield:has([tuiInputNumber]) {...}
- - rename --t-input-number-offset-end => --t-offset-end
- */
     &[data-size='l'] {
         .t-input-number-buttons.t-input-number-buttons {
             > * {
@@ -94,9 +94,5 @@ TODO: if :has() is supported by all browsers
 [tuiInputNumber]._with-buttons:where(*&),
 [tuiInputNumber]._with-buttons ~ .t-template {
     inline-size: calc(100% - var(--t-input-number-offset-end));
-    margin-inline-end: var(--t-input-number-offset-end);
-}
-
-[tuiInputNumber]:where(*&)._with-buttons ~ .t-content {
     margin-inline-end: var(--t-input-number-offset-end);
 }

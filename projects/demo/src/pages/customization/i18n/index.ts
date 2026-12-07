@@ -10,6 +10,7 @@ import Example from './examples/1';
 @Component({
     imports: [Example, TuiAccordion, TuiDemo, TuiLink, TuiTablePagination],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class Page {
@@ -23,6 +24,6 @@ export default class Page {
     protected readonly example1 = {
         TypeScript: import('./examples/1/index.ts?raw', {with: {loader: 'text'}}),
         HTML: import('./examples/1/index.html'),
-        LESS: import('./examples/1/index.less'),
+        CSS: import('./examples/1/index.css'),
     };
 }

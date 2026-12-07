@@ -2,6 +2,7 @@ import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
 import {expect, test} from '@playwright/test';
 import {type TuiHintOptions} from '@taiga-ui/core';
+import {TUI_HINT_LOCATORS} from '@taiga-ui/testing/locators';
 
 import {TUI_PLAYWRIGHT_MOBILE} from '../../../playwright.options';
 
@@ -83,7 +84,8 @@ test.describe('TuiHint', () => {
 
             await example.prepareBeforeScreenshot();
 
-            await page.clock.install();
+            await page.clock.install({time: new Date(2020, 8, 25)});
+            await page.clock.pauseAt(new Date(2020, 8, 25, 0, 0, 1));
             await example.demo.locator('span').hover();
             await page.clock.runFor(0);
 
@@ -172,12 +174,12 @@ test.describe('TuiHint', () => {
             await example.scrollIntoViewIfNeeded();
             await example.locator('[tuiAvatar]').click();
 
-            const button = page.locator('tui-hint button');
+            const button = page.locator(TUI_HINT_LOCATORS.HOST).locator('button');
 
             await button.click();
             await button.click();
             await button.click();
-            await page.locator('tui-hint').click();
+            await page.locator(TUI_HINT_LOCATORS.HOST).click();
             await expect.soft(page).toHaveScreenshot('09-hint-on-mobile.png');
 
             await example.click();
@@ -245,9 +247,9 @@ test.describe('TuiHint', () => {
         const example = new TuiDocumentationPagePO(page).getExample('#basic');
 
         await example.locator('button').click();
-        await expect(page.locator('tui-hint')).toBeAttached();
+        await expect(page.locator(TUI_HINT_LOCATORS.HOST)).toBeAttached();
         await page.locator('#basic tui-segmented button').last().click();
-        await expect(page.locator('tui-hint')).not.toBeAttached();
+        await expect(page.locator(TUI_HINT_LOCATORS.HOST)).not.toBeAttached();
     });
 
     test('works with a zero-sized host', async ({page}) => {
@@ -262,5 +264,42 @@ test.describe('TuiHint', () => {
                 name: 'You can have images! Or any content really',
             }),
         ).toBeVisible();
+    });
+
+    test('Hint aligned to host with root html zoom', async ({page}) => {
+        await page.setViewportSize({width: 700, height: 900});
+
+        await tuiGoto(page, `${DemoRoute.Hint}/API`);
+        const example = new TuiDocumentationPagePO(page).demo;
+        const host = example.getByText('Hover me');
+
+        await page.locator('html').evaluate((element) => {
+            element.style.zoom = '1.5';
+        });
+
+        await host.hover();
+        await expect(page.locator(TUI_HINT_LOCATORS.HOST)).toBeVisible();
+        await page.waitForTimeout(300);
+
+        const hostBox = (await host.boundingBox())!;
+        const hintBox = (await page.locator(TUI_HINT_LOCATORS.HOST).boundingBox())!;
+        const gapX = Math.max(
+            hintBox.x - (hostBox.x + hostBox.width),
+            hostBox.x - (hintBox.x + hintBox.width),
+        );
+
+        const gapY = Math.max(
+            hintBox.y - (hostBox.y + hostBox.height),
+            hostBox.y - (hintBox.y + hintBox.height),
+        );
+
+        // hint is placed next to the host on one axis and overlaps it on the other
+        expect(Math.max(gapX, gapY)).toBeGreaterThanOrEqual(0);
+        expect(Math.max(gapX, gapY)).toBeLessThan(30);
+        expect(Math.min(gapX, gapY)).toBeLessThan(0);
+
+        await new TuiDocumentationPagePO(page).hideScrollbars();
+        await new TuiDocumentationPagePO(page).hideDocumentation();
+        await expect(page).toHaveScreenshot('11-hint-zoomed.png');
     });
 });

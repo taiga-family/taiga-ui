@@ -32,27 +32,45 @@ tui-dropdown-mobile:where(*&) {
         .scrollbar-hidden();
 
         position: sticky;
+        display: flex;
+        flex-direction: column;
         inset-block-start: 0;
         block-size: 100%;
         overflow: auto;
-        padding: 0 1rem;
+        padding: 0 var(--tui-padding-inline);
         touch-action: pan-y !important;
 
-        tui-data-list {
+        --tui-padding-inline: 1rem;
+
+        tui-data-list,
+        tui-data-list-wrapper {
+            flex: 1;
             padding: 0;
-            margin: 0 -0.5rem;
+
+            [tuiOption] {
+                box-sizing: content-box;
+                border-radius: 0;
+            }
+        }
+
+        [tuiFloatingContainer] {
+            inset-block-end: 0;
+            padding-block-end: ~'max(0px, calc(1rem - env(safe-area-inset-bottom)))';
+
+            --t-background: transparent;
+
+            [tuiButton] {
+                justify-self: end;
+            }
         }
     }
 
+    /** @deprecated: TODO remove in 6.0 */
     [tuiDropdownButton][tuiDropdownButton] {
         position: fixed;
         display: inline-flex;
         inset-inline-end: 1rem;
         inset-block-end: ~'max(1rem, env(safe-area-inset-bottom))';
-    }
-
-    tui-data-list [tuiOption] {
-        box-sizing: content-box;
     }
 }
 
