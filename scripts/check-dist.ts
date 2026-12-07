@@ -42,7 +42,7 @@ function checkGlobalStyles(directory: string): void {
         const expected = execFileSync(
             process.execPath,
             [
-                require.resolve('less/bin/lessc'),
+                resolve('node_modules/less/bin/lessc'),
                 `--include-path=${resolve('node_modules')}`,
                 source,
             ],
