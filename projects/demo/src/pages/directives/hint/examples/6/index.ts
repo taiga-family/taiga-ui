@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, signal} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiButton, TuiHint} from '@taiga-ui/core';
 
@@ -8,6 +8,5 @@ import {TuiButton, TuiHint} from '@taiga-ui/core';
     changeDetection,
 })
 export default class Example {
-    protected readonly hint =
-        'Employee information is available only\u00A0to users with\u00A0appropriate access rights';
+    protected readonly favorite = signal(false);
 }

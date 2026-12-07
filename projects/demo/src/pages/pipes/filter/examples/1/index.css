@@ -1,0 +1,8 @@
+[tuiTh],
+[tuiTd] {
+    border: none;
+}
+
+[tuiTd] {
+    font: var(--tui-typography-body-m) !important;
+}

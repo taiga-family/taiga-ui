@@ -9,6 +9,7 @@ import {TuiBadge} from '@taiga-ui/kit';
 @Component({
     imports: [TuiBadge, TuiDemo, TuiDocHint, TuiHint],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class PageComponent {
@@ -18,6 +19,7 @@ export default class PageComponent {
         'Nested',
         'Auto',
         'Form',
+        'Interactive elements',
         'Balanced width',
     ];
 

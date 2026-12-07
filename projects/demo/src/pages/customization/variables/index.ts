@@ -5,18 +5,19 @@ import {changeDetection} from '@demo/emulate/change-detection';
 import {DemoRoute} from '@demo/routes';
 import {TuiDemo} from '@demo/utils';
 import {TuiLink} from '@taiga-ui/core';
+import {TuiList} from '@taiga-ui/layout';
 
 import Example from './examples/1';
 
 @Component({
-    imports: [ClipboardModule, Example, KeyValuePipe, TuiDemo, TuiLink],
+    imports: [ClipboardModule, Example, KeyValuePipe, TuiDemo, TuiLink, TuiList],
     templateUrl: './index.html',
     changeDetection,
 })
 export default class Page {
     protected readonly example1 = {
         HTML: import('./examples/1/index.html'),
-        LESS: import('./examples/1/index.less'),
+        CSS: import('./examples/1/index.css'),
     };
 
     protected readonly vars: Record<string, string> = {

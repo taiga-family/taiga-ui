@@ -1,12 +1,13 @@
 import {Component} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
+import {TuiList} from '@taiga-ui/layout';
 
 import Example1 from './examples/1';
 import Example2 from './examples/2';
 
 @Component({
-    imports: [Example1, Example2, TuiDemo],
+    imports: [Example1, Example2, TuiDemo, TuiList],
     templateUrl: './index.html',
     changeDetection,
 })
@@ -18,7 +19,7 @@ export default class Page {
     protected readonly example1 = {
         TypeScript: import('./examples/1/index.ts?raw', {with: {loader: 'text'}}),
         HTML: import('./examples/1/index.html'),
-        LESS: import('./examples/1/index.less'),
+        CSS: import('./examples/1/index.css'),
         'portal.ts': import('./examples/1/portal.ts?raw', {with: {loader: 'text'}}),
         'service.ts': import('./examples/1/service.ts?raw', {with: {loader: 'text'}}),
     };

@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import {NgControl} from '@angular/forms';
 import {TuiControl} from '@taiga-ui/cdk/classes';
-import {TUI_VERSION} from '@taiga-ui/cdk/constants';
+import {TUI_RTL_SELECTOR, TUI_VERSION} from '@taiga-ui/cdk/constants';
 import {type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiInjectElement, tuiValue} from '@taiga-ui/cdk/utils/dom';
 import {tuiFocusedIn} from '@taiga-ui/cdk/utils/focus';
@@ -32,7 +32,10 @@ import {
     TuiWithOptionContent,
 } from '@taiga-ui/core/components/data-list';
 import {TuiLabel} from '@taiga-ui/core/components/label';
-import {TuiAppearance} from '@taiga-ui/core/directives/appearance';
+import {
+    TuiAppearance,
+    tuiAppearanceOptionsProvider,
+} from '@taiga-ui/core/directives/appearance';
 import {TuiButtonX, tuiButtonXOptionsProvider} from '@taiga-ui/core/directives/button-x';
 import {TuiWithIcons} from '@taiga-ui/core/directives/icons';
 import {TuiWithItemsHandlers} from '@taiga-ui/core/directives/items-handlers';
@@ -65,6 +68,7 @@ import {TUI_TEXTFIELD_ACCESSOR, type TuiTextfieldAccessor} from './textfield-acc
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
+        tuiAppearanceOptionsProvider({appearance: ''}),
         tuiButtonOptionsProvider({size: 'xs', appearance: 'icon'}),
         tuiButtonXOptionsProvider(() => inject(TUI_BUTTON_OPTIONS)),
         tuiAsDataListHost(TuiTextfieldComponent),
@@ -92,7 +96,7 @@ import {TUI_TEXTFIELD_ACCESSOR, type TuiTextfieldAccessor} from './textfield-acc
         '(animationstart)': '0', // TODO :has([tuiInput]:disabled)
         '(click.self.prevent)': '0',
         // TODO preventing breaks resize: both, but not preventing breaks focus, fix
-        '(pointerdown.self.prevent)': 'onIconClick()',
+        '(mousedown.self.prevent)': 'onIconClick()',
         '(scroll.capture.zoneless)': 'onScroll($event.target)',
         '(tuiActiveZoneChange)': '!$event && control()?.valueAccessor?.onTouched?.()',
     },
@@ -116,7 +120,7 @@ export class TuiTextfieldComponent<T> implements TuiDataListHost<T> {
             return '';
         }
 
-        return this.input()?.nativeElement.matches('[dir="rtl"] :scope')
+        return this.input()?.nativeElement.matches(TUI_RTL_SELECTOR)
             ? `${filler.slice(0, filler.length - value.length)}${value}`
             : `${value}${filler.slice(value.length)}`;
     });
@@ -154,6 +158,10 @@ export class TuiTextfieldComponent<T> implements TuiDataListHost<T> {
      */
     public readonly tuiAppearanceState = input<TuiInteractiveState | null>(null);
     public readonly value = tuiValue(this.input);
+
+    public get id(): string {
+        return this.input()?.nativeElement.id || '';
+    }
 
     public get disabled(): boolean {
         return this.control()?.disabled ?? this.input()?.nativeElement?.disabled ?? false;

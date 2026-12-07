@@ -11,6 +11,7 @@ import {tuiAsControl, TuiControl} from '@taiga-ui/cdk/classes';
 import {TUI_STRICT_MATCHER} from '@taiga-ui/cdk/constants';
 import {type TuiStringMatcher} from '@taiga-ui/cdk/types';
 import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
+import {tuiIsPresent} from '@taiga-ui/cdk/utils/miscellaneous';
 import {
     tuiAsOptionContent,
     type TuiDataListAccessor,
@@ -44,7 +45,7 @@ import {TuiSelectOption} from '@taiga-ui/kit/components/select';
     host: {
         '[disabled]': 'disabled()',
         '(click)': 'toggleDropdown()',
-        '(input)': 'toggleDropdown(true)',
+        '(input)': 'onInput()',
         '(keydown.enter)': 'keydownEnter($event)',
     },
 })
@@ -70,16 +71,6 @@ export class TuiComboBoxDirective<T>
                 .filter((x) => !this.handlers.disabledItemHandler()(x)) ?? [],
     );
 
-    protected readonly nonStrictControlEffect = effect(() => {
-        if (
-            !this.options().length &&
-            !this.strict() &&
-            this.stringify(this.value()) !== this.textfield.value()
-        ) {
-            this.onChange(this.textfield.value() || null);
-        }
-    });
-
     protected readonly matchingEffect = effect(() => {
         const options = this.options();
         const matcher = this.matcher();
@@ -102,7 +93,7 @@ export class TuiComboBoxDirective<T>
              * Users are still able to patch form value with `null` on new items if they wish such behavior.
              */
             this.onChange(unchanged ? value : fallback);
-        } else if (option !== value) {
+        } else if (value == null || !this.handlers.identityMatcher()(option, value)) {
             this.textfield['accessor']()?.setValue(option);
         }
     });
@@ -147,6 +138,14 @@ export class TuiComboBoxDirective<T>
         }
     }
 
+    protected onInput(): void {
+        this.toggleDropdown(true);
+
+        if (!this.strict() && !this.options().length) {
+            this.onChange(this.el.value || null);
+        }
+    }
+
     protected toggleDropdown(open = !this.open()): void {
         if (this.dropdownEnabled() && this.dropdown.content()) {
             this.open.set(open);
@@ -162,7 +161,7 @@ export class TuiComboBoxDirective<T>
 
         const options = this.options();
 
-        if (options.length === 1 && options[0]) {
+        if (options.length === 1 && tuiIsPresent(options[0])) {
             this.textfield.handleOption(options[0]);
         }
     }

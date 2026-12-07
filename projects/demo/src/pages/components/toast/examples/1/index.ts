@@ -16,7 +16,7 @@ import {TuiAvatar, TuiBadge, TuiToast} from '@taiga-ui/kit';
         TuiToast,
     ],
     templateUrl: './index.html',
-    styleUrl: './index.less',
+    styleUrl: './index.css',
     encapsulation,
     changeDetection,
 })

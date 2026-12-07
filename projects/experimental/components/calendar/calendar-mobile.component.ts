@@ -55,20 +55,4 @@ export class TuiCalendarMobileComponent<
             ) as any,
         );
     }
-
-    protected getAppearance(month: TuiMonth): 'primary' | 'secondary-grayscale' {
-        const value = this.value();
-
-        if (value instanceof TuiDayRange) {
-            const {from, to} = value;
-            const start = from.monthSame(month) && from.day === 1;
-            const end = to.monthSame(month) && to.day === month.daysCount;
-
-            return (from.monthBefore(month) || start) && (to.monthAfter(month) || end)
-                ? 'primary'
-                : 'secondary-grayscale';
-        } else {
-            return 'secondary-grayscale';
-        }
-    }
 }

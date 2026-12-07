@@ -159,13 +159,13 @@
                         @if (!isMobile) {
                             <div
                                 tuiNotification
-                                class="tui-space_bottom-2"
+                                class="mobile-notice"
                             >
                                 Use real mobile device or enable mobile emulation in DevTools to explore this example!
                             </div>
                         }
 
-                        <p class="tui-space_top-0">
+                        <p class="details">
                             Put
                             <code>tuiDropdownSheet="Label"</code>
                             on
@@ -205,7 +205,7 @@
         <tui-doc-example
             heading="Override option component"
             [component]="10 | tuiComponent"
-            [content]="10 | tuiExample: 'html,ts,less' : {'option.ts': selectOptionExample}"
+            [content]="10 | tuiExample: 'html,ts,css' : {'option.ts': selectOptionExample}"
             [description]="optionDescription"
         >
             <ng-template #optionDescription>
@@ -217,7 +217,7 @@
                 <div
                     appearance="warning"
                     tuiNotification
-                    class="tui-space_top-2"
+                    class="notice"
                 >
                     <strong>Double check if you really need this feature!</strong>
 
