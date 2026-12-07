@@ -13,7 +13,7 @@ header {
 }
 
 tui-emoji-picker {
-    --tui-font-icon: 'Noto Color Emoji';
+    --tui-font-icon: 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
 
     inline-size: 20rem;
     inset-block-start: 6.25rem;
