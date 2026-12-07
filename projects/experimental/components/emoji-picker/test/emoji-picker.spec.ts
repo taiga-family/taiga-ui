@@ -77,6 +77,29 @@ describe('EmojiPicker', () => {
         expect(selected).toEqual([first[0]]);
     });
 
+    function press(key: string): void {
+        document.activeElement?.dispatchEvent(
+            new KeyboardEvent('keydown', {key, bubbles: true}),
+        );
+    }
+
+    it('skips empty wrappers in both directions', () => {
+        render(first.map((item) => ({...item, group: item.label})));
+        intersect(0, true);
+        intersect(4, true);
+
+        const groups = fixture.debugElement.queryAll(By.css('fieldset'));
+        const before = groups[1]?.query(By.css('button')).nativeElement;
+        const after = groups[3]?.query(By.css('button')).nativeElement;
+
+        expect(groups[2]?.query(By.css('button'))).toBeNull();
+        before.focus();
+        press('ArrowDown');
+        expect(document.activeElement === after).toBe(true);
+        press('ArrowUp');
+        expect(document.activeElement === before).toBe(true);
+    });
+
     it('preserves the column across groups and clamps to the last button of a short row', () => {
         render([...first, ...second]);
         intersect(0, true);
@@ -91,12 +114,6 @@ describe('EmojiPicker', () => {
         }
 
         fixture.detectChanges();
-
-        const press = (key: string): void => {
-            document.activeElement?.dispatchEvent(
-                new KeyboardEvent('keydown', {key, bubbles: true}),
-            );
-        };
 
         buttons[2]?.nativeElement.focus();
         press('ArrowRight');

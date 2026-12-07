@@ -1,10 +1,6 @@
 import {Directive, effect, input, signal} from '@angular/core';
 import {EMPTY_CLIENT_RECT} from '@taiga-ui/cdk/constants';
-import {
-    tuiContainsOrAfter,
-    tuiInjectElement,
-    tuiIsHTMLElement,
-} from '@taiga-ui/cdk/utils/dom';
+import {tuiInjectElement, tuiIsHTMLElement} from '@taiga-ui/cdk/utils/dom';
 import {tuiGetFocused} from '@taiga-ui/cdk/utils/focus';
 
 @Directive({
@@ -51,20 +47,21 @@ export class TuiEmojiPickerDirective {
         if (column >= 0 && column < this.columns && tuiIsHTMLElement(next)) {
             next.focus();
         } else if (vertical && (start < 0 || start >= children.length)) {
-            this.focusAdjacentGroup(
-                column,
-                vertical > 0
-                    ? this.el.parentElement?.nextElementSibling?.lastElementChild
-                    : this.el.parentElement?.previousElementSibling?.lastElementChild,
-            );
+            this.focusAdjacentGroup(column, vertical);
         }
     }
 
-    private focusAdjacentGroup(column: number, group?: Element | null): void {
-        const buttons = group?.querySelectorAll('button');
+    private focusAdjacentGroup(column: number, vertical: number): void {
+        const sibling = vertical > 0 ? 'nextElementSibling' : 'previousElementSibling';
+        let group = this.el.parentElement?.[sibling];
+
+        while (group && !group.lastElementChild?.childElementCount) {
+            group = group[sibling];
+        }
+
+        const buttons = group?.lastElementChild?.querySelectorAll('button');
         const last = (buttons?.length ?? 0) - 1;
-        const next = !!group && tuiContainsOrAfter(this.el, group);
-        const start = next ? 0 : Math.floor(last / this.columns) * this.columns;
+        const start = vertical > 0 ? 0 : Math.floor(last / this.columns) * this.columns;
         const button = buttons?.item(Math.min(start + column, last));
 
         if (tuiIsHTMLElement(button)) {
