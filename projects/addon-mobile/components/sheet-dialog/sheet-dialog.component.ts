@@ -41,6 +41,7 @@ const REQUIRED_ERROR = new Error(ngDevMode ? 'Required dialog was dismissed' : '
     ],
     host: {
         '[attr.data-appearance]': 'context.appearance',
+        '[attr.data-zone-bottom]': '"var(--tui-background-elevation-1)"',
         '[class._bar]': 'context.bar',
         '[class._closeable]': 'context.closable',
         '[style.--tui-offset.px]': 'context.offset',

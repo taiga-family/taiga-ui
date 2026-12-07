@@ -7,8 +7,16 @@ body {
     color-scheme: light;
 }
 
+:where(button) {
+    color: inherit;
+}
+
 tui-doc-main {
     display: block;
+}
+
+::selection {
+    background-color: var(--tui-service-selection-background);
 }
 
 // prevent override styles

@@ -33,15 +33,15 @@
     class="t-slides"
 >
     <tui-carousel
-        [index]="index()"
-        [max]="max().year * 12 + max().month"
-        [min]="min().year * 12 + min().month"
+        [index]="getIndex(month())"
+        [max]="getIndex(max())"
+        [min]="0"
         [style.max-block-size.px]="height()"
-        (indexChange)="month.set(getMonth(index() + ($event - index()) * months()))"
+        (indexChange)="month.set(getMonth(getStart($event)))"
     >
         <ng-container *tuiItem="let current">
             @for (_ of '-'.repeat(months()); track $index) {
-                @let month = index() + (current - index()) * months() + $index | tuiMapper: getMonth;
+                @let month = getStart(current) + $index | tuiMapper: getMonth;
                 <div
                     #el
                     class="t-calendar"
