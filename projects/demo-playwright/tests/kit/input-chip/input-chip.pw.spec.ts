@@ -19,6 +19,51 @@ test.describe('InputChip', () => {
     test.describe('Examples', () => {
         test.beforeEach(async ({page}) => tuiGoto(page, DemoRoute.InputChip));
 
+        test('shows keyboard focus on chips after clicking the input', async ({page}) => {
+            const example = new TuiDocumentationPagePO(page).getExample('#chips');
+            const textfield = example.locator(TUI_TEXTFIELD_LOCATORS.HOST).first();
+            const {input} = new TuiInputChipEO(example);
+            const chips = textfield.locator('tui-input-chip');
+            const focusVisible = page.locator(':focus-visible');
+            const middle = chips.filter({hasText: 'love'});
+            const last = chips.filter({hasText: 'Angular'});
+
+            await input.click();
+            await expect(input).toBeFocused();
+
+            await page.keyboard.press('ArrowLeft');
+            await expect(last.and(focusVisible)).toBeFocused();
+
+            await page.keyboard.press('ArrowLeft');
+            await expect(middle.and(focusVisible)).toBeFocused();
+
+            await page.keyboard.press('ArrowRight');
+            await expect(last.and(focusVisible)).toBeFocused();
+
+            await last.getByText('Angular', {exact: true}).click();
+            await expect(input).toBeFocused();
+            await expect(chips.and(focusVisible)).toHaveCount(0);
+        });
+
+        test('horizontal textfield keeps its label and values visible', async ({
+            page,
+        }) => {
+            const doc = new TuiDocumentationPagePO(page);
+            const textfield = doc
+                .getExample('#basic')
+                .locator(TUI_TEXTFIELD_LOCATORS.HOST)
+                .first();
+
+            await expect(textfield).toHaveAttribute('style', /--t-item-height:/);
+            await expect(textfield).toHaveCSS('height', '56px');
+
+            await page.evaluate(() =>
+                document.documentElement.style.setProperty('--t-font-offset', '12'),
+            );
+
+            await expect(textfield).toHaveCSS('height', '86px');
+        });
+
         test('errors / overflow visual state (basic)', async ({page}) => {
             const doc = new TuiDocumentationPagePO(page);
             const basic = doc.getExample('#basic');
@@ -52,6 +97,7 @@ test.describe('InputChip', () => {
             const chip = new TuiInputChipEO(basic);
 
             await chip.cleaner.click();
+            await expect(chip.chips).toHaveCount(0);
             await chip.addChip('repo\ttest\tseparator');
 
             await expect.soft(basic).toHaveScreenshot('input-chip-basic-separator.png');
@@ -63,6 +109,7 @@ test.describe('InputChip', () => {
             const chip = new TuiInputChipEO(basic);
 
             await chip.cleaner.click();
+            await expect(chip.chips).toHaveCount(0);
             await chip.addChip('repo\ntest\nseparator');
 
             await expect.soft(basic).toHaveScreenshot('input-chip-basic-separator-2.png');
@@ -113,6 +160,31 @@ test.describe('InputChip', () => {
     });
 
     test.describe('API', () => {
+        test.describe('horizontal mode', () => {
+            for (const [size, height] of [
+                ['s', 32],
+                ['m', 44],
+                ['l', 56],
+            ] as const) {
+                test(`keeps ${size} textfield height with chips`, async ({page}) => {
+                    await tuiGoto(
+                        page,
+                        `${DemoRoute.InputChip}/API?rows=1&tuiTextfieldSize=${size}`,
+                    );
+                    const example = new TuiDocumentationApiPagePO(page).demo;
+                    const inputChip = new TuiInputChipEO(example);
+                    const textfield = example.locator(TUI_TEXTFIELD_LOCATORS.HOST);
+
+                    await expect(textfield).toHaveCSS('height', `${height}px`);
+
+                    await inputChip.input.fill('one,two,three');
+                    await inputChip.input.press('Enter');
+                    await expect(inputChip.chips).toHaveCount(3);
+                    await expect(textfield).toHaveCSS('height', `${height}px`);
+                });
+            }
+        });
+
         test('custom separator', async ({page}) => {
             await tuiGoto(page, `${DemoRoute.InputChip}/API?separator=-`);
             const example = new TuiDocumentationApiPagePO(page).demo;

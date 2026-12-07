@@ -1,0 +1,8 @@
+.wrapper {
+    display: flex;
+    align-items: center;
+}
+
+tui-ring-chart {
+    margin-inline-end: 1rem;
+}

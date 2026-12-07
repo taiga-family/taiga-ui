@@ -1,0 +1,12 @@
+.text-style {
+    font-size: 16px;
+    color: #f00;
+}
+
+.hidden {
+    display: none;
+}
+
+button {
+    margin-block-end: 1.25rem;
+}

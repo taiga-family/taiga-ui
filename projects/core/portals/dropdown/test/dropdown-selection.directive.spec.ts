@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {type ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {EMPTY_CLIENT_RECT} from '@taiga-ui/cdk';
+import {provideTaiga, TuiRoot} from '@taiga-ui/core';
 import {
     TuiDropdownDirective,
     TuiDropdownSelection,
@@ -11,14 +12,16 @@ import {Subject, type Subscription} from 'rxjs';
 
 describe('TuiDropdownSelection', () => {
     @Component({
-        imports: [TuiDropdownSelection],
+        imports: [TuiDropdownSelection, TuiRoot],
         template: `
-            <div
-                tuiDropdownSelection
-                style="line-height: 20px"
-            >
-                <textarea>Selected text</textarea>
-            </div>
+            <tui-root>
+                <div
+                    tuiDropdownSelection
+                    style="line-height: 20px"
+                >
+                    <textarea>Selected text</textarea>
+                </div>
+            </tui-root>
         `,
         changeDetection: ChangeDetectionStrategy.OnPush,
     })
@@ -75,6 +78,7 @@ describe('TuiDropdownSelection', () => {
         TestBed.configureTestingModule({
             imports: [Test],
             providers: [
+                provideTaiga(),
                 {provide: TUI_SELECTION_STREAM, useValue: selection$},
                 {provide: TuiDropdownDirective, useValue: {ref: () => null}},
             ],
@@ -151,6 +155,24 @@ describe('TuiDropdownSelection', () => {
         expect(visible).toEqual([true, false, true]);
     }));
 
+    it('does not reopen from a stale range when selection is cleared', () => {
+        const outside = document.createElement('p');
+
+        outside.textContent = 'Outside text';
+        document.body.append(outside);
+
+        selection$.next();
+        textarea.blur();
+        document.getSelection()?.selectAllChildren(outside);
+        selection$.next();
+        document.getSelection()?.removeAllRanges();
+        selection$.next();
+
+        expect(visible).toEqual([true, false]);
+
+        outside.remove();
+    });
+
     it('keeps the ghost at the host origin and preserves selection offsets', () => {
         jest.spyOn(Range.prototype, 'getBoundingClientRect').mockImplementation(function (
             this: Range,
@@ -166,6 +188,7 @@ describe('TuiDropdownSelection', () => {
         const range = document.createRange();
 
         range.selectNodeContents(ghost);
+        expect(ghost.getAttribute('translate')).toBe('no');
         expect(ghost.style.top).toBe('0px');
         expect(ghost.style.left).toBe('0px');
         expect(ghost.style.width).toBe('200px');

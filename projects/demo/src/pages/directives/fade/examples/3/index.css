@@ -1,0 +1,7 @@
+.fade {
+    display: flex;
+    inline-size: 17rem;
+    block-size: 10rem;
+    font: var(--tui-typography-body-l);
+    overflow: auto;
+}
