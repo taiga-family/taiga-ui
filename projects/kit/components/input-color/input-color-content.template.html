@@ -10,7 +10,7 @@
     [style.--t-opacity]="opacityRatio()"
     [value]="color()"
     (input)="onInput(colorPicker.value)"
-    (mousedown)="$event.preventDefault()"
+    (mousedown.prevent)="(0)"
 />
 @if (host.format() === 'hexa' && host.interactive()) {
     <input
