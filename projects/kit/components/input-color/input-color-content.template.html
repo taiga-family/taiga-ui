@@ -1,5 +1,6 @@
 <input
     #colorPicker
+    aria-hidden="true"
     tabindex="-1"
     type="color"
     class="tui-input-color_picker"
@@ -9,6 +10,7 @@
     [style.--t-opacity]="opacityRatio()"
     [value]="color()"
     (input)="onInput(colorPicker.value)"
+    (mousedown)="$event.preventDefault()"
 />
 @if (host.format() === 'hexa' && host.interactive()) {
     <input
