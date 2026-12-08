@@ -1,4 +1,5 @@
 import {Directive, effect, inject, input} from '@angular/core';
+import {tuiIsFocusable} from '@taiga-ui/cdk/utils/focus';
 import {tuiGenerateId} from '@taiga-ui/cdk/utils/miscellaneous';
 
 import {TuiDropdownDirective} from './dropdown.directive';
@@ -17,13 +18,19 @@ export class TuiDropdownA11y {
         const dropdown = this.dropdown.ref();
         const host = this.host.nativeElement;
 
-        host.setAttribute('aria-expanded', String(!!dropdown));
-        host.setAttribute('aria-controls', this.id);
-        host.setAttribute('aria-haspopup', this.tuiDropdownRole());
-        dropdown?.location.nativeElement.setAttribute('id', this.id);
-        dropdown?.location.nativeElement.setAttribute('role', this.tuiDropdownRole());
+        const role = this.tuiDropdownRole();
 
-        if (content) {
+        dropdown?.location.nativeElement.setAttribute('id', this.id);
+        dropdown?.location.nativeElement.setAttribute('role', role);
+
+        if (
+            content &&
+            (tuiIsFocusable(host) || host.matches(':disabled') || host.hasAttribute('role'))
+        ) {
+            host.setAttribute('aria-expanded', String(!!dropdown));
+            host.setAttribute('aria-controls', this.id);
+            host.setAttribute('aria-haspopup', role);
+
             return;
         }
 
