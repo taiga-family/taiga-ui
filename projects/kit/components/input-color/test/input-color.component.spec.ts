@@ -40,6 +40,29 @@ describe.each(['hex', 'hexa'] as const)('InputColor in %s mode', (format) => {
 
     afterEach(() => valueSetter.mockRestore());
 
+    it('hides the native color picker from assistive technology', async () => {
+        await stabilize();
+
+        const input = element.querySelector<HTMLInputElement>('input[type="color"]')!;
+
+        expect(input.getAttribute('aria-hidden')).toBe('true');
+        expect(input.tabIndex).toBe(-1);
+        expect(
+            element.querySelector('input[tuiInputColor]')?.getAttribute('aria-hidden'),
+        ).toBeNull();
+    });
+
+    it('prevents mouse down from focusing the native color picker', async () => {
+        await stabilize();
+
+        const input = element.querySelector<HTMLInputElement>('input[type="color"]')!;
+        const event = new MouseEvent('mousedown', {bubbles: true, cancelable: true});
+
+        input.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
+    });
+
     it.each(['', null])(
         'initializes an empty value (%s) without a native color warning',
         async (value) => {
