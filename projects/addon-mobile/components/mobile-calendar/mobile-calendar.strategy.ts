@@ -87,7 +87,17 @@ export class TuiMobileCalendarStrategy implements VirtualScrollStrategy {
     public onRenderedOffsetChanged(): void {}
 
     public scrollToIndex(index: number, behavior: ScrollBehavior): void {
-        this.viewport?.scrollToOffset(this.getOffsetForIndex(index), behavior);
+        const viewport = this.viewport;
+
+        if (!viewport) {
+            return;
+        }
+
+        viewport.scrollToOffset(this.getOffsetForIndex(index), behavior);
+
+        if (behavior !== 'smooth') {
+            this.updateRenderedRange(viewport);
+        }
     }
 
     private getMonthOffsets(weekStart: number): readonly number[] {
