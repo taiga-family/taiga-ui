@@ -37,13 +37,15 @@
             <ng-template #description>
                 @switch ($index) {
                     @case (0) {
-                        The form control stores digits only; the textfield shows
-                        <code>dd/mm/yyyy</code>
-                        separators.
+                        A phone mask stores only digits in the form control while the textfield shows formatting
+                        characters.
                     }
                     @case (1) {
-                        <code>patchValue</code>
-                        with an unmasked string updates both the control and the visible mask.
+                        A number mask keeps a numeric string in the control — parse it with
+                        <code>Number(...)</code>
+                        when you need a
+                        <code>number</code>
+                        .
                     }
                 }
             </ng-template>

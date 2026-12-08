@@ -8,5 +8,5 @@ import {TuiDemo} from '@demo/utils';
     changeDetection,
 })
 export default class Page {
-    protected readonly examples = ['Basic', 'Programmatic value'];
+    protected readonly examples = ['Phone number', 'Number'];
 }

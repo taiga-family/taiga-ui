@@ -1,22 +1,17 @@
 <tui-textfield class="tui-space_bottom-4">
-    <label tuiLabel>Date</label>
+    <label tuiLabel>Amount</label>
     <input
-        tuiUnmaskDateDemo
+        tuiUnmaskNumberExample
         [formControl]="control"
         [tuiUnmaskHandler]="unmask"
     />
 </tui-textfield>
 
-<button
-    appearance="secondary"
-    tuiButton
-    type="button"
-    (click)="patch()"
->
-    patchValue('01012000')
-</button>
-
-<p class="tui-space_top-4">
-    Form control value:
+<p>
+    Form control value (numeric string):
     <code>{{ control.value }}</code>
+</p>
+<p>
+    Parsed as number:
+    <code>{{ numericValue }}</code>
 </p>
