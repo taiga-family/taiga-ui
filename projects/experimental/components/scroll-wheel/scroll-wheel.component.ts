@@ -40,6 +40,8 @@ const OFFSET = 5_000_000;
     },
 })
 export class TuiScrollWheel implements AfterViewInit {
+    private pending = false;
+
     protected readonly el = tuiInjectElement();
     protected readonly vcr = viewChild.required('vcr', {read: ViewContainerRef});
     protected readonly wrapper = viewChild.required(TemplateRef);
@@ -61,19 +63,13 @@ export class TuiScrollWheel implements AfterViewInit {
     }
 
     public onIntersection(isIntersecting: boolean, index: number): void {
-        if (!this.el.clientHeight) {
-            return;
-        }
+        if (this.el.clientHeight) {
+            this.visible[isIntersecting ? 'add' : 'delete'](index);
 
-        this.visible[isIntersecting ? 'add' : 'delete'](index);
-
-        const current = [...this.visible].sort((a, b) => a - b)[0] ?? this.index();
-
-        this.refreshItems(current - this.index());
-        this.index.set(current);
-
-        if (!this.visible.size && this.el.scrollTop < this.offset) {
-            this.sync();
+            if (!this.pending) {
+                this.pending = true;
+                this.handle();
+            }
         }
     }
 
@@ -115,5 +111,25 @@ export class TuiScrollWheel implements AfterViewInit {
         ref.setInput('index', context);
         ref.setInput('template', this.template());
         ref.location.nativeElement.style.setProperty('scroll-snap-align', align);
+    }
+
+    private handle(): void {
+        queueMicrotask(() => {
+            this.pending = false;
+
+            if (!this.el.clientHeight) {
+                return;
+            }
+
+            const previous = this.index();
+            const current = this.visible.size ? Math.min(...this.visible) : previous;
+
+            this.refreshItems(current - previous);
+            this.index.set(current);
+
+            if (!this.visible.size && this.el.scrollTop < this.offset) {
+                this.sync();
+            }
+        });
     }
 }
