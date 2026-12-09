@@ -26,10 +26,14 @@ const OFFSET = 5_000_000;
  */
 @Component({
     selector: 'tui-scroll-wheel',
-    template: '<ng-container #vcr /><ng-content />',
+    template: '<ng-content /><ng-container #vcr />',
     styleUrl: './scroll-wheel.style.less',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    hostDirectives: [TuiScrollRef, WaIntersectionObserverDirective, WaIntersectionRoot],
+    hostDirectives: [
+        TuiScrollRef,
+        WaIntersectionRoot,
+        {directive: WaIntersectionObserverDirective, inputs: ['waIntersectionThreshold']},
+    ],
     host: {
         waIntersectionThreshold: '0.1',
         '(scrollend)': 'sync()',

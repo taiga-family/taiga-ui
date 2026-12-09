@@ -1,0 +1,38 @@
+<tui-doc-page
+    header="TimePicker"
+    package="EXPERIMENTAL"
+    type="components"
+>
+    <ng-template pageTab>
+        <tui-doc-example
+            heading="Basic"
+            [component]="1 | tuiComponent"
+            [content]="1 | tuiExample"
+        />
+    </ng-template>
+    <ng-template pageTab>
+        <table tuiDocAPI>
+            <tr
+                name="[mode]"
+                tuiDocAPIItem
+                type="MaskitoTimeMode"
+            >
+                Determines which time segments are shown. Modes ending in
+                <code>AA</code>
+                use 12-hour time and show an AM/PM wheel. Defaults to
+                <code>TUI_INPUT_TIME_OPTIONS.mode</code>
+                (
+                <code>HH:MM</code>
+                unless configured).
+            </tr>
+            <tr
+                name="[(value)]"
+                tuiDocAPIItem
+                type="TuiTime"
+            >
+                The selected time. Defaults to midnight. Changing a wheel updates its time segment and preserves the
+                other segments.
+            </tr>
+        </table>
+    </ng-template>
+</tui-doc-page>

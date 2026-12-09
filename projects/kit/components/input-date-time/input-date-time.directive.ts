@@ -69,13 +69,11 @@ export class TuiInputDateTimeDirective
     private readonly timeFiller = tuiInjectTimeFiller(computed(() => this.timeMode()));
 
     protected override readonly options = inject(TUI_INPUT_DATE_TIME_OPTIONS);
-
     protected override readonly filler = tuiWithDateFiller(
         (date) => `${date}${this.options.dateTimeSeparator}${this.timeFiller()}`,
     );
 
     protected override readonly valueEffect = effect(noop);
-
     protected override readonly identity = tuiDirectiveBinding(
         TuiItemsHandlersDirective,
         'identityMatcher',
@@ -144,7 +142,7 @@ export class TuiInputDateTimeDirective
         const [date, time] = this.clampTime([newDate, this.value()?.[1] ?? null]);
 
         this.setValue([date, time]);
-        this.open.set(false);
+        this.open.update((open) => !time && open);
         setTimeout(
             (caretIndex = DATE_FILLER_LENGTH + this.options.dateTimeSeparator.length) =>
                 this.el.setSelectionRange(caretIndex, caretIndex),

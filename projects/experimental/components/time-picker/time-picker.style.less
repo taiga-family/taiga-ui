@@ -1,0 +1,80 @@
+@import '@taiga-ui/styles/utils';
+
+:host {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    letter-spacing: -1rem;
+    text-indent: -0.25ch;
+    color: var(--tui-text-primary);
+}
+
+.t-wheel {
+    block-size: 15.75rem;
+    letter-spacing: normal;
+    text-indent: 0;
+    transform: translateZ(0);
+    scroll-behavior: var(--tui-scroll-behavior);
+
+    .t-overlay {
+        /* stylelint-disable-next-line rem-over-px/rem-over-px -- intentional pixel sentinel */
+        inset-block-start: var(--t-offset, 1000000px);
+    }
+}
+
+.t-item {
+    display: grid;
+    inline-size: 2rem;
+    block-size: 2.25rem;
+    font: var(--tui-typography-ui-m);
+    place-items: center;
+    scroll-snap-align: start;
+    cursor: pointer;
+}
+
+.t-period {
+    .scrollbar-hidden();
+
+    letter-spacing: normal;
+    text-indent: 0;
+    overflow: hidden scroll;
+    overscroll-behavior: none;
+    scroll-snap-type: y mandatory;
+    block-size: 6.75rem;
+    margin-inline-start: 0.5rem;
+    scroll-behavior: var(--tui-scroll-behavior);
+
+    .t-item:first-of-type {
+        scroll-snap-align: center;
+        margin-block-start: 2.25rem;
+    }
+
+    .t-item:last-of-type {
+        scroll-snap-align: center;
+        margin-block-end: 2.25rem;
+    }
+}
+
+.t-wrapper {
+    transform: translateZ(0);
+}
+
+.t-window {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    block-size: 6.75rem;
+    margin-block-end: -6.75rem;
+    mask-image: radial-gradient(circle, black calc(1rem - 1px), transparent 1rem);
+    background: var(--tui-background-accent-1);
+    pointer-events: none;
+
+    .t-item {
+        color: var(--tui-text-primary-on-accent-1);
+    }
+}
+
+.t-overlay {
+    position: fixed;
+    inset: 0;
+}

@@ -1,0 +1,69 @@
+@for (wheel of wheels(); track wheel.token) {
+    @if (!$first) {
+        {{ wheel.token === 'MSS' ? '.' : ':' }}
+    }
+    <tui-scroll-wheel
+        #scroll
+        tuiFade="vertical"
+        tuiFadeOffset="0.75rem"
+        tuiFadeSize="2rem"
+        waIntersectionThreshold="0.5"
+        class="t-wheel"
+        [buffer]="60"
+        (indexChange)="onIndexChange($event + wheel.offset + 3, wheel.token)"
+    >
+        <ng-template let-index>
+            <span
+                class="t-item"
+                (click)="scrollToSnap($any($event.target))"
+            >
+                {{ format(index + wheel.offset, wheel.token) }}
+            </span>
+        </ng-template>
+        <div
+            class="t-window"
+            [style.block-size.rem]="7 * 2.25"
+            [style.margin-block-end.rem]="-1 * 7 * 2.25"
+        >
+            <div class="t-overlay">
+                @for (_ of '-'.repeat(60 * 2 + 1); track $index) {
+                    <span class="t-item">
+                        {{ format(scroll.index() - scroll.buffer() + $index + wheel.offset, wheel.token) }}
+                    </span>
+                }
+            </div>
+        </div>
+    </tui-scroll-wheel>
+}
+@if (mode().endsWith(' AA')) {
+    <div
+        #period
+        waIntersectionObserver
+        waIntersectionRoot
+        waIntersectionRootMargin="-40% 0px 0px"
+        waIntersectionThreshold="0.5"
+        class="t-period"
+    >
+        <div class="t-wrapper">
+            <div class="t-window">
+                <div class="t-overlay">
+                    <span class="t-item">AM</span>
+                    <span class="t-item">PM</span>
+                </div>
+            </div>
+            <span
+                class="t-item"
+                (click)="toggle('AM')"
+                (waIntersectionObservee)="onPeriodChange($event[0]?.intersectionRatio ?? 1)"
+            >
+                AM
+            </span>
+            <span
+                class="t-item"
+                (click)="toggle('PM')"
+            >
+                PM
+            </span>
+        </div>
+    </div>
+}

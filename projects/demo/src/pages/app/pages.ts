@@ -430,6 +430,12 @@ export const pages: DocRoutePages = [
     },
     {
         section: 'Components',
+        title: 'TimePicker',
+        keywords: 'time, wheel, hours, minutes, seconds',
+        route: DemoRoute.TimePicker,
+    },
+    {
+        section: 'Components',
         title: 'Filter',
         keywords: 'фильтр, filters',
         route: DemoRoute.Filter,

@@ -148,6 +148,7 @@ export const DemoRoute = {
     Copy: '/components/copy',
     Tiles: '/components/tiles',
     Timeline: '/components/timeline',
+    TimePicker: '/components/time-picker',
     Switch: '/components/switch',
     Tooltip: '/components/tooltip',
     Tree: '/components/tree',
