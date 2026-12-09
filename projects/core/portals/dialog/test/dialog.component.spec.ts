@@ -17,7 +17,7 @@ import {
     TuiRoot,
 } from '@taiga-ui/core';
 import {TuiDialogHarness} from '@taiga-ui/testing';
-import {firstValueFrom, Subject} from 'rxjs';
+import {firstValueFrom, NEVER, Subject} from 'rxjs';
 
 describe('Dialogs', () => {
     @Component({
@@ -144,6 +144,29 @@ describe('Dialogs', () => {
         flushMicrotasks();
 
         expect(next.mock.calls).toEqual([[1], [2]]);
+        expect(complete).toHaveBeenCalledTimes(1);
+    }));
+
+    it('can close while an infinite animation is running', fakeAsync(() => {
+        const complete = jest.fn();
+
+        service.open('Test').subscribe({complete});
+
+        const modal: HTMLElement = fixture.debugElement.query(
+            By.css('tui-modal'),
+        ).nativeElement;
+
+        modal.getAnimations = jest.fn().mockReturnValue([
+            {
+                effect: {getComputedTiming: () => ({endTime: Infinity})},
+                finished: firstValueFrom(NEVER),
+            },
+        ]);
+        flushMicrotasks();
+        modal.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+        flushMicrotasks();
+
+        expect(modal.isConnected).toBe(false);
         expect(complete).toHaveBeenCalledTimes(1);
     }));
 
