@@ -48,14 +48,26 @@ import {
     },
 })
 export class TuiModalComponent<T> implements OnDestroy, OnInit {
+    private readonly portalContext = injectContext<TuiPortalContext<T>>();
     private readonly current = inject(TuiActiveZone);
     private readonly parent = findActive(
         inject(TuiActiveZone, {skipSelf: true}),
         tuiGetFocused(inject(DOCUMENT)),
     );
 
-    public readonly context = injectContext<TuiPortalContext<T>>();
+    public readonly context: TuiPortalContext<T> = {
+        ...this.portalContext,
+        $implicit: {
+            next: (value) => this.portalContext.$implicit.next(value),
+            error: (error: unknown) =>
+                this.close(() => this.portalContext.$implicit.error(error)),
+            complete: () => this.close(() => this.portalContext.$implicit.complete()),
+        },
+        completeWith: (value) => this.close(() => this.portalContext.completeWith(value)),
+    };
+
     public readonly component = signal<PolymorpheusContent<TuiPortalContext<T>>>(null);
+    public close: (notify: () => void) => void = (notify) => notify();
 
     public ngOnInit(): void {
         this.current.tuiActiveZoneParentSetter = this.parent;

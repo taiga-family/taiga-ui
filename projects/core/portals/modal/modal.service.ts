@@ -20,31 +20,46 @@ export abstract class TuiModalService<T, K = void> extends TuiPortal<T, K> {
     ): () => void {
         const ref = this.service.add(component);
         const el: HTMLElement = ref.location.nativeElement;
+        const host = el.parentElement;
+        const content = el.closest('tui-root')?.firstElementChild;
+        let closing = false;
 
-        el.closest('tui-root')?.firstElementChild?.setAttribute('inert', '');
+        const close = (notify?: () => void): void => {
+            if (closing) {
+                return;
+            }
+
+            closing = true;
+
+            // Content can request closure during its initial change detection.
+            Promise.resolve().then(async () => {
+                ref.instance.component.set(null);
+                ref.changeDetectorRef.detectChanges();
+                el.classList.add(TUI_LEAVE);
+
+                await Promise.allSettled(getAnimations(el));
+                await Promise.allSettled(
+                    getAnimations(el.firstElementChild?.firstElementChild),
+                );
+
+                // Detach explicitly in case Angular's animation engine queues the removal.
+                el.remove();
+
+                if (!host?.querySelector(':scope > tui-modal')) {
+                    content?.removeAttribute('inert');
+                }
+
+                ref.destroy();
+                notify?.();
+            });
+        };
+
+        content?.setAttribute('inert', '');
+        ref.instance.close = close;
         ref.instance.component.set(new PolymorpheusComponent(this.content));
         ref.changeDetectorRef.detectChanges();
 
-        return () => {
-            ref.instance.component.set(null);
-            ref.changeDetectorRef.detectChanges();
-            el.classList.add(TUI_LEAVE);
-
-            Promise.allSettled(getAnimations(el))
-                .then(async () =>
-                    Promise.allSettled(
-                        getAnimations(el.firstElementChild?.firstElementChild),
-                    ),
-                )
-                .then(() => {
-                    // Under zoneless + provideAnimations Angular's animation engine queues
-                    // the modal removal but engine.flush never runs from a microtask, so
-                    // the element stays in DOM with `tui-leave` class. Detach it manually.
-                    el.closest('tui-root')?.firstElementChild?.removeAttribute('inert');
-                    ref.destroy();
-                    el.remove();
-                });
-        };
+        return close;
     }
 }
 

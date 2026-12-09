@@ -3,6 +3,7 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {TuiSheetDialogService} from '@taiga-ui/addon-mobile';
 import {provideTaiga, TuiRoot} from '@taiga-ui/core';
+import {lastValueFrom} from 'rxjs';
 
 describe('TuiSheetDialog swipe-to-dismiss', () => {
     @Component({
@@ -29,12 +30,7 @@ describe('TuiSheetDialog swipe-to-dismiss', () => {
     it('closes when the sheet reaches the top after a real touch gesture', async () => {
         await setup();
 
-        let closed = false;
-        const sub = service.open('content').subscribe({
-            complete: () => {
-                closed = true;
-            },
-        });
+        const closed = lastValueFrom(service.open('content'), {defaultValue: null});
 
         fixture.detectChanges();
 
@@ -44,8 +40,6 @@ describe('TuiSheetDialog swipe-to-dismiss', () => {
         doc.dispatchEvent(new Event('touchend'));
         fixture.detectChanges();
 
-        expect(closed).toBe(true);
-
-        sub.unsubscribe();
+        await expect(closed).resolves.toBeNull();
     });
 });

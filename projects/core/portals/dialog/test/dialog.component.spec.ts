@@ -1,7 +1,12 @@
 import {type HarnessLoader} from '@angular/cdk/testing';
 import {TestbedHarnessEnvironment} from '@angular/cdk/testing/testbed';
 import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
-import {type ComponentFixture, TestBed} from '@angular/core/testing';
+import {
+    type ComponentFixture,
+    fakeAsync,
+    flushMicrotasks,
+    TestBed,
+} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {TuiActiveZone} from '@taiga-ui/cdk';
 import {
@@ -11,6 +16,7 @@ import {
     TuiRoot,
 } from '@taiga-ui/core';
 import {TuiDialogHarness} from '@taiga-ui/testing';
+import {firstValueFrom, Subject} from 'rxjs';
 
 describe('Dialogs', () => {
     @Component({
@@ -72,6 +78,49 @@ describe('Dialogs', () => {
             expect(dialog.nativeElement.getAttribute('data-size')).toBeNull();
         });
     });
+
+    it('completes after the leave animation and lets the subscriber move focus', fakeAsync(() => {
+        const content: HTMLElement = fixture.debugElement.query(
+            By.css('.t-root-content'),
+        ).nativeElement;
+
+        const target = document.createElement('input');
+        const animation = new Subject<void>();
+        const complete = jest.fn();
+
+        content.append(target);
+        service.open('Test').subscribe({
+            complete: () => {
+                target.focus();
+
+                complete(
+                    content.hasAttribute('inert'),
+                    document.querySelector('tui-modal'),
+                );
+            },
+        });
+
+        const modal: HTMLElement = fixture.debugElement.query(
+            By.css('tui-modal'),
+        ).nativeElement;
+
+        modal.getAnimations = jest
+            .fn()
+            .mockReturnValue([{finished: firstValueFrom(animation)}]);
+        flushMicrotasks();
+        modal.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+        flushMicrotasks();
+
+        expect(complete).not.toHaveBeenCalled();
+        expect(modal.isConnected).toBe(true);
+
+        animation.next();
+        flushMicrotasks();
+
+        expect(complete).toHaveBeenCalledTimes(1);
+        expect(complete).toHaveBeenCalledWith(false, null);
+        expect(document.activeElement).toBe(target);
+    }));
 
     describe('active zone', () => {
         it('stays true when dialog is activated', () => {
