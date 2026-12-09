@@ -37,7 +37,7 @@ test.describe('TimePicker', () => {
 
         await expect(time).toHaveText('14:23');
         await expect
-            .poll(() => period.evaluate(({scrollTop}) => scrollTop))
+            .poll(async () => period.evaluate(({scrollTop}) => scrollTop))
             .toBeGreaterThan(0);
         await period.evaluate((element) =>
             element.scrollTo({top: 0, behavior: 'instant'}),

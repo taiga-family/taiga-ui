@@ -1,12 +1,12 @@
 import {Component, signal} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiTime} from '@taiga-ui/cdk';
+import {TuiButton} from '@taiga-ui/core';
 import {TuiTimePicker} from '@taiga-ui/experimental';
 import {TuiBadge} from '@taiga-ui/kit';
-import {TuiButton} from '@taiga-ui/core';
 
 @Component({
-    imports: [TuiTimePicker, TuiBadge, TuiButton],
+    imports: [TuiBadge, TuiButton, TuiTimePicker],
     templateUrl: './index.html',
     changeDetection,
 })
