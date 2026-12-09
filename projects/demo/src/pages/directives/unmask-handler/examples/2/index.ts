@@ -3,13 +3,11 @@ import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {encapsulation} from '@demo/emulate/encapsulation';
 import {MaskitoDirective} from '@maskito/angular';
-import {maskitoTransform, type MaskitoOptions} from '@maskito/core';
+import {type MaskitoOptions, maskitoTransform} from '@maskito/core';
 import {maskitoNumber} from '@maskito/kit';
-import {tuiAsControl, TuiControl} from '@taiga-ui/cdk';
-import {tuiDirectiveBinding} from '@taiga-ui/cdk/utils/di';
+import {tuiAsControl, TuiControl, tuiDirectiveBinding} from '@taiga-ui/cdk';
 import {TuiInputDirective, TuiTextfield, TuiWithInput} from '@taiga-ui/core';
-import {TuiUnmaskHandler} from '@taiga-ui/kit';
-import {tuiMaskito} from '@taiga-ui/kit/utils';
+import {tuiMaskito, TuiUnmaskHandler} from '@taiga-ui/kit';
 
 const NUMBER_MASK: MaskitoOptions = maskitoNumber({
     decimalSeparator: '.',
@@ -18,13 +16,9 @@ const NUMBER_MASK: MaskitoOptions = maskitoNumber({
 });
 
 const unmaskNumber = (value: string): string => {
-    const normalized = value.replace(/\s/g, '').replace(/,/g, '');
+    const normalized = value.replaceAll(/\s/g, '').replaceAll(',', '');
 
-    if (!normalized || normalized === '.') {
-        return '';
-    }
-
-    return String(Number(normalized));
+    return !normalized || normalized === '.' ? '' : String(Number(normalized));
 };
 
 @Directive({
@@ -35,7 +29,7 @@ const unmaskNumber = (value: string): string => {
         MaskitoDirective,
         {
             directive: TuiUnmaskHandler,
-            inputs: ['tuiUnmaskHandler', 'maskito'],
+            inputs: ['tuiUnmaskHandler'],
         },
     ],
     host: {
@@ -46,8 +40,9 @@ const unmaskNumber = (value: string): string => {
 })
 class UnmaskNumberExampleDirective extends TuiControl<string> {
     private readonly input = inject(TuiInputDirective);
+
     protected readonly options = NUMBER_MASK;
-    protected readonly maskito = tuiMaskito(this.options);
+    protected readonly mask = tuiMaskito(this.options);
 
     protected readonly unmaskMaskitoBinding = tuiDirectiveBinding(
         TuiUnmaskHandler,
@@ -56,7 +51,7 @@ class UnmaskNumberExampleDirective extends TuiControl<string> {
     );
 
     protected readonly valueEffect = effect(() => {
-        this.input.value.set(maskitoTransform(String(this.value() ?? ''), this.options));
+        this.input.value.set(maskitoTransform(this.value() ?? '', this.options));
     });
 
     protected onInput(value: string): void {

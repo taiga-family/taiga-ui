@@ -7,12 +7,10 @@ import {
 } from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {MaskitoDirective} from '@maskito/angular';
-import {maskitoTransform, type MaskitoOptions} from '@maskito/core';
-import {tuiAsControl, TuiControl} from '@taiga-ui/cdk';
-import {tuiDirectiveBinding} from '@taiga-ui/cdk/utils/di';
+import {type MaskitoOptions, maskitoTransform} from '@maskito/core';
+import {tuiAsControl, TuiControl, tuiDirectiveBinding} from '@taiga-ui/cdk';
 import {TuiInputDirective, TuiRoot, TuiTextfield, TuiWithInput} from '@taiga-ui/core';
-import {TuiUnmaskHandler} from '@taiga-ui/kit';
-import {tuiMaskito} from '@taiga-ui/kit/utils';
+import {tuiMaskito, TuiUnmaskHandler} from '@taiga-ui/kit';
 
 const PHONE_MASK: MaskitoOptions = {
     mask: [
@@ -36,7 +34,7 @@ const PHONE_MASK: MaskitoOptions = {
     ],
 };
 
-const unmaskDigits = (value: string): string => value.replace(/\D/g, '');
+const unmaskDigits = (value: string): string => value.replaceAll(/\D/g, '');
 
 @Directive({
     selector: 'input[tuiUnmaskPhoneExample]',
@@ -46,7 +44,7 @@ const unmaskDigits = (value: string): string => value.replace(/\D/g, '');
         MaskitoDirective,
         {
             directive: TuiUnmaskHandler,
-            inputs: ['tuiUnmaskHandler', 'maskito'],
+            inputs: ['tuiUnmaskHandler'],
         },
     ],
     host: {
@@ -57,8 +55,9 @@ const unmaskDigits = (value: string): string => value.replace(/\D/g, '');
 })
 class UnmaskPhoneExampleDirective extends TuiControl<string> {
     private readonly input = inject(TuiInputDirective);
+
     protected readonly options = PHONE_MASK;
-    protected readonly maskito = tuiMaskito(this.options);
+    protected readonly mask = tuiMaskito(this.options);
 
     protected readonly unmaskMaskitoBinding = tuiDirectiveBinding(
         TuiUnmaskHandler,
@@ -67,7 +66,7 @@ class UnmaskPhoneExampleDirective extends TuiControl<string> {
     );
 
     protected readonly valueEffect = effect(() => {
-        this.input.value.set(maskitoTransform(String(this.value() ?? ''), this.options));
+        this.input.value.set(maskitoTransform(this.value() ?? '', this.options));
     });
 
     protected onInput(value: string): void {
