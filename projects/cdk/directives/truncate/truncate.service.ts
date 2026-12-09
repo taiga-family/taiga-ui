@@ -74,7 +74,6 @@ export class TuiTruncateService {
 
             if (currentLine) {
                 lines.push(currentLine);
-                currentLine = '';
             }
 
             if (this.ctx.measureText(word).width <= maxWidth) {
