@@ -15,10 +15,15 @@
     text-indent: 0;
     transform: translateZ(0);
     scroll-behavior: var(--tui-scroll-behavior);
+    outline: none;
 
     .t-overlay {
         /* stylelint-disable-next-line rem-over-px/rem-over-px -- intentional pixel sentinel */
         inset-block-start: var(--t-offset, 1000000px);
+
+        .t-item {
+            scroll-snap-align: none;
+        }
     }
 }
 
@@ -43,6 +48,7 @@
     block-size: 6.75rem;
     margin-inline-start: 0.5rem;
     scroll-behavior: var(--tui-scroll-behavior);
+    outline: none;
 
     .t-item:first-of-type {
         scroll-snap-align: center;
@@ -66,8 +72,16 @@
     block-size: 6.75rem;
     margin-block-end: -6.75rem;
     mask-image: radial-gradient(circle, black calc(1rem - 1px), transparent 1rem);
-    background: var(--tui-background-accent-1);
+    background-color: var(--tui-background-accent-1);
     pointer-events: none;
+
+    :focus-visible & {
+        background-image: radial-gradient(
+            circle,
+            transparent calc(1rem - 0.125rem),
+            var(--tui-border-focus) calc(1rem - 0.125rem)
+        );
+    }
 
     .t-item {
         color: var(--tui-text-primary-on-accent-1);

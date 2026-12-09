@@ -73,7 +73,7 @@ export class TuiTimePicker {
         return String(size === 12 ? value || 12 : value).padStart(token.length, '0');
     }
 
-    protected onIndexChange(index: number, token: string): void {
+    protected onIndex(index: number, token: string): void {
         const {hours, minutes, seconds, ms} = this.value();
         const selected = Number(this.format(index, token));
         const wrapped = (selected % 12) + (hours < 12 ? 0 : 12);
@@ -90,11 +90,7 @@ export class TuiTimePicker {
         }
     }
 
-    protected scrollToSnap(item: HTMLElement): void {
-        item.offsetParent?.scrollTo({top: item.offsetTop - item.offsetHeight * 3});
-    }
-
-    protected onPeriodChange(intersectionRatio: number): void {
+    protected onMeridiem(intersectionRatio: number): void {
         const {hours, minutes, seconds, ms} = this.value();
         const hour = (hours % 12) + (intersectionRatio < 0.5 ? 12 : 0);
 
@@ -104,6 +100,10 @@ export class TuiTimePicker {
     }
 
     protected toggle(meridiem: 'AM' | 'PM'): void {
-        this.period()?.nativeElement.scrollTo({top: meridiem === 'PM' ? 1000 : 0});
+        this.period()?.nativeElement.scrollTo?.({top: meridiem === 'PM' ? 1000 : 0});
+    }
+
+    protected scrollTo(item: HTMLElement): void {
+        item.offsetParent?.scrollTo({top: item.offsetTop - item.offsetHeight * 3});
     }
 }

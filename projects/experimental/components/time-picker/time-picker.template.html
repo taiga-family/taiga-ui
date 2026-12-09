@@ -10,17 +10,19 @@
         waIntersectionThreshold="0.5"
         class="t-wheel"
         [buffer]="60"
-        (indexChange)="onIndexChange($event + wheel.offset + 3, wheel.token)"
+        (indexChange)="onIndex($event + wheel.offset + 3, wheel.token)"
     >
         <ng-template let-index>
             <span
                 class="t-item"
-                (click)="scrollToSnap($any($event.target))"
+                [attr.aria-hidden]="index === scroll.index() + 3 ? null : 'true'"
+                (click)="scrollTo($any($event.target))"
             >
                 {{ format(index + wheel.offset, wheel.token) }}
             </span>
         </ng-template>
         <div
+            aria-hidden="true"
             class="t-window"
             [style.block-size.rem]="7 * 2.25"
             [style.margin-block-end.rem]="-1 * 7 * 2.25"
@@ -45,7 +47,10 @@
         class="t-period"
     >
         <div class="t-wrapper">
-            <div class="t-window">
+            <div
+                aria-hidden="true"
+                class="t-window"
+            >
                 <div class="t-overlay">
                     <span class="t-item">AM</span>
                     <span class="t-item">PM</span>
@@ -54,7 +59,7 @@
             <span
                 class="t-item"
                 (click)="toggle('AM')"
-                (waIntersectionObservee)="onPeriodChange($event[0]?.intersectionRatio ?? 1)"
+                (waIntersectionObservee)="onMeridiem($event[0]?.intersectionRatio ?? 1)"
             >
                 AM
             </span>
