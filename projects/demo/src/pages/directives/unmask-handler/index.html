@@ -1,0 +1,54 @@
+<tui-doc-page
+    header="UnmaskHandler"
+    package="KIT"
+    type="directives"
+>
+    <ng-template pageTab>
+        <p>
+            Use with
+            <a
+                href="https://maskito.dev"
+                rel="noreferrer"
+                target="_blank"
+                tuiLink
+            >
+                Maskito
+            </a>
+            on Taiga UI inputs to keep an
+            <strong>unmasked</strong>
+            value in the form control while the field shows the mask.
+        </p>
+        <p>
+            When you set the control programmatically (
+            <code>setValue</code>
+            ,
+            <code>patchValue</code>
+            ), pass the raw unmasked value — the directive applies the mask for display automatically.
+        </p>
+
+        @for (example of examples; track example) {
+            <tui-doc-example
+                [component]="$index + 1 | tuiComponent"
+                [content]="$index + 1 | tuiExample"
+                [description]="description"
+                [heading]="example"
+            />
+
+            <ng-template #description>
+                @switch ($index) {
+                    @case (0) {
+                        A phone mask stores only digits in the form control while the textfield shows formatting
+                        characters.
+                    }
+                    @case (1) {
+                        A number mask keeps a numeric string in the control — parse it with
+                        <code>Number(...)</code>
+                        when you need a
+                        <code>number</code>
+                        .
+                    }
+                }
+            </ng-template>
+        }
+    </ng-template>
+</tui-doc-page>
