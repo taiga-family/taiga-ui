@@ -61,6 +61,10 @@ export class TuiScrollWheel implements AfterViewInit {
     }
 
     public onIntersection(isIntersecting: boolean, index: number): void {
+        if (!this.el.clientHeight) {
+            return;
+        }
+
         this.visible[isIntersecting ? 'add' : 'delete'](index);
 
         const current = [...this.visible].sort((a, b) => a - b)[0] ?? this.index();
@@ -75,7 +79,7 @@ export class TuiScrollWheel implements AfterViewInit {
 
     public update(offset: number): void {
         this.offset = this.offset + offset;
-        this.el.style.setProperty('--t-offset', `${this.offset}px`);
+        this.el.style.setProperty('--t-offset', `${this.offset || 0}px`);
     }
 
     protected sync(): void {
