@@ -24,7 +24,7 @@ import {
     TUI_INPUT_LOCATORS,
     TUI_INPUT_PHONE_INTERNATIONAL_LOCATORS,
     TUI_TEXTFIELD_LOCATORS,
-} from '@taiga-ui/testing';
+} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 
 @Component({

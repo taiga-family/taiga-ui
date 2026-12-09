@@ -22,7 +22,7 @@ import {
     TUI_INPUT_MONTH_LOCATORS,
     TUI_INPUT_NUMBER_LOCATORS,
     TUI_SELECT_LOCATORS,
-} from '@taiga-ui/testing';
+} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [

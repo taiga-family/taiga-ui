@@ -21,6 +21,7 @@ export * from './input-range.locators';
 export * from './input-slider.locators';
 export * from './input-time.locators';
 export * from './label.locators';
+export * from './mobile-calendar.locators';
 export * from './range.locators';
 export * from './scrollbar.locators';
 export * from './select.locators';

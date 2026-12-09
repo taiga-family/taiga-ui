@@ -8,7 +8,7 @@ import {
     TUI_DATA_LIST_LOCATORS,
     TUI_SELECT_LOCATORS,
     TUI_TEXTFIELD_LOCATORS,
-} from '@taiga-ui/testing';
+} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 
 interface User {

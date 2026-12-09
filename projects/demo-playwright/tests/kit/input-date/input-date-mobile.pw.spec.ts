@@ -2,8 +2,8 @@ import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto, TuiInputDateEO} from '@demo-playwright/utils';
 import {expect, type Locator, test} from '@playwright/test';
 import {
-    TUI_CALENDAR_LOCATORS,
     TUI_CALENDAR_SHEET_LOCATORS,
+    TUI_MOBILE_CALENDAR_LOCATORS,
     TUI_SHEET_DIALOG_LOCATORS,
 } from '@taiga-ui/testing/locators';
 
@@ -46,13 +46,13 @@ test.describe('InputDate and mobile user agent', () => {
         const documentationPage = new TuiDocumentationPagePO(page);
         const example = documentationPage.getExample('#mobile');
         const november12 = page
-            .locator(TUI_CALENDAR_LOCATORS.HOST)
+            .locator(TUI_MOBILE_CALENDAR_LOCATORS.HOST)
             .locator('.t-month-wrapper')
             .filter({has: page.locator('.t-cell_today')})
             .locator(TUI_CALENDAR_SHEET_LOCATORS.CELL)
             .filter({hasText: /^\s*12\s*$/});
 
-        const inputDate = new TuiInputDateEO(example);
+        const inputDate = new TuiInputDateEO(example, {index: 2});
 
         // eslint-disable-next-line playwright/no-force-option
         await inputDate.input.click({position: {x: 300, y: 20}, force: true});

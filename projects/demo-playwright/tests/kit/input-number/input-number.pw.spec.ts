@@ -177,7 +177,7 @@ describe('InputNumber', () => {
                     page,
                     `${DemoRoute.InputNumber}/API?iconEnd=@tui.search&step=1&readonly=true`,
                 );
-                await inputNumber.textfield.scrollIntoViewIfNeeded();
+                await inputNumber.input.scrollIntoViewIfNeeded();
 
                 await expect
                     .soft(inputNumber.host)
@@ -185,7 +185,7 @@ describe('InputNumber', () => {
 
                 await expect
                     .poll(async () =>
-                        inputNumber.textfield.evaluate((input) => {
+                        inputNumber.input.evaluate((input) => {
                             const host = input.closest('tui-textfield');
                             const {right, top, height} = input.getBoundingClientRect();
                             const iconWidth = Number.parseFloat(

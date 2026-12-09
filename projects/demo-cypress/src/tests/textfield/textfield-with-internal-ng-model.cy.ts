@@ -15,7 +15,7 @@ import {
     TUI_INPUT_RANGE_LOCATORS,
     TUI_SLIDER_LOCATORS,
     TUI_TEXTFIELD_LOCATORS,
-} from '@taiga-ui/testing';
+} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [
