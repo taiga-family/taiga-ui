@@ -21,7 +21,9 @@ export abstract class TuiModalService<T, K = void> extends TuiPortal<T, K> {
         const ref = this.service.add(component);
         const el: HTMLElement = ref.location.nativeElement;
         const host = el.parentElement;
-        const content = el.closest('tui-root')?.firstElementChild;
+        const rootContent = el.closest('tui-root')?.firstElementChild;
+        const {context} = ref.instance;
+        const {$implicit} = context;
         let closing = false;
 
         const close = (notify?: () => void): void => {
@@ -46,7 +48,7 @@ export abstract class TuiModalService<T, K = void> extends TuiPortal<T, K> {
                 el.remove();
 
                 if (!host?.querySelector(':scope > tui-modal')) {
-                    content?.removeAttribute('inert');
+                    rootContent?.removeAttribute('inert');
                 }
 
                 ref.destroy();
@@ -54,8 +56,20 @@ export abstract class TuiModalService<T, K = void> extends TuiPortal<T, K> {
             });
         };
 
-        content?.setAttribute('inert', '');
-        ref.instance.close = close;
+        rootContent?.setAttribute('inert', '');
+        ref.instance.context = {
+            ...context,
+            $implicit: {
+                next: (value) => {
+                    if (!closing) {
+                        $implicit.next(value);
+                    }
+                },
+                error: (error: unknown) => close(() => $implicit.error(error)),
+                complete: () => close(() => $implicit.complete()),
+            },
+            completeWith: (value) => close(() => context.completeWith(value)),
+        };
         ref.instance.component.set(new PolymorpheusComponent(this.content));
         ref.changeDetectorRef.detectChanges();
 

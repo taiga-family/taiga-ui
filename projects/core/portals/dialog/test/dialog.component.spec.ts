@@ -11,6 +11,7 @@ import {By} from '@angular/platform-browser';
 import {TuiActiveZone} from '@taiga-ui/cdk';
 import {
     provideTaiga,
+    type TuiDialogContext,
     tuiDialogOptionsProvider,
     TuiDialogService,
     TuiRoot,
@@ -120,6 +121,30 @@ describe('Dialogs', () => {
         expect(complete).toHaveBeenCalledTimes(1);
         expect(complete).toHaveBeenCalledWith(false, null);
         expect(document.activeElement).toBe(target);
+    }));
+
+    it('delivers the result after closing and ignores later values', fakeAsync(() => {
+        const content = jest.fn<string, [TuiDialogContext<number, unknown>]>(
+            () => 'Test',
+        );
+
+        const next = jest.fn();
+        const complete = jest.fn();
+
+        service.open<number>(content).subscribe({next, complete});
+
+        const [context] = content.mock.lastCall!;
+
+        context.$implicit.next(1);
+        context.completeWith(2);
+        context.$implicit.next(3);
+
+        expect(next.mock.calls).toEqual([[1]]);
+
+        flushMicrotasks();
+
+        expect(next.mock.calls).toEqual([[1], [2]]);
+        expect(complete).toHaveBeenCalledTimes(1);
     }));
 
     describe('active zone', () => {
