@@ -19,7 +19,7 @@
                 [attr.aria-hidden]="index === scroll.index() + 3 ? null : 'true'"
                 (click)="scrollTo($any($event.target))"
             >
-                {{ format(index + wheel.offset, wheel.token) }}
+                {{ stringify(index + wheel.offset, wheel.token) }}
             </span>
         </ng-template>
         <div
@@ -31,14 +31,14 @@
             <div class="t-overlay">
                 @for (_ of '-'.repeat(60 * 2 + 1); track $index) {
                     <span class="t-item">
-                        {{ format(scroll.index() - scroll.buffer() + $index + wheel.offset, wheel.token) }}
+                        {{ stringify(scroll.index() - scroll.buffer() + $index + wheel.offset, wheel.token) }}
                     </span>
                 }
             </div>
         </div>
     </tui-scroll-wheel>
 }
-@if (mode().endsWith(' AA')) {
+@if (format().dayPeriod.join('').length) {
     <div
         #period
         waIntersectionObserver
@@ -53,8 +53,8 @@
                 class="t-window"
             >
                 <div class="t-overlay">
-                    <span class="t-item">AM</span>
-                    <span class="t-item">PM</span>
+                    <span class="t-item">{{ format().dayPeriod[0] }}</span>
+                    <span class="t-item">{{ format().dayPeriod[1] }}</span>
                 </div>
             </div>
             <span
@@ -62,13 +62,13 @@
                 (click)="toggle('AM')"
                 (waIntersectionObservee)="onMeridiem($event[0]?.intersectionRatio ?? 1)"
             >
-                AM
+                {{ format().dayPeriod[0] }}
             </span>
             <span
                 class="t-item"
                 (click)="toggle('PM')"
             >
-                PM
+                {{ format().dayPeriod[1] }}
             </span>
         </div>
     </div>

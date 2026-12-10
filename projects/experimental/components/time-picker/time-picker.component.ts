@@ -18,6 +18,7 @@ import {TuiTime} from '@taiga-ui/cdk/date-time';
 import {TuiScrollWheel} from '@taiga-ui/experimental/components/scroll-wheel';
 import {TUI_INPUT_TIME_OPTIONS} from '@taiga-ui/kit/components/input-time';
 import {TuiFade} from '@taiga-ui/kit/directives/fade';
+import {TUI_TIME_FORMAT} from '@taiga-ui/kit/tokens';
 
 const SEGMENT_SIZES: Readonly<Record<string, number>> = {MM: 60, SS: 60, MSS: 1000};
 
@@ -43,6 +44,7 @@ export class TuiTimePicker {
     public readonly mode = input<MaskitoTimeMode>(inject(TUI_INPUT_TIME_OPTIONS).mode);
     public readonly value = model(new TuiTime(0, 0));
 
+    protected readonly format = inject(TUI_TIME_FORMAT);
     protected readonly wheels = linkedSignal<
         ReturnType<typeof this.segments>,
         ReadonlyArray<{token: string; value: number; offset: number}>
@@ -65,7 +67,7 @@ export class TuiTimePicker {
         this.toggle(this.value().hours < 12 ? 'AM' : 'PM'),
     );
 
-    protected format(index: number, token: string): string {
+    protected stringify(index: number, token: string): string {
         const hours = this.mode().endsWith(' AA') ? 12 : 24;
         const size = token === 'HH' ? hours : (SEGMENT_SIZES[token] ?? 60);
         const value = ((index % size) + size) % size;
@@ -75,7 +77,7 @@ export class TuiTimePicker {
 
     protected onIndex(index: number, token: string): void {
         const {hours, minutes, seconds, ms} = this.value();
-        const selected = Number(this.format(index, token));
+        const selected = Number(this.stringify(index, token));
         const wrapped = (selected % 12) + (hours < 12 ? 0 : 12);
         const selectedHour = this.mode().endsWith(' AA') ? wrapped : selected;
         const value = new TuiTime(

@@ -3,12 +3,13 @@ import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiTime} from '@taiga-ui/cdk';
 import {TuiButton} from '@taiga-ui/core';
 import {TuiTimePicker} from '@taiga-ui/experimental';
-import {TuiBadge} from '@taiga-ui/kit';
+import {TuiBadge, tuiTimeFormatProvider} from '@taiga-ui/kit';
 
 @Component({
     imports: [TuiBadge, TuiButton, TuiTimePicker],
     templateUrl: './index.html',
     changeDetection,
+    providers: [tuiTimeFormatProvider({dayPeriod: ['AM', 'PM']})],
 })
 export default class Example {
     protected readonly value = signal(new TuiTime(2, 23));
