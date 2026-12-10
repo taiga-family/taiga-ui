@@ -9,6 +9,7 @@ import {
     TuiTextfield,
 } from '@taiga-ui/core';
 import {TuiCopy} from '@taiga-ui/kit';
+import {TUI_DROPDOWN_LOCATORS, TUI_INPUT_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [
@@ -67,7 +68,9 @@ describe('Copy | Dropdown', () => {
 
         cy.document().then((doc) => {
             cy.stub(doc, 'execCommand').callsFake((command) => {
-                const input = doc.querySelector<HTMLInputElement>('input[tuiInput]')!;
+                const input = doc.querySelector<HTMLInputElement>(
+                    TUI_INPUT_LOCATORS.INPUT,
+                )!;
 
                 const selectedText = input.value.slice(
                     input.selectionStart ?? 0,
@@ -83,6 +86,6 @@ describe('Copy | Dropdown', () => {
         });
 
         cy.get('tui-icon[tuiCopy]').click();
-        cy.get('tui-dropdown').should('be.visible');
+        cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('be.visible');
     });
 });

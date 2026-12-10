@@ -3,6 +3,7 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TuiRoot, TuiTextfield} from '@taiga-ui/core';
 import {TuiInputNumber} from '@taiga-ui/kit';
+import {TUI_INPUT_NUMBER_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [FormsModule, I18nPluralPipe, TuiInputNumber, TuiRoot, TuiTextfield],
@@ -40,7 +41,7 @@ describe('InputNumber with [postfix]="value | i18nPlural" has race condition for
     });
 
     it('Press ArrowDown => Textfield contains `1 day ago`', () => {
-        cy.get('[tuiInputNumber]')
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
             .should('have.value', '2 days ago')
             .type('{downArrow}')
             .should('have.value', '1 day ago')
@@ -49,7 +50,7 @@ describe('InputNumber with [postfix]="value | i18nPlural" has race condition for
     });
 
     it('Press ArrowDown => form control value equals to 1', () => {
-        cy.get('[tuiInputNumber]')
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
             .then(() => {
                 expect(component.value).to.equal(2);
             })
@@ -60,7 +61,7 @@ describe('InputNumber with [postfix]="value | i18nPlural" has race condition for
     });
 
     it('Press ArrowDown x2 => Textfield contains `0 day ago`', () => {
-        cy.get('[tuiInputNumber]')
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
             .should('have.value', '2 days ago')
             .type('{downArrow}'.repeat(2))
             .should('have.value', '0 days ago')
@@ -69,7 +70,7 @@ describe('InputNumber with [postfix]="value | i18nPlural" has race condition for
     });
 
     it('Press ArrowDown x2 => form control value equals to 0', () => {
-        cy.get('[tuiInputNumber]')
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
             .then(() => {
                 expect(component.value).to.equal(2);
             })
@@ -80,7 +81,7 @@ describe('InputNumber with [postfix]="value | i18nPlural" has race condition for
     });
 
     it('Value equals to 0 => Press ArrowUp => Textfield contains `1 day ago`', () => {
-        cy.get('[tuiInputNumber]')
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
             .clear()
             .type('0')
             .should('have.value', '0 days ago')
@@ -91,7 +92,7 @@ describe('InputNumber with [postfix]="value | i18nPlural" has race condition for
     });
 
     it('Value equals to 0 => Press ArrowUp => form control value equals to 1', () => {
-        cy.get('[tuiInputNumber]')
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
             .clear()
             .type('0')
             .then(() => {
@@ -104,7 +105,7 @@ describe('InputNumber with [postfix]="value | i18nPlural" has race condition for
     });
 
     it('Value equal to 0 => Press ArrowUp x2 => Textfield contains `2 days ago`', () => {
-        cy.get('[tuiInputNumber]')
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
             .clear()
             .type('0')
             .should('have.value', '0 days ago')
@@ -115,7 +116,7 @@ describe('InputNumber with [postfix]="value | i18nPlural" has race condition for
     });
 
     it('Value equals to 0 => Press ArrowUp x2 => form control value equals to 2', () => {
-        cy.get('[tuiInputNumber]')
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
             .clear()
             .type('0')
             .then(() => {

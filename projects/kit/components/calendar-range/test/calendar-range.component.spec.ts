@@ -21,6 +21,10 @@ import {
     TuiDayRangePeriod,
 } from '@taiga-ui/kit';
 import {TuiPageObject} from '@taiga-ui/testing';
+import {
+    TUI_CALENDAR_LOCATORS,
+    TUI_CALENDAR_RANGE_LOCATORS,
+} from '@taiga-ui/testing/locators';
 
 describe('rangeCalendarComponent', () => {
     @Component({
@@ -83,7 +87,9 @@ describe('rangeCalendarComponent', () => {
         testComponent.items = [];
         fixture.detectChanges();
 
-        expect(fixture.debugElement.queryAll(By.css('tui-calendar')).length).toBe(2);
+        expect(
+            fixture.debugElement.queryAll(By.css(TUI_CALENDAR_LOCATORS.HOST)).length,
+        ).toBe(2);
     });
 
     describe('points', () => {
@@ -431,7 +437,7 @@ describe('rangeCalendarComponent', () => {
     }
 
     function getCheckmark(): HTMLElement {
-        return pageObject.getByAutomationId('tui-calendar-range__checkmark')!
+        return fixture.debugElement.query(By.css(TUI_CALENDAR_RANGE_LOCATORS.CHECKMARK))
             .nativeElement;
     }
 

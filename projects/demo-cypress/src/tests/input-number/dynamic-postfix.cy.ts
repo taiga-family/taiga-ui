@@ -5,6 +5,7 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TuiRoot, TuiTextfield} from '@taiga-ui/core';
 import {TuiInputNumber} from '@taiga-ui/kit';
+import {TUI_INPUT_NUMBER_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [FormsModule, I18nPluralPipe, TuiInputNumber, TuiRoot, TuiTextfield],
@@ -36,7 +37,7 @@ describe('InputNumber with dynamic postfix', () => {
     describe('Plural forms of seconds (locale ru-RU)', () => {
         beforeEach(() => {
             cy.mount(TestInputNumberWithPostfix);
-            cy.get('[tuiInputNumber]').as('textfield');
+            cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT).as('textfield');
         });
 
         const withPostfix = (

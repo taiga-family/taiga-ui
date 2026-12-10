@@ -1,6 +1,7 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
 import {expect, test} from '@playwright/test';
+import {TUI_LABEL_LOCATORS} from '@taiga-ui/testing/locators';
 
 test.describe('Textarea', () => {
     test.use({viewport: {width: 400, height: 500}});
@@ -25,7 +26,7 @@ test.describe('Textarea', () => {
         await tuiGoto(page, `${DemoRoute.Textarea}/API`);
         const {demo} = new TuiDocumentationPagePO(page);
         const textarea = demo.locator('textarea[tuiTextarea]');
-        const label = demo.locator('label[tuiLabel]');
+        const label = demo.locator(TUI_LABEL_LOCATORS.HOST);
         const padding = await textarea.evaluate((element) => {
             const {paddingInlineEnd, paddingInlineStart} = getComputedStyle(element);
 

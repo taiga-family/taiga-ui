@@ -1,6 +1,7 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
 import {expect, test} from '@playwright/test';
+import {TUI_HINT_LOCATORS} from '@taiga-ui/testing/locators';
 
 test('Segmented preserves the selection indicator with tuiHint', async ({page}) => {
     await tuiGoto(page, DemoRoute.Segmented);
@@ -47,5 +48,5 @@ test('Segmented preserves the selection indicator with tuiHint', async ({page}) 
 
     await button.hover();
 
-    await expect(page.locator('tui-hint')).toBeVisible();
+    await expect(page.locator(TUI_HINT_LOCATORS.HOST)).toBeVisible();
 });

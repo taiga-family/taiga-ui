@@ -10,6 +10,7 @@ import {
     TuiInputPhoneInternational,
     tuiInputPhoneInternationalOptionsProvider,
 } from '@taiga-ui/kit';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 import metadata from 'libphonenumber-js/min/metadata';
 import {of} from 'rxjs';
 
@@ -90,7 +91,7 @@ describe('tuiInputPhoneInternational + signal forms: required() paints it before
     ];
 
     function snapshot(description: string): void {
-        cy.get('tui-textfield').compareSnapshot({
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot({
             name: `InputPhonei18n-${description}`,
             cypressScreenshotOptions: {padding: 8},
         });
@@ -107,7 +108,7 @@ describe('tuiInputPhoneInternational + signal forms: required() paints it before
             it('invalid but untouched => nothing is marked as invalid', () => {
                 cy.get('#touched').should('have.text', 'false');
 
-                cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+                cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
                 cy.get('@input').should('have.attr', 'aria-invalid', 'false');
                 cy.get('@input').should('not.have.attr', 'data-mode', 'invalid');
 
@@ -118,7 +119,7 @@ describe('tuiInputPhoneInternational + signal forms: required() paints it before
                 cy.get('@input').focus().blur();
 
                 cy.get('#touched').should('have.text', 'true');
-                cy.get('tui-textfield').should('have.class', 'tui-invalid');
+                cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
                 cy.get('@input').should('have.attr', 'aria-invalid', 'true');
 
                 snapshot(`touched-invalid-${component.name}`);

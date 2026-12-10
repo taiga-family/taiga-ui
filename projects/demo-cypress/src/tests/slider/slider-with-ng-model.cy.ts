@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component, input, model} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TuiRoot, TuiSlider} from '@taiga-ui/core';
+import {TUI_SLIDER_LOCATORS} from '@taiga-ui/testing/locators';
 
 describe('Slider | With [(ngModel)]', () => {
     @Component({
@@ -41,7 +42,7 @@ describe('Slider | With [(ngModel)]', () => {
     });
 
     it('initial control value', () => {
-        cy.get('[tuiSlider]').compareSnapshot({
+        cy.get(TUI_SLIDER_LOCATORS.HOST).compareSnapshot({
             name: 'slider-ng-model-initial-control-value',
             cypressScreenshotOptions: {padding: 8},
         });
@@ -49,7 +50,7 @@ describe('Slider | With [(ngModel)]', () => {
 
     it('programmatic control update', () => {
         cy.get('button').click();
-        cy.get('[tuiSlider]').compareSnapshot({
+        cy.get(TUI_SLIDER_LOCATORS.HOST).compareSnapshot({
             name: 'slider-ng-model-programmatic-control-update',
             cypressScreenshotOptions: {padding: 8},
         });

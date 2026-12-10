@@ -3,6 +3,7 @@ import {ChangeDetectionStrategy, Component, inject, output} from '@angular/core'
 import {FormControl, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {TuiDataList, TuiFilterByInputPipe, TuiRoot, TuiScrollable} from '@taiga-ui/core';
 import {TUI_COUNTRIES, TuiChevron, TuiComboBox} from '@taiga-ui/kit';
+import {TUI_DATA_LIST_LOCATORS, TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 
 @Component({
@@ -74,29 +75,35 @@ describe('ComboBox + Virtual scroll', () => {
         });
 
         it('emits value on click on item from datalist', () => {
-            cy.get('[tuiComboBox]').click();
-            cy.get('[tuiOption]').first().click();
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.get('@valueChanges').should('have.been.calledOnceWith', 'Andorra');
         });
 
         it('does not emit new false positive value changes on focus/blur', () => {
-            cy.get('[tuiComboBox]').click();
-            cy.get('[tuiOption]').first().click();
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
-            cy.get('[tuiComboBox]').blur().focus().blur().focus().blur().focus();
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT)
+                .blur()
+                .focus()
+                .blur()
+                .focus()
+                .blur()
+                .focus();
 
             cy.get('@valueChanges').should('have.been.calledOnceWith', 'Andorra');
         });
 
         it('emits nothing for unmatched textfield value', () => {
-            cy.get('[tuiComboBox]').type('Andorr');
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('Andorr');
 
             cy.get('@valueChanges').should('not.have.been.called');
         });
 
         it('emits object match value with datalist item (after unmatched string value)', () => {
-            cy.get('[tuiComboBox]').type('aNdOrRa');
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('aNdOrRa');
 
             cy.get('@valueChanges').should('have.been.calledOnceWith', 'Andorra');
         });

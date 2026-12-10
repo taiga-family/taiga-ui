@@ -9,6 +9,7 @@ import {FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
 import {type TuiDay} from '@taiga-ui/cdk';
 import {TuiInput, type TuiInteractiveState, TuiRoot} from '@taiga-ui/core';
 import {TuiInputDate} from '@taiga-ui/kit';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Directive()
 abstract class Sandbox {
@@ -184,7 +185,7 @@ const SANDBOXES: ReadonlyArray<{
 
 function expectNativeValidity(invalid: boolean): void {
     cy.get('[tuiInput]').should('have.attr', 'aria-invalid', String(invalid));
-    cy.get('tui-textfield').should(
+    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
         invalid ? 'have.class' : 'not.have.class',
         'tui-invalid',
     );
@@ -199,7 +200,7 @@ describe('Textfield appearance', () => {
     SANDBOXES.forEach(({component, title, snapshotPrefix}) => {
         describe(`[${snapshotPrefix}]: ${title}`, () => {
             function snapshot(name: string): void {
-                cy.get('tui-textfield').compareSnapshot({
+                cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot({
                     name: `${snapshotPrefix}-${name}`,
                     cypressScreenshotOptions: {padding: 8},
                 });
@@ -210,7 +211,10 @@ describe('Textfield appearance', () => {
                     it('untouched invalid control looks valid', () => {
                         cy.mount(component);
 
-                        cy.get('tui-textfield').should('not.have.attr', 'data-mode');
+                        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                            'not.have.attr',
+                            'data-mode',
+                        );
                         expectNativeValidity(false);
                         snapshot('[invalid]-null-untouched');
                     });
@@ -220,7 +224,10 @@ describe('Textfield appearance', () => {
 
                         cy.get('[tuiInput]').focus().blur();
 
-                        cy.get('tui-textfield').should('not.have.attr', 'data-mode');
+                        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                            'not.have.attr',
+                            'data-mode',
+                        );
                         expectNativeValidity(true);
                         snapshot('[invalid]-null-touched-invalid');
                     });
@@ -229,7 +236,10 @@ describe('Textfield appearance', () => {
                         cy.mount(component);
 
                         cy.get('[tuiInput]').focus().blur();
-                        cy.get('tui-textfield').should('have.class', 'tui-invalid');
+                        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                            'have.class',
+                            'tui-invalid',
+                        );
 
                         cy.get('[tuiInput]').type('01012000').blur();
 
@@ -245,7 +255,7 @@ describe('Textfield appearance', () => {
                     });
 
                     it('valid control still looks invalid', () => {
-                        cy.get('tui-textfield').should(
+                        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
                             'have.attr',
                             'data-mode',
                             'invalid',
@@ -265,7 +275,11 @@ describe('Textfield appearance', () => {
                     });
 
                     it('touched invalid control still looks valid', () => {
-                        cy.get('tui-textfield').should('have.attr', 'data-mode', 'valid');
+                        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                            'have.attr',
+                            'data-mode',
+                            'valid',
+                        );
                         snapshot('[invalid]-false-over-invalid-control');
                     });
 
@@ -277,11 +291,18 @@ describe('Textfield appearance', () => {
                 it('back to null => the form control regains the appearance', () => {
                     cy.mount(component, {componentProperties: {invalid: true}});
                     cy.get('[tuiInput]').type('01012000').blur();
-                    cy.get('tui-textfield').should('have.attr', 'data-mode', 'invalid');
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                        'have.attr',
+                        'data-mode',
+                        'invalid',
+                    );
 
                     cy.get('#reset').click();
 
-                    cy.get('tui-textfield').should('not.have.attr', 'data-mode');
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                        'not.have.attr',
+                        'data-mode',
+                    );
                     snapshot('[invalid]-null-after-reset');
                 });
             });
@@ -290,14 +311,26 @@ describe('Textfield appearance', () => {
                 it('null (default) => appearance follows the real focus', () => {
                     cy.mount(component);
 
-                    cy.get('tui-textfield').should('have.attr', 'data-focus', 'false');
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                        'have.attr',
+                        'data-focus',
+                        'false',
+                    );
 
                     cy.get('[tuiInput]').focus();
-                    cy.get('tui-textfield').should('have.attr', 'data-focus', 'true');
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                        'have.attr',
+                        'data-focus',
+                        'true',
+                    );
                     snapshot('[focused]-null-really-focused');
 
                     cy.get('[tuiInput]').blur();
-                    cy.get('tui-textfield').should('have.attr', 'data-focus', 'false');
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                        'have.attr',
+                        'data-focus',
+                        'false',
+                    );
                 });
 
                 describe('true => forced focused appearance', () => {
@@ -306,7 +339,11 @@ describe('Textfield appearance', () => {
                     );
 
                     it('unfocused input looks focused', () => {
-                        cy.get('tui-textfield').should('have.attr', 'data-focus', 'true');
+                        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                            'have.attr',
+                            'data-focus',
+                            'true',
+                        );
                         snapshot('[focused]-true-over-unfocused-input');
                     });
 
@@ -322,7 +359,7 @@ describe('Textfield appearance', () => {
                     });
 
                     it('focused input looks unfocused', () => {
-                        cy.get('tui-textfield').should(
+                        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
                             'have.attr',
                             'data-focus',
                             'false',
@@ -337,11 +374,19 @@ describe('Textfield appearance', () => {
 
                 it('back to null => the real focus regains the appearance', () => {
                     cy.mount(component, {componentProperties: {focused: true}});
-                    cy.get('tui-textfield').should('have.attr', 'data-focus', 'true');
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                        'have.attr',
+                        'data-focus',
+                        'true',
+                    );
 
                     cy.get('#reset').click();
 
-                    cy.get('tui-textfield').should('have.attr', 'data-focus', 'false');
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                        'have.attr',
+                        'data-focus',
+                        'false',
+                    );
                     snapshot('[focused]-null-after-reset');
                 });
             });
@@ -350,14 +395,21 @@ describe('Textfield appearance', () => {
                 it('null (default) => no manual state', () => {
                     cy.mount(component);
 
-                    cy.get('tui-textfield').should('not.have.attr', 'data-state');
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                        'not.have.attr',
+                        'data-state',
+                    );
                 });
 
                 (['active', 'disabled', 'hover'] as const).forEach((state) => {
                     it(`${state} => forced ${state} appearance`, () => {
                         cy.mount(component, {componentProperties: {state}});
 
-                        cy.get('tui-textfield').should('have.attr', 'data-state', state);
+                        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                            'have.attr',
+                            'data-state',
+                            state,
+                        );
                         snapshot(`[state]-${state}`);
                     });
                 });
@@ -370,11 +422,18 @@ describe('Textfield appearance', () => {
 
                 it('back to null => the manual state is dropped', () => {
                     cy.mount(component, {componentProperties: {state: 'hover'}});
-                    cy.get('tui-textfield').should('have.attr', 'data-state', 'hover');
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                        'have.attr',
+                        'data-state',
+                        'hover',
+                    );
 
                     cy.get('#reset').click();
 
-                    cy.get('tui-textfield').should('not.have.attr', 'data-state');
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                        'not.have.attr',
+                        'data-state',
+                    );
                     snapshot('[state]-null-after-reset');
                 });
             });

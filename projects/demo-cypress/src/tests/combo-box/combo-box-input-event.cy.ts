@@ -3,6 +3,7 @@ import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {type TuiStringHandler} from '@taiga-ui/cdk';
 import {TuiFilterByInputPipe, TuiRoot} from '@taiga-ui/core';
 import {TUI_COUNTRIES, TuiChevron, TuiComboBox, TuiDataListWrapper} from '@taiga-ui/kit';
+import {TUI_DATA_LIST_LOCATORS, TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 
 interface Country {
@@ -62,33 +63,33 @@ describe('ComboBox | Dispatches (input) event on programmatic updates', () => {
     });
 
     it('emits (input) event on datalist item click', () => {
-        cy.get('[tuiComboBox]').click();
-        cy.get('[tuiOption]').first().click();
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).click();
+        cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
         cy.get('@inputEvent').should('have.been.calledWith', 'Andorra');
     });
 
     it('emits (input) event on cleaner click', () => {
-        cy.get('[tuiComboBox]').click();
-        cy.get('[tuiOption]').first().click();
-        cy.get('tui-textfield [tuiButtonX]').click();
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).click();
+        cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find(TUI_TEXTFIELD_LOCATORS.CLEANER).click();
 
         cy.get('@inputEvent').should('have.been.calledTwice');
         cy.get('@inputEvent').should('have.been.calledWith', '');
     });
 
     it('emits (input) event on erasing unmatched value on blur', () => {
-        cy.get('[tuiComboBox]').type('aus');
-        cy.get('[tuiOption]').should('have.length', 2);
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('aus');
+        cy.get(TUI_DATA_LIST_LOCATORS.OPTION).should('have.length', 2);
 
         cy.get('@inputEvent').should('have.callCount', 3);
         cy.get('@inputEvent').should('have.been.calledWith', 'aus');
 
-        cy.get('[tuiComboBox]').blur();
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).blur();
 
         cy.get('@inputEvent').should('have.callCount', 4);
         cy.get('@inputEvent').should('have.been.calledWith', '');
 
-        cy.get('[tuiComboBox]').should('have.value', '');
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).should('have.value', '');
     });
 });
