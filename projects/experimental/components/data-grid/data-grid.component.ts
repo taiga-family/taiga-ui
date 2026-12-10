@@ -4,6 +4,8 @@ import {TUI_FALSE_HANDLER} from '@taiga-ui/cdk/constants';
 import {type TuiBooleanHandler, type TuiContext} from '@taiga-ui/cdk/types';
 import {type PolymorpheusContent, PolymorpheusOutlet} from '@taiga-ui/polymorpheus';
 
+import {TuiDataGridDirective} from './data-grid.directive';
+
 /**
  * @deprecated: work in progress, do not use!
  */
@@ -13,6 +15,7 @@ import {type PolymorpheusContent, PolymorpheusOutlet} from '@taiga-ui/polymorphe
     templateUrl: './data-grid.component.html',
     styleUrl: './data-grid.component.less',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    hostDirectives: [TuiDataGridDirective],
 })
 export class TuiDataGrid<T> {
     public readonly pick = output<T>();

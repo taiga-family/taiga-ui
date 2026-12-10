@@ -31,12 +31,12 @@
     padding: 0 0.75rem;
     font: var(--tui-typography-ui-l);
 
-    &:focus-within {
-        visibility: hidden;
-    }
-
-    :first-child {
-        margin-inline-end: auto;
+    &:has(.t-button:focus-visible)::before {
+        content: '';
+        position: absolute;
+        inset: 0.5rem 0;
+        border-radius: var(--tui-radius-s);
+        box-shadow: inset 0 0 0 0.125rem var(--tui-border-focus);
     }
 }
 
@@ -46,6 +46,16 @@
     font: inherit;
     font-weight: bold;
     text-decoration: none;
+    margin-inline-end: auto;
+    outline: none;
+
+    &_year {
+        pointer-events: none;
+
+        &::after {
+            display: none;
+        }
+    }
 
     @media @tui-mouse {
         &:hover {
