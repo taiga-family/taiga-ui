@@ -55,7 +55,11 @@ export class TuiFocusTrap implements OnDestroy {
     protected onFocusIn(node: Node): void {
         const {firstElementChild} = this.el;
 
-        if (!tuiContainsOrAfter(this.el, node) && firstElementChild) {
+        if (
+            firstElementChild &&
+            !this.el.hasAttribute('inert') &&
+            !tuiContainsOrAfter(this.el, node)
+        ) {
             tuiGetClosestFocusable({initial: firstElementChild, root: this.el})?.focus();
         }
     }

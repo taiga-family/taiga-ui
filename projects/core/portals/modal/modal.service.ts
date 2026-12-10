@@ -23,11 +23,7 @@ export abstract class TuiModalService<T, K = void> extends TuiPortal<T, K> {
         const rootContent = el.closest('tui-root')?.firstElementChild;
         const {context} = ref.instance;
         const {$implicit} = context;
-        let remove: (() => Promise<void>) | null = this.removeModal.bind(
-            this,
-            ref,
-            rootContent,
-        );
+        let remove: (() => void) | null = this.closeModal.bind(this, ref, rootContent);
 
         const close = (notify?: () => void): void => {
             const cleanup = remove;
@@ -36,8 +32,8 @@ export abstract class TuiModalService<T, K = void> extends TuiPortal<T, K> {
             remove = null;
 
             if (cleanup) {
-                // Content can request closure during its initial change detection.
-                Promise.resolve().then(cleanup).then(notify);
+                cleanup();
+                notify?.();
             }
         };
 
@@ -45,11 +41,7 @@ export abstract class TuiModalService<T, K = void> extends TuiPortal<T, K> {
         ref.instance.context = {
             ...context,
             $implicit: {
-                next: (value) => {
-                    if (remove) {
-                        $implicit.next(value);
-                    }
-                },
+                next: (value) => $implicit.next(value),
                 error: (error: unknown) => close(() => $implicit.error(error)),
                 complete: () => close(() => $implicit.complete()),
             },
@@ -61,28 +53,33 @@ export abstract class TuiModalService<T, K = void> extends TuiPortal<T, K> {
         return close;
     }
 
-    private async removeModal(
+    private closeModal(
         ref: ComponentRef<TuiModalComponent<T>>,
         rootContent?: Element | null,
-    ): Promise<void> {
+    ): void {
         const el: HTMLElement = ref.location.nativeElement;
-        const host = el.parentElement;
 
-        ref.instance.component.set(null);
-        ref.changeDetectorRef.detectChanges();
-        el.classList.add(TUI_LEAVE);
+        el.setAttribute('inert', '');
 
-        await Promise.allSettled(getAnimations(el));
-        await Promise.allSettled(getAnimations(el.firstElementChild?.firstElementChild));
-
-        // Detach explicitly in case Angular's animation engine queues the removal.
-        el.remove();
-
-        if (!host?.querySelector(':scope > tui-modal')) {
+        if (!el.parentElement?.querySelector(':scope > tui-modal:not([inert])')) {
             rootContent?.removeAttribute('inert');
         }
 
-        ref.destroy();
+        // Content can request closure during its initial change detection.
+        Promise.resolve().then(async () => {
+            ref.instance.component.set(null);
+            ref.changeDetectorRef.detectChanges();
+            el.classList.add(TUI_LEAVE);
+
+            await Promise.allSettled(getAnimations(el));
+            await Promise.allSettled(
+                getAnimations(el.firstElementChild?.firstElementChild),
+            );
+
+            // Detach explicitly in case Angular's animation engine queues the removal.
+            el.remove();
+            ref.destroy();
+        });
     }
 }
 

@@ -80,7 +80,7 @@ describe('Dialogs', () => {
         });
     });
 
-    it('completes after the leave animation and lets the subscriber move focus', fakeAsync(() => {
+    it('lets the subscriber move focus while the dialog is leaving', fakeAsync(() => {
         const content: HTMLElement = fixture.debugElement.query(
             By.css('.t-root-content'),
         ).nativeElement;
@@ -110,20 +110,22 @@ describe('Dialogs', () => {
             .mockReturnValue([{finished: firstValueFrom(animation)}]);
         flushMicrotasks();
         modal.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
-        flushMicrotasks();
 
-        expect(complete).not.toHaveBeenCalled();
+        expect(complete).toHaveBeenCalledTimes(1);
+        expect(complete).toHaveBeenCalledWith(false, modal);
+        expect(document.activeElement).toBe(target);
+
+        flushMicrotasks();
         expect(modal.isConnected).toBe(true);
 
         animation.next();
         flushMicrotasks();
 
-        expect(complete).toHaveBeenCalledTimes(1);
-        expect(complete).toHaveBeenCalledWith(false, null);
+        expect(modal.isConnected).toBe(false);
         expect(document.activeElement).toBe(target);
     }));
 
-    it('delivers the result after closing and ignores later values', fakeAsync(() => {
+    it('delivers the result synchronously and ignores later values', fakeAsync(() => {
         const content = jest.fn<string, [TuiDialogContext<number, unknown>]>(
             () => 'Test',
         );
@@ -139,12 +141,10 @@ describe('Dialogs', () => {
         context.completeWith(2);
         context.$implicit.next(3);
 
-        expect(next.mock.calls).toEqual([[1]]);
-
-        flushMicrotasks();
-
         expect(next.mock.calls).toEqual([[1], [2]]);
         expect(complete).toHaveBeenCalledTimes(1);
+
+        flushMicrotasks();
     }));
 
     it('can close while an infinite animation is running', fakeAsync(() => {
