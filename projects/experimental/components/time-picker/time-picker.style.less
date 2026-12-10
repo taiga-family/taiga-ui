@@ -19,10 +19,6 @@
 
     .t-overlay {
         inset-block-start: var(--t-offset, 0);
-
-        .t-item {
-            scroll-snap-align: none;
-        }
     }
 }
 
@@ -62,6 +58,10 @@
         scroll-snap-align: center;
         margin-block-end: 2.25rem;
     }
+
+    :host[ngh] & .t-item:not(.t-item_current) {
+        scroll-snap-align: none;
+    }
 }
 
 .t-wrapper {
@@ -88,6 +88,7 @@
 
     .t-item {
         color: var(--tui-text-primary-on-accent-1);
+        scroll-snap-align: none;
     }
 }
 

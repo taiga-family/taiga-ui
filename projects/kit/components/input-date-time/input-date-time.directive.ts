@@ -142,7 +142,7 @@ export class TuiInputDateTimeDirective
         const [date, time] = this.clampTime([newDate, this.value()?.[1] ?? null]);
 
         this.setValue([date, time]);
-        this.open.update((open) => !time && open);
+        this.open.set(false);
         setTimeout(
             (caretIndex = DATE_FILLER_LENGTH + this.options.dateTimeSeparator.length) =>
                 this.el.setSelectionRange(caretIndex, caretIndex),

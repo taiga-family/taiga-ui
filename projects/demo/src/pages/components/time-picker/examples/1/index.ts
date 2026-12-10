@@ -12,9 +12,9 @@ import {TuiBadge, tuiTimeFormatProvider} from '@taiga-ui/kit';
     providers: [tuiTimeFormatProvider({dayPeriod: ['AM', 'PM']})],
 })
 export default class Example {
-    protected readonly value = signal(new TuiTime(2, 23));
+    protected readonly value = signal(new TuiTime(14, 23));
 
     protected reset(): void {
-        this.value.set(new TuiTime(2, 23));
+        this.value.set(new TuiTime(14, 23));
     }
 }

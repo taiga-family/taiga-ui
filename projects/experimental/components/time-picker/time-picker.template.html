@@ -59,13 +59,15 @@
             </div>
             <span
                 class="t-item"
+                [class.t-item_current]="value().hours < 12"
                 (click)="toggle('AM')"
-                (waIntersectionObservee)="onMeridiem($event[0]?.intersectionRatio ?? 1)"
+                (waIntersectionObservee)="onIndex(value().hours, 'HH', ($event[0]?.intersectionRatio ?? 1) < 0.5)"
             >
                 {{ format().dayPeriod[0] }}
             </span>
             <span
                 class="t-item"
+                [class.t-item_current]="value().hours > 11"
                 (click)="toggle('PM')"
             >
                 {{ format().dayPeriod[1] }}
