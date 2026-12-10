@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
-import {TuiAutoFocus} from '@taiga-ui/cdk/directives';
-import {TuiButton} from '@taiga-ui/core/components';
-import {type TuiDialogContext} from '@taiga-ui/core/portals';
+import {TuiAutoFocus} from '@taiga-ui/cdk/directives/auto-focus';
+import {TuiButton} from '@taiga-ui/core/components/button';
+import {type TuiDialogContext} from '@taiga-ui/core/portals/dialog';
 import {TUI_CANCEL_WORD} from '@taiga-ui/kit/tokens';
 import {injectContext} from '@taiga-ui/polymorpheus';
 

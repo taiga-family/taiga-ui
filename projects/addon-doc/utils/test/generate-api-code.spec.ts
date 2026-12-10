@@ -40,8 +40,8 @@ describe('tuiGenerateApiCode', () => {
             tuiGenerateApiCode('div', [
                 {name: '[config]', type: 'object', value: {text: 'a\nb'}},
             ]),
-        ).toBe(`<div
-    [config]='{"text":"a\\nb"}'
+        ).toBe(String.raw`<div
+    [config]='{"text":"a\nb"}'
 ></div>`);
     });
 });

@@ -15,9 +15,9 @@ import {
 } from '@taiga-ui/addon-doc/tokens';
 import {tuiGenerateApiCode} from '@taiga-ui/addon-doc/utils';
 import {TUI_FALSE_HANDLER} from '@taiga-ui/cdk/constants';
-import {TuiNotificationService} from '@taiga-ui/core/components';
 import {TuiButton} from '@taiga-ui/core/components/button';
-import {TuiDialogService} from '@taiga-ui/core/portals';
+import {TuiNotificationService} from '@taiga-ui/core/components/notification';
+import {TuiDialogService} from '@taiga-ui/core/portals/dialog';
 import {tuiHintOptionsProvider} from '@taiga-ui/core/portals/hint';
 import {TUI_COPY_TEXTS, TUI_DONE_WORD} from '@taiga-ui/kit/tokens';
 import {PolymorpheusComponent} from '@taiga-ui/polymorpheus';
