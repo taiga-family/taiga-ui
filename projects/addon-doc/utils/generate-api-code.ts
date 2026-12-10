@@ -77,7 +77,7 @@ function escapeHtmlAttribute(value: string): string {
 }
 
 function escapeSingleQuotedAttribute(value: string): string {
-    return value.replaceAll('\\', String.raw`\\`).replaceAll("'", String.raw`\'`);
+    return value.replaceAll('&', '&amp;').replaceAll("'", '&#39;');
 }
 
 function stringifyApiValue(value: object): string {

@@ -235,6 +235,8 @@ export interface TuiLanguageEditor {
 }
 
 export interface TuiLanguageDoc {
+    apiCopyErrorText: string;
+    apiCopyManualText: string;
     demoTexts: [darkMode: string, background: string, value: string];
     preview: string;
     menuText: string;

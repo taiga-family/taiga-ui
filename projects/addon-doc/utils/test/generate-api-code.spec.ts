@@ -24,4 +24,24 @@ describe('tuiGenerateApiCode', () => {
 </button>`,
         );
     });
+
+    it('escapes apostrophes in object bindings', () => {
+        expect(
+            tuiGenerateApiCode('button', [
+                {name: '[iconStart]', type: 'object', value: {name: "Bob's button"}},
+            ]),
+        ).toBe(`<button
+    [iconStart]='{"name":"Bob&#39;s button"}'
+></button>`);
+    });
+
+    it('preserves JSON backslash escapes in object bindings', () => {
+        expect(
+            tuiGenerateApiCode('div', [
+                {name: '[config]', type: 'object', value: {text: 'a\nb'}},
+            ]),
+        ).toBe(`<div
+    [config]='{"text":"a\\nb"}'
+></div>`);
+    });
 });
