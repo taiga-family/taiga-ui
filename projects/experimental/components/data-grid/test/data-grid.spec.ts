@@ -1,10 +1,10 @@
 import {Component} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {provideTaiga} from '@taiga-ui/core';
-import {TuiDataGrid, TuiDataGridDirective} from '@taiga-ui/experimental';
+import {TuiDataGrid} from '@taiga-ui/experimental';
 
 @Component({
-    imports: [TuiDataGridDirective],
+    imports: [TuiDataGrid],
     template: `
         <div tuiDataGrid>
             @for (item of 'ABCDEFGH'; track item) {
