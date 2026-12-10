@@ -779,7 +779,7 @@ describe('InputRange', () => {
         test('interaction with slider changes control value', async () => {
             const {width} = await inputRange.range.host.boundingBox().then((x) => x!);
 
-            await inputRange.range.click({position: {x: width * 0.4, y: 0}});
+            await inputRange.range.host.click({position: {x: width * 0.4, y: 0}});
 
             await expect(inputRange.textfieldStart).toHaveValue(
                 `${CHAR_ZERO_WIDTH_SPACE}18 days ago`,

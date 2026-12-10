@@ -1,6 +1,5 @@
 import {TUI_RANGE_LOCATORS} from '@taiga-ui/testing/locators';
 
-import {withClickable} from '../mixins';
 import {TuiBaseEO} from './base.eo';
 
 /**
@@ -8,7 +7,7 @@ import {TuiBaseEO} from './base.eo';
  *
  * Exposes the start and end thumb locators and is clickable.
  */
-export class TuiRangeEO extends withClickable(TuiBaseEO) {
+export class TuiRangeEO extends TuiBaseEO {
     protected override readonly hostSelector = TUI_RANGE_LOCATORS.HOST;
 
     /** Start thumb of the range slider. */

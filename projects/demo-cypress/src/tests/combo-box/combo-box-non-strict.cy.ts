@@ -63,7 +63,7 @@ describe('ComboBox[strict=false]', () => {
         });
 
         it('emits object on click on item from datalist', () => {
-            cy.get('[tuiComboBox]').click();
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).click();
             cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.get('@valueChanges').should('have.been.calledOnceWith', {
@@ -73,10 +73,16 @@ describe('ComboBox[strict=false]', () => {
         });
 
         it('does not emit new false positive value changes on focus/blur', () => {
-            cy.get('[tuiComboBox]').click();
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).click();
             cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
-            cy.get('[tuiComboBox]').blur().focus().blur().focus().blur().focus();
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT)
+                .blur()
+                .focus()
+                .blur()
+                .focus()
+                .blur()
+                .focus();
 
             cy.get('@valueChanges').should('have.been.calledOnceWith', {
                 id: 'AD',
@@ -85,14 +91,14 @@ describe('ComboBox[strict=false]', () => {
         });
 
         it('emits string for unmatched value', () => {
-            cy.get('[tuiComboBox]').type('Andorr');
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('Andorr');
 
             cy.get('@valueChanges').should('have.callCount', 'Andorr'.length);
             cy.get('@valueChanges').should('have.been.calledWith', 'Andorr');
         });
 
         it('emits object match value with datalist item (after unmatched string value)', () => {
-            cy.get('[tuiComboBox]').type('Andorra');
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('Andorra');
 
             cy.get('@valueChanges').should('have.callCount', 'Andorra'.length);
             cy.get('@valueChanges').should('have.been.calledWith', {
@@ -102,7 +108,9 @@ describe('ComboBox[strict=false]', () => {
         });
 
         it('formats textfield value on matching', () => {
-            cy.get('[tuiComboBox]').type('aNdOrRa').should('have.value', 'Andorra');
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT)
+                .type('aNdOrRa')
+                .should('have.value', 'Andorra');
 
             cy.get('@valueChanges').should('have.been.calledWith', {
                 id: 'AD',
@@ -122,7 +130,7 @@ describe('ComboBox[strict=false]', () => {
         });
 
         it('emits (input) event with empty string', () => {
-            cy.get('[tuiComboBox]').click();
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).click();
             cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.get('@valueChanges').should('have.been.calledOnceWith', {
@@ -141,7 +149,7 @@ describe('ComboBox[strict=false]', () => {
         });
 
         it('form control emits null', () => {
-            cy.get('[tuiComboBox]').click();
+            cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).click();
             cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.get('@valueChanges').should('have.been.calledOnceWith', {
@@ -160,10 +168,10 @@ describe('ComboBox[strict=false]', () => {
 
     it('set caret to the end after click on item from datalist', () => {
         cy.mount(TestComboBox);
-        cy.get('[tuiComboBox]').focus().type('and');
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).focus().type('and');
         cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
-        cy.get('[tuiComboBox]')
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT)
             .should('have.value', 'Andorra')
             .should('have.prop', 'selectionStart', 'Andorra'.length)
             .should('have.prop', 'selectionEnd', 'Andorra'.length);

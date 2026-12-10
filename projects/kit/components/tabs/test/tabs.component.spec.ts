@@ -10,6 +10,7 @@ import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {provideTaiga, TuiHint} from '@taiga-ui/core';
 import {TUI_TAB_ACTIVATE, TuiTabs, TuiTabsDirective} from '@taiga-ui/kit';
+import {TUI_TABS_LOCATORS} from '@taiga-ui/testing/locators';
 
 describe('Tabs', () => {
     @Component({
@@ -66,7 +67,7 @@ describe('Tabs', () => {
     });
 
     function getTabs(): DebugElement[] {
-        return fixture.debugElement.queryAll(By.css('[tuiTab]'));
+        return fixture.debugElement.queryAll(By.css(TUI_TABS_LOCATORS.TAB));
     }
 
     it('keeps hint anchor when selection changes', () => {

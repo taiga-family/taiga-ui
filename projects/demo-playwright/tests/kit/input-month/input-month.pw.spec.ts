@@ -27,7 +27,7 @@ describe('InputMonth', () => {
                 await tuiGoto(page, `${DemoRoute.InputMonth}/API?readonly=false`);
 
                 await expect(inputMonth.calendar.host).not.toBeAttached();
-                await inputMonth.click();
+                await inputMonth.host.click();
                 await expect(inputMonth.calendar.host).toBeAttached();
             });
 
@@ -35,7 +35,7 @@ describe('InputMonth', () => {
                 await tuiGoto(page, `${DemoRoute.InputMonth}/API?readonly=true`);
 
                 await expect(inputMonth.calendar.host).not.toBeAttached();
-                await inputMonth.click();
+                await inputMonth.host.click();
                 await expect(inputMonth.calendar.host).not.toBeAttached();
             });
 
@@ -44,7 +44,7 @@ describe('InputMonth', () => {
 
                 await expect(inputMonth.calendar.host).not.toBeAttached();
                 // eslint-disable-next-line playwright/no-force-option
-                await inputMonth.click({force: true});
+                await inputMonth.host.click({force: true});
                 await expect(inputMonth.calendar.host).not.toBeAttached();
             });
 
@@ -53,16 +53,16 @@ describe('InputMonth', () => {
             }) => {
                 await tuiGoto(page, `${DemoRoute.InputMonth}/API`);
 
-                await inputMonth.click();
+                await inputMonth.host.click();
                 await expect(inputMonth.calendar.host).toBeAttached();
-                await inputMonth.click();
+                await inputMonth.host.click();
                 await expect(inputMonth.calendar.host).not.toBeAttached();
             });
 
             test('closes on Esc', async ({page}) => {
                 await tuiGoto(page, `${DemoRoute.InputMonth}/API`);
 
-                await inputMonth.click();
+                await inputMonth.host.click();
                 await expect(inputMonth.calendar.host).toBeAttached();
                 await page.keyboard.press('Escape');
                 await expect(inputMonth.calendar.host).not.toBeAttached();
@@ -71,7 +71,7 @@ describe('InputMonth', () => {
             test('opens dropdown after click on textfield cleaner', async ({page}) => {
                 await tuiGoto(page, `${DemoRoute.InputMonth}/API`);
 
-                await inputMonth.click();
+                await inputMonth.host.click();
 
                 const calendarMonth = new TuiCalendarMonthEO(page);
 
@@ -138,12 +138,12 @@ describe('InputMonth', () => {
                 });
 
                 test('does NOT open desktop dropdown on click', async () => {
-                    await inputMonth.click();
+                    await inputMonth.host.click();
                     await expect(inputMonth.calendar.host).not.toBeAttached();
                 });
 
                 test('does NOT open desktop dropdown on cleaner click', async () => {
-                    await inputMonth.click();
+                    await inputMonth.host.click();
                     await inputMonth.nativePicker.fill('2025-04');
                     await expect(inputMonth.input).toHaveValue('April 2025');
                     await expect(inputMonth.calendar.host).not.toBeAttached();
@@ -170,7 +170,7 @@ describe('InputMonth', () => {
                         );
                         await inputMonth.selectMonth(8);
                         await expect(inputMonth.input).toHaveValue('September 2020');
-                        await inputMonth.click();
+                        await inputMonth.host.click();
 
                         await expect(inputMonth.calendar.host).toBeAttached();
                     });
@@ -211,7 +211,7 @@ describe('InputMonth', () => {
                                 '2020-09',
                             );
 
-                            await inputMonth.click();
+                            await inputMonth.host.click();
                             await page.keyboard.press(caret);
                             await page.keyboard.press(key);
 
@@ -243,7 +243,7 @@ describe('InputMonth', () => {
             });
 
             test('displays custom option on dropdown', async () => {
-                await inputMonth.click();
+                await inputMonth.host.click();
 
                 await expect
                     .soft(dropdown)
@@ -251,7 +251,7 @@ describe('InputMonth', () => {
             });
 
             test('closes dropdown after click on custom option', async () => {
-                await inputMonth.click();
+                await inputMonth.host.click();
                 await expect(inputMonth.calendar.host).toBeAttached();
 
                 await dropdown.locator('button', {hasText: "My wife's birthday"}).click();
@@ -267,7 +267,7 @@ describe('InputMonth', () => {
             });
 
             test('range select', async ({page}) => {
-                await inputMonth.click();
+                await inputMonth.host.click();
 
                 const calendarMonth = new TuiCalendarMonthEO(page);
 
@@ -279,7 +279,7 @@ describe('InputMonth', () => {
             });
 
             test('disabled items', async ({page}) => {
-                await inputMonth.click();
+                await inputMonth.host.click();
 
                 const calendarMonth = new TuiCalendarMonthEO(page);
 

@@ -4,6 +4,7 @@ import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {By} from '@angular/platform-browser';
 import {provideTaiga, TuiDataList, TuiRoot} from '@taiga-ui/core';
 import {TuiComboBox} from '@taiga-ui/kit';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 describe('TuiComboBoxDirective with changing options', () => {
     interface Item {
@@ -54,7 +55,7 @@ describe('TuiComboBoxDirective with changing options', () => {
         await TestBed.compileComponents();
         fixture = TestBed.createComponent(Test);
         fixture.detectChanges();
-        input = fixture.debugElement.query(By.css('input[tuiComboBox]'))
+        input = fixture.debugElement.query(By.css(TUI_TEXTFIELD_LOCATORS.INPUT))
             .nativeElement as HTMLInputElement;
     });
 

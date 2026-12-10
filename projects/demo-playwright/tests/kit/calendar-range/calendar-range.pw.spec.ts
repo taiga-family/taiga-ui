@@ -426,7 +426,7 @@ describe('CalendarRange', () => {
                 const pagePO = new TuiDocumentationPagePO(page);
                 const maxProperty = new TuiSelectEO(pagePO.getRow('max'));
 
-                await maxProperty.click();
+                await maxProperty.host.click();
                 await maxProperty.selectOptions([3]);
                 await expect(maxProperty.input).toHaveValue('01.01.2300');
 

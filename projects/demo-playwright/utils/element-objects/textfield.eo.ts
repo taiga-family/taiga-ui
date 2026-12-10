@@ -1,7 +1,6 @@
 import {type Locator} from '@playwright/test';
 import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
-import {withClickable} from '../mixins';
 import {TuiBaseEO} from './base.eo';
 
 /**
@@ -10,7 +9,7 @@ import {TuiBaseEO} from './base.eo';
  * Exposes the inner `input` and `cleaner` locators and a helper to click on
  * the trailing icon (e.g. a calendar or arrow icon).
  */
-export class TuiTextfieldEO extends withClickable(TuiBaseEO) {
+export class TuiTextfieldEO extends TuiBaseEO {
     protected override readonly hostSelector: string = TUI_TEXTFIELD_LOCATORS.HOST;
 
     /** Inner text input of the textfield. */
@@ -50,7 +49,7 @@ export class TuiTextfieldEO extends withClickable(TuiBaseEO) {
             throw new Error('Unable to determine the icon position');
         }
 
-        await this.click({
+        await this.host.click({
             ...options,
             position: {x: box.width - padding - iconWidth, y: box.height / 2},
         });

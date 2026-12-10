@@ -21,6 +21,8 @@ import {
     TUI_INPUT_DATE_RANGE_LOCATORS,
     TUI_INPUT_MONTH_LOCATORS,
     TUI_INPUT_NUMBER_LOCATORS,
+    TUI_INPUT_PHONE_LOCATORS,
+    TUI_INPUT_TIME_LOCATORS,
     TUI_SELECT_LOCATORS,
 } from '@taiga-ui/testing/locators';
 
@@ -167,7 +169,7 @@ describe('Textfield + form.reset()', () => {
     });
 
     it('InputTime', () => {
-        cy.get('[tuiInputTime]')
+        cy.get(TUI_INPUT_TIME_LOCATORS.INPUT)
             .type('123')
             .should('have.value', '12:3')
             .then(() => {
@@ -175,7 +177,7 @@ describe('Textfield + form.reset()', () => {
             });
 
         cy.get('#reset').trigger('mouseenter');
-        cy.get('[tuiInputTime]').should('have.value', '');
+        cy.get(TUI_INPUT_TIME_LOCATORS.INPUT).should('have.value', '');
     });
 
     it('InputNumber', () => {
@@ -206,7 +208,7 @@ describe('Textfield + form.reset()', () => {
     });
 
     it('InputPhone', () => {
-        cy.get('[tuiInputPhone]')
+        cy.get(TUI_INPUT_PHONE_LOCATORS.INPUT)
             .type('123')
             .should('have.value', '+1 123')
             .then(() => {
@@ -214,7 +216,7 @@ describe('Textfield + form.reset()', () => {
             });
 
         cy.get('#reset').click();
-        cy.get('[tuiInputPhone]').should('have.value', '');
+        cy.get(TUI_INPUT_PHONE_LOCATORS.INPUT).should('have.value', '');
     });
 
     it('InputDate (already dirty form control)', () => {
@@ -255,7 +257,10 @@ describe('Textfield + form.reset()', () => {
 
     it('InputMonth', () => {
         cy.get(TUI_INPUT_MONTH_LOCATORS.INPUT).click();
-        cy.get(`${TUI_CALENDAR_MONTH_LOCATORS.HOST} .t-cell`).first().click();
+        cy.get(TUI_CALENDAR_MONTH_LOCATORS.HOST)
+            .find(TUI_CALENDAR_MONTH_LOCATORS.MONTH)
+            .first()
+            .click();
 
         cy.get(TUI_INPUT_MONTH_LOCATORS.INPUT)
             .should('have.value', 'January 2020')

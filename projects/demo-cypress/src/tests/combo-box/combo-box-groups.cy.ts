@@ -2,7 +2,11 @@ import {ChangeDetectionStrategy, Component, output} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {TuiFilterByInputPipe, TuiRoot} from '@taiga-ui/core';
 import {TuiChevron, TuiComboBox, TuiDataListWrapper} from '@taiga-ui/kit';
-import {TUI_DATA_LIST_LOCATORS, TUI_DROPDOWN_LOCATORS} from '@taiga-ui/testing/locators';
+import {
+    TUI_DATA_LIST_LOCATORS,
+    TUI_DROPDOWN_LOCATORS,
+    TUI_TEXTFIELD_LOCATORS,
+} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 
 const ITEMS = [
@@ -58,7 +62,7 @@ describe('ComboBox + DataListWrapper with groups (2d array items)', () => {
     });
 
     it('all items are visible if dropdown open for empty textfield', () => {
-        cy.get('[tuiComboBox]').click().should('have.value', '');
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).click().should('have.value', '');
         cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('be.visible');
         cy.get(TUI_DATA_LIST_LOCATORS.OPTION).should('have.length', ITEMS.flat().length);
 
@@ -68,7 +72,7 @@ describe('ComboBox + DataListWrapper with groups (2d array items)', () => {
     });
 
     it('filter works for both groups', () => {
-        cy.get('[tuiComboBox]').type('cHiCkE');
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('cHiCkE');
         cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('be.visible');
         cy.get(TUI_DATA_LIST_LOCATORS.OPTION).should('have.length', 4);
 
@@ -84,10 +88,10 @@ describe('ComboBox + DataListWrapper with groups (2d array items)', () => {
     });
 
     it('reset filter for both groups on exact match', () => {
-        cy.get('[tuiComboBox]').type('cHiCkE');
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('cHiCkE');
         cy.get(TUI_DATA_LIST_LOCATORS.OPTION).should('have.length', 4);
 
-        cy.get('[tuiComboBox]').type('n').should('have.value', 'Chicken');
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('n').should('have.value', 'Chicken');
         cy.get(TUI_DATA_LIST_LOCATORS.OPTION).should('have.length', ITEMS.flat().length);
 
         cy.get('@valueChanges').should('have.been.calledOnceWith', 'Chicken');
