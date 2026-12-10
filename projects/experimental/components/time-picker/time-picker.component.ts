@@ -34,7 +34,7 @@ export class TuiTimePicker {
     private readonly scrolls = viewChildren(TuiScrollWheel);
     private readonly segments = computed(({hours, minutes, seconds, ms} = this.value()) =>
         [
-            {token: 'HH', value: this.mode().endsWith(' AA') ? hours % 12 || 12 : hours},
+            {token: 'HH', value: this.meridiem() ? hours % 12 || 12 : hours},
             {token: 'MM', value: minutes},
             {token: 'SS', value: seconds},
             {token: 'MSS', value: ms},
@@ -45,6 +45,7 @@ export class TuiTimePicker {
     public readonly value = model(new TuiTime(0, 0));
 
     protected readonly format = inject(TUI_TIME_FORMAT);
+    protected readonly meridiem = computed(() => this.format().dayPeriod.some(Boolean));
     protected readonly wheels = linkedSignal<
         ReturnType<typeof this.segments>,
         ReadonlyArray<{token: string; value: number; offset: number}>
@@ -68,7 +69,7 @@ export class TuiTimePicker {
     );
 
     protected stringify(index: number, token: string): string {
-        const hours = this.mode().endsWith(' AA') ? 12 : 24;
+        const hours = this.meridiem() ? 12 : 24;
         const size = token === 'HH' ? hours : (SEGMENT_SIZES[token] ?? 60);
         const value = ((index % size) + size) % size;
 
@@ -79,7 +80,7 @@ export class TuiTimePicker {
         const {hours, minutes, seconds, ms} = this.value();
         const selected = Number(this.stringify(index, token));
         const wrapped = (selected % 12) + (hours < 12 ? 0 : 12);
-        const selectedHour = this.mode().endsWith(' AA') ? wrapped : selected;
+        const selectedHour = this.meridiem() ? wrapped : selected;
         const value = new TuiTime(
             token === 'HH' ? selectedHour : hours,
             token === 'MM' ? selected : minutes,

@@ -38,7 +38,7 @@
         </div>
     </tui-scroll-wheel>
 }
-@if (format().dayPeriod.join('').length) {
+@if (meridiem()) {
     <div
         #period
         waIntersectionObserver
