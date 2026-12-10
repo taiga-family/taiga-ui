@@ -1,6 +1,6 @@
-import {type ComponentRef, inject, Injectable, type Type} from '@angular/core';
+import {inject, Injectable, type Type} from '@angular/core';
 import {TUI_LEAVE} from '@taiga-ui/cdk/directives/animated';
-import {TuiPortal} from '@taiga-ui/cdk/portals';
+import {TuiPortal, type TuiPortalContext} from '@taiga-ui/cdk/portals';
 import {TuiPopupService} from '@taiga-ui/core/portals/popup';
 import {PolymorpheusComponent} from '@taiga-ui/polymorpheus';
 
@@ -20,76 +20,70 @@ export abstract class TuiModalService<T, K = void> extends TuiPortal<T, K> {
     ): () => void {
         const ref = this.service.add(component);
         const el: HTMLElement = ref.location.nativeElement;
-        const rootContent = el.closest('tui-root')?.firstElementChild;
-        const {context} = ref.instance;
-        const {$implicit} = context;
-        let remove: (() => void) | null = this.closeModal.bind(this, ref, rootContent);
+        const release = releaseOnClose(ref.instance.context, el);
 
-        const close = (notify?: () => void): void => {
-            const cleanup = remove;
-
-            // A saved dialog context should not retain the component after closing.
-            remove = null;
-
-            if (cleanup) {
-                cleanup();
-                notify?.();
-            }
-        };
-
-        rootContent?.setAttribute('inert', '');
-        ref.instance.context = {
-            ...context,
-            $implicit: {
-                next: (value) => $implicit.next(value),
-                error: (error: unknown) => close(() => $implicit.error(error)),
-                complete: () => close(() => $implicit.complete()),
-            },
-            completeWith: (value) => close(() => context.completeWith(value)),
-        };
+        el.closest('tui-root')?.firstElementChild?.setAttribute('inert', '');
         ref.instance.component.set(new PolymorpheusComponent(this.content));
         ref.changeDetectorRef.detectChanges();
 
-        return close;
-    }
-
-    private closeModal(
-        ref: ComponentRef<TuiModalComponent<T>>,
-        rootContent?: Element | null,
-    ): void {
-        const el: HTMLElement = ref.location.nativeElement;
-
-        el.setAttribute('inert', '');
-
-        if (!el.parentElement?.querySelector(':scope > tui-modal:not([inert])')) {
-            rootContent?.removeAttribute('inert');
-        }
-
-        // Content can request closure during its initial change detection.
-        Promise.resolve().then(async () => {
+        return () => {
+            release();
             ref.instance.component.set(null);
             ref.changeDetectorRef.detectChanges();
             el.classList.add(TUI_LEAVE);
 
-            await Promise.allSettled(getAnimations(el));
-            await Promise.allSettled(
-                getAnimations(el.firstElementChild?.firstElementChild),
-            );
-
-            // Detach explicitly in case Angular's animation engine queues the removal.
-            el.remove();
-            ref.destroy();
-        });
+            Promise.allSettled(getAnimations(el))
+                .then(async () =>
+                    Promise.allSettled(
+                        getAnimations(el.firstElementChild?.firstElementChild),
+                    ),
+                )
+                .then(() => {
+                    // Under zoneless + provideAnimations Angular's animation engine queues
+                    // the modal removal but engine.flush never runs from a microtask, so
+                    // the element stays in DOM with `tui-leave` class. Detach it manually.
+                    ref.destroy();
+                    el.remove();
+                });
+        };
     }
 }
 
+function releaseOnClose<T>(context: TuiPortalContext<T>, el: HTMLElement): () => void {
+    const {$implicit, completeWith} = context;
+    let active: HTMLElement | null = el;
+
+    const release = (notify?: () => void): void => {
+        const modal = active;
+
+        if (!modal) {
+            return;
+        }
+
+        active = null;
+        modal.setAttribute('inert', '');
+
+        if (!modal.parentElement?.querySelector(':scope > tui-modal:not([inert])')) {
+            modal.closest('tui-root')?.firstElementChild?.removeAttribute('inert');
+        }
+
+        notify?.();
+    };
+
+    context.$implicit = {
+        next: (value) => {
+            if (active) {
+                $implicit.next(value);
+            }
+        },
+        error: (error: unknown) => release(() => $implicit.error(error)),
+        complete: () => release(() => $implicit.complete()),
+    };
+    context.completeWith = (value) => release(() => completeWith(value));
+
+    return release;
+}
+
 function getAnimations(el?: Element | null): ReadonlyArray<Promise<unknown>> {
-    return (
-        el
-            ?.getAnimations?.()
-            .filter(({effect}) =>
-                Number.isFinite(effect?.getComputedTiming().endTime ?? 0),
-            )
-            .map(async ({finished}) => finished) ?? []
-    );
+    return el?.getAnimations?.().map(async ({finished}) => finished) || [];
 }

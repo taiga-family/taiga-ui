@@ -54,8 +54,8 @@ export class TuiModalComponent<T> implements OnDestroy, OnInit {
         tuiGetFocused(inject(DOCUMENT)),
     );
 
+    public readonly context = injectContext<TuiPortalContext<T>>();
     public readonly component = signal<PolymorpheusContent<TuiPortalContext<T>>>(null);
-    public context = injectContext<TuiPortalContext<T>>();
 
     public ngOnInit(): void {
         this.current.tuiActiveZoneParentSetter = this.parent;

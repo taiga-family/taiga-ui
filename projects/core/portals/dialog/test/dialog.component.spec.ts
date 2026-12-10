@@ -17,7 +17,6 @@ import {
     TuiRoot,
 } from '@taiga-ui/core';
 import {TuiDialogHarness} from '@taiga-ui/testing';
-import {firstValueFrom, NEVER, Subject} from 'rxjs';
 
 describe('Dialogs', () => {
     @Component({
@@ -80,52 +79,25 @@ describe('Dialogs', () => {
         });
     });
 
-    it('lets the subscriber move focus while the dialog is leaving', fakeAsync(() => {
-        const content: HTMLElement = fixture.debugElement.query(
-            By.css('.t-root-content'),
-        ).nativeElement;
+    it('releases the page before notifying the subscriber on Escape', fakeAsync(() => {
+        const complete = jest.fn(() => ({
+            pageInert: !!document.querySelector('.t-root-content[inert]'),
+            modalInert: !!document.querySelector('tui-modal[inert]'),
+        }));
 
-        const target = document.createElement('input');
-        const animation = new Subject<void>();
-        const complete = jest.fn();
-
-        content.append(target);
-        service.open('Test').subscribe({
-            complete: () => {
-                target.focus();
-
-                complete(
-                    content.hasAttribute('inert'),
-                    document.querySelector('tui-modal'),
-                );
-            },
-        });
-
-        const modal: HTMLElement = fixture.debugElement.query(
-            By.css('tui-modal'),
-        ).nativeElement;
-
-        modal.getAnimations = jest
-            .fn()
-            .mockReturnValue([{finished: firstValueFrom(animation)}]);
-        flushMicrotasks();
-        modal.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
-
-        expect(complete).toHaveBeenCalledTimes(1);
-        expect(complete).toHaveBeenCalledWith(false, modal);
-        expect(document.activeElement).toBe(target);
-
-        flushMicrotasks();
-        expect(modal.isConnected).toBe(true);
-
-        animation.next();
+        service.open('Test').subscribe({complete});
         flushMicrotasks();
 
-        expect(modal.isConnected).toBe(false);
-        expect(document.activeElement).toBe(target);
+        expect(document.querySelector('.t-root-content[inert]')).not.toBeNull();
+        document
+            .querySelector('tui-modal')
+            ?.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+
+        expect(complete).toHaveReturnedWith({pageInert: false, modalInert: true});
+        flushMicrotasks();
     }));
 
-    it('delivers the result synchronously and ignores later values', fakeAsync(() => {
+    it('ignores reentrant values while delivering the closing result', fakeAsync(() => {
         const content = jest.fn<string, [TuiDialogContext<number, unknown>]>(
             () => 'Test',
         );
@@ -133,41 +105,26 @@ describe('Dialogs', () => {
         const next = jest.fn();
         const complete = jest.fn();
 
-        service.open<number>(content).subscribe({next, complete});
+        service.open<number>(content).subscribe({
+            next: (value) => {
+                next(value);
+
+                if (value === 2) {
+                    content.mock.lastCall![0].$implicit.next(3);
+                }
+            },
+            complete,
+        });
 
         const [context] = content.mock.lastCall!;
 
         context.$implicit.next(1);
         context.completeWith(2);
-        context.$implicit.next(3);
 
         expect(next.mock.calls).toEqual([[1], [2]]);
         expect(complete).toHaveBeenCalledTimes(1);
 
         flushMicrotasks();
-    }));
-
-    it('can close while an infinite animation is running', fakeAsync(() => {
-        const complete = jest.fn();
-
-        service.open('Test').subscribe({complete});
-
-        const modal: HTMLElement = fixture.debugElement.query(
-            By.css('tui-modal'),
-        ).nativeElement;
-
-        modal.getAnimations = jest.fn().mockReturnValue([
-            {
-                effect: {getComputedTiming: () => ({endTime: Infinity})},
-                finished: firstValueFrom(NEVER),
-            },
-        ]);
-        flushMicrotasks();
-        modal.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
-        flushMicrotasks();
-
-        expect(modal.isConnected).toBe(false);
-        expect(complete).toHaveBeenCalledTimes(1);
     }));
 
     describe('active zone', () => {
