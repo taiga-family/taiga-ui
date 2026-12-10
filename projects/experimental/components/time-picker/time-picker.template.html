@@ -11,7 +11,7 @@
         class="t-wheel"
         [buffer]="60"
         (indexChange)="onIndex($event + wheel.offset + 3, wheel.token)"
-        (scrollend)="scrollTo($any($event.target).children.item(64))"
+        (scrollend)="snapTo($any($event.target).children.item(64))"
     >
         <ng-template let-index>
             <span

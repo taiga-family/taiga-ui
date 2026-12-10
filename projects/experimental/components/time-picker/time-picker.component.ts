@@ -106,6 +106,15 @@ export class TuiTimePicker {
         this.period()?.nativeElement.scrollTo?.({top: meridiem === 'PM' ? 1000 : 0});
     }
 
+    protected snapTo(item: HTMLElement | null): void {
+        if (
+            item?.offsetParent &&
+            (item.offsetTop - Math.round(item.offsetParent.scrollTop)) % item.offsetHeight
+        ) {
+            this.scrollTo(item);
+        }
+    }
+
     protected scrollTo(item: HTMLElement): void {
         item.offsetParent?.scrollTo({top: item.offsetTop - item.offsetHeight * 3});
     }
