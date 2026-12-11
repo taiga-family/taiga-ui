@@ -31,6 +31,8 @@ export function tuiValue(
         win.tuiInputPatched = true;
 
         patch(win.HTMLInputElement.prototype);
+        patch(win.HTMLInputElement.prototype, 'valueAsNumber');
+        patch(win.HTMLInputElement.prototype, 'valueAsDate');
         patch(win.HTMLTextAreaElement.prototype);
         patch(win.HTMLSelectElement.prototype);
     }
@@ -101,18 +103,26 @@ export function tuiValue(
     return value;
 }
 
-function patch(prototype: WithValue): void {
-    const {set} = Object.getOwnPropertyDescriptor(prototype, 'value')!;
+function patch(
+    prototype: WithValue,
+    key: 'value' | 'valueAsDate' | 'valueAsNumber' = 'value',
+): void {
+    const set = Object.getOwnPropertyDescriptor(prototype, key)?.set;
 
-    Object.defineProperty(prototype, 'value', {
-        set(this: WithValue, detail: string) {
-            const value = this.value;
-            const event = new CustomEvent('tui-input', {detail, bubbles: true});
+    if (!set) {
+        return;
+    }
 
-            set!.call(this, detail);
+    Object.defineProperty(prototype, key, {
+        set(this: WithValue, value: Date | number | string | null) {
+            const previous = this.value;
 
-            if (value !== detail) {
-                this.dispatchEvent(event);
+            set.call(this, value);
+
+            if (previous !== this.value) {
+                this.dispatchEvent(
+                    new CustomEvent('tui-input', {detail: this.value, bubbles: true}),
+                );
             }
         },
     });
