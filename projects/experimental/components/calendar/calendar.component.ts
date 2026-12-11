@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {WA_IS_MOBILE} from '@ng-web-apis/platform';
+import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {type TuiDay, TuiDayRange, TuiMonth} from '@taiga-ui/cdk/date-time';
 import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
 import {type TuiBooleanHandler, type TuiContext} from '@taiga-ui/cdk/types';
@@ -30,7 +31,6 @@ import {type PolymorpheusContent} from '@taiga-ui/polymorpheus';
 
 import {TuiCalendarHeader} from './calendar-header.component';
 import {TuiDatePicker} from './date-picker';
-import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk';
 
 /**
  * @deprecated: work in progress, do not use!
