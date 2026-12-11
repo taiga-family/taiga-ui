@@ -1,6 +1,6 @@
 @for (wheel of wheels(); track wheel.token) {
     @if (!$first) {
-        {{ wheel.token === 'MSS' ? '.' : ':' }}
+        {{ format().separators[$index - 1] || (wheel.token === 'MSS' ? '.' : ':') }}
     }
     <tui-scroll-wheel
         #scroll

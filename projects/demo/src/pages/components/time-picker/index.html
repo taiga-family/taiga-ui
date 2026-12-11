@@ -11,11 +11,19 @@
         />
     </ng-template>
     <ng-template pageTab>
+        <tui-doc-demo>
+            <tui-time-picker
+                [mode]="mode"
+                [tuiTimeFormat]="{dayPeriod: timeFormatDoc.dayPeriod(), separators: timeFormatDoc.separators()}"
+            />
+        </tui-doc-demo>
         <table tuiDocAPI>
             <tr
                 name="[mode]"
                 tuiDocAPIItem
                 type="MaskitoTimeMode"
+                [items]="modeVariants"
+                [(value)]="mode"
             >
                 Determines which time segments are shown. Use
                 <code>TUI_TIME_FORMAT</code>
@@ -33,6 +41,10 @@
                 The selected time. Defaults to midnight. Changing a wheel updates its time segment and preserves the
                 other segments.
             </tr>
+            <tbody
+                #timeFormatDoc
+                tuiDocTimeFormat
+            ></tbody>
         </table>
     </ng-template>
 </tui-doc-page>
