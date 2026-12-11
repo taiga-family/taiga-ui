@@ -30,7 +30,7 @@ test.describe('TimePicker', () => {
 
     test('switches AM and PM without changing the other segments', async ({page}) => {
         await page.emulateMedia({reducedMotion: 'no-preference'});
-        await tuiGoto(page, DemoRoute.TimePicker);
+        await page.goto(DemoRoute.TimePicker);
 
         const example = new TuiDocumentationPagePO(page).getExample('#basic');
         const period = example.locator('[waIntersectionRoot][waIntersectionObserver]');

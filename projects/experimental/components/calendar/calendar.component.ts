@@ -30,6 +30,7 @@ import {type PolymorpheusContent} from '@taiga-ui/polymorpheus';
 
 import {TuiCalendarHeader} from './calendar-header.component';
 import {TuiDatePicker} from './date-picker';
+import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk';
 
 /**
  * @deprecated: work in progress, do not use!
@@ -66,6 +67,7 @@ import {TuiDatePicker} from './date-picker';
 export class TuiCalendarComponent<
     T extends 'multi' | 'range' | 'single',
 > extends TuiDatePicker<T> {
+    protected readonly rtl = TUI_RTL_SELECTOR;
     protected readonly carousel = viewChild(TuiCarouselComponent);
     protected readonly content = computed<PolymorpheusContent<TuiContext<TuiMonth>>>(
         () => (c) => this.i18n()[c.$implicit.month],
