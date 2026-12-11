@@ -20,6 +20,7 @@ export default class PageComponent {
         'Auto',
         'Form',
         'Interactive elements',
+        'Balanced width',
     ];
 
     protected showDelay = 500;
