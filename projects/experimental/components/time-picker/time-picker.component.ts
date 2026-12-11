@@ -62,7 +62,7 @@ export class TuiTimePicker {
     });
 
     protected readonly sync = effect(() =>
-        this.toggle(this.value().hours < 12 ? 'AM' : 'PM'),
+        this.toggle(this.value().hours < 12 ? 'AM' : 'PM', 'instant'),
     );
 
     protected stringify(index: number, token: string): string {
@@ -90,8 +90,8 @@ export class TuiTimePicker {
         }
     }
 
-    protected toggle(meridiem: 'AM' | 'PM'): void {
-        this.period()?.nativeElement.scrollTo?.({top: meridiem === 'PM' ? 1000 : 0});
+    protected toggle(aa: 'AM' | 'PM', behavior: ScrollBehavior = 'auto'): void {
+        this.period()?.nativeElement.scrollTo?.({top: aa === 'PM' ? 1000 : 0, behavior});
     }
 
     protected snapTo(item: HTMLElement | null): void {

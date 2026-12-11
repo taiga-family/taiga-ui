@@ -29,12 +29,16 @@ test.describe('TimePicker', () => {
     });
 
     test('switches AM and PM without changing the other segments', async ({page}) => {
+        await page.emulateMedia({reducedMotion: 'no-preference'});
         await tuiGoto(page, DemoRoute.TimePicker);
 
         const example = new TuiDocumentationPagePO(page).getExample('#basic');
         const period = example.locator('[waIntersectionRoot][waIntersectionObserver]');
         const time = example.locator('time');
 
+        await expect
+            .poll(async () => period.evaluate(({scrollTop}) => scrollTop))
+            .toBeGreaterThan(0);
         await expect(time).toHaveText('14:23');
 
         await period.evaluate((element) =>
