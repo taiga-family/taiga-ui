@@ -288,6 +288,10 @@ export const pages: DocRoutePages = [
                 keywords:
                     'календарь, форма, день, неделя, месяц, год, дата, calendar, датапикер, datepicker, date, day, week, month, year',
                 route: DemoRoute.CalendarExperimental,
+                meta: {
+                    name: 'tui-calendar',
+                    figmaVersion: '1.1.0',
+                },
             },
         ],
     },

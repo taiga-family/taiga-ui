@@ -3,12 +3,14 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    inject,
     input,
     model,
     signal,
     viewChild,
 } from '@angular/core';
 import {FormsModule} from '@angular/forms';
+import {WA_IS_MOBILE} from '@ng-web-apis/platform';
 import {type TuiDay, TuiDayRange, TuiMonth} from '@taiga-ui/cdk/date-time';
 import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
 import {type TuiBooleanHandler, type TuiContext} from '@taiga-ui/cdk/types';
@@ -54,8 +56,11 @@ import {TuiDatePicker} from './date-picker';
     providers: [
         tuiAsAuxiliary(TuiCalendarComponent),
         tuiProvide(AbstractTuiCalendar, TuiCalendarComponent),
-        tuiButtonOptionsProvider({size: 'xs', appearance: 'flat'}),
         tuiTextfieldOptionsProvider({size: signal('m'), cleaner: signal(false)}),
+        tuiButtonOptionsProvider(() => ({
+            size: inject(WA_IS_MOBILE) ? 'm' : 'xs',
+            appearance: 'flat',
+        })),
     ],
 })
 export class TuiCalendarComponent<

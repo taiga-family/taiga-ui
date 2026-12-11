@@ -28,7 +28,7 @@
     align-items: center;
     justify-content: flex-end;
     min-block-size: var(--tui-height-l);
-    padding: 0 0.75rem;
+    padding: 0 0.5rem;
     font: var(--tui-typography-ui-l);
 
     &:has(.t-button:focus-visible)::before {
@@ -43,7 +43,6 @@
 .t-button {
     .transition(opacity);
 
-    font: inherit;
     font-weight: bold;
     text-decoration: none;
     margin-inline-end: auto;
@@ -66,6 +65,10 @@
 
 .t-chevron {
     transform: scaleX(var(--tui-inline));
+
+    &[data-size='m'] {
+        margin-inline-end: -0.25rem;
+    }
 }
 
 .t-grid,
