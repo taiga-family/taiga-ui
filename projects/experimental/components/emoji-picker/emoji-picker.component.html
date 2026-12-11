@@ -4,6 +4,7 @@
     @let initial = $first && visible().get(group) !== false;
     @let placeholder = !isVisible($index) && !initial;
     <fieldset
+        dir="ltr"
         tuiDataGrid
         class="t-group"
         [attr.data-placeholder]="placeholder ? ' '.repeat(items.length) : null"

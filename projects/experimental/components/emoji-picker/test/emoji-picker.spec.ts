@@ -56,7 +56,7 @@ describe('EmojiPicker', () => {
         render([...first, ...second, {unicode: 'A', label: 'Other', group: 'Third'}]);
         const group = fixture.debugElement.query(By.css('fieldset')).nativeElement;
 
-        expect(group.getAttribute('data-placeholder')).toBe(' '.repeat(first.length));
+        expect(group.querySelectorAll('button')).toHaveLength(first.length);
         intersect(0, true);
         expect(group.hasAttribute('data-placeholder')).toBe(false);
 
@@ -65,6 +65,7 @@ describe('EmojiPicker', () => {
         expect(visible.get('First')).toBe(true);
         expect(fixture.debugElement.queryAll(By.css('button'))).toHaveLength(8);
         intersect(0, false);
+        expect(group.getAttribute('data-placeholder')).toBe(' '.repeat(first.length));
         expect(fixture.componentInstance.visible().get('First')).toBe(false);
         expect(visible.get('First')).toBe(true);
         expect(fixture.debugElement.queryAll(By.css('button'))).toHaveLength(0);
@@ -86,6 +87,20 @@ describe('EmojiPicker', () => {
             new KeyboardEvent('keydown', {key, bubbles: true}),
         );
     }
+
+    it('keeps horizontal navigation left to right inside an RTL picker', () => {
+        fixture.nativeElement.dir = 'rtl';
+        render(first);
+
+        const [left, right] = fixture.debugElement.queryAll(By.css('button'));
+
+        expect(left?.nativeElement.closest('[dir]').dir).toBe('ltr');
+        left?.nativeElement.focus();
+        press('ArrowRight');
+        expect(document.activeElement === right?.nativeElement).toBe(true);
+        press('ArrowLeft');
+        expect(document.activeElement === left?.nativeElement).toBe(true);
+    });
 
     it('skips empty groups in both directions', () => {
         render(first.map((item) => ({...item, group: item.label})));
@@ -112,12 +127,11 @@ describe('EmojiPicker', () => {
         const grids = fixture.debugElement.queryAll(By.directive(TuiDataGridDirective));
 
         for (const grid of grids) {
-            jest.spyOn(grid.nativeElement, 'clientWidth', 'get').mockReturnValue(96);
-            jest.spyOn(
-                grid.query(By.css('button')).nativeElement,
-                'offsetWidth',
-                'get',
-            ).mockReturnValue(32);
+            grid.queryAll(By.css('button')).forEach(({nativeElement}, index) => {
+                jest.spyOn(nativeElement, 'offsetTop', 'get').mockReturnValue(
+                    Math.floor(index / 3) * 32,
+                );
+            });
         }
 
         buttons[2]?.nativeElement.focus();
