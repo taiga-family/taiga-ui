@@ -18,10 +18,10 @@ import {tuiGetClosestFocusable} from '@taiga-ui/cdk/utils/focus';
 import {TuiButton} from '@taiga-ui/core/components/button';
 import {TuiDropdown, type TuiDropdownDirective} from '@taiga-ui/core/portals/dropdown';
 import {TUI_TEXTFIELD_VALUE} from '@taiga-ui/core/tokens';
+import {TuiDataGridDirective} from '@taiga-ui/experimental/components/data-grid';
 import {TUI_EMOJI_PICKER_GROUPS} from '@taiga-ui/experimental/tokens';
 import {type PolymorpheusContent, PolymorpheusOutlet} from '@taiga-ui/polymorpheus';
 
-import {TuiEmojiPickerDirective} from './emoji-picker.directive';
 import {TUI_EMOJI_PICKER_OPTIONS, type TuiEmoji} from './emoji-picker.options';
 
 @Component({
@@ -29,8 +29,9 @@ import {TUI_EMOJI_PICKER_OPTIONS, type TuiEmoji} from './emoji-picker.options';
     imports: [
         PolymorpheusOutlet,
         TuiButton,
+        // eslint-disable-next-line @taiga-ui/experience-next/short-tui-imports
+        TuiDataGridDirective,
         TuiDropdown,
-        TuiEmojiPickerDirective,
         TuiMapperPipe,
         WaIntersectionObservee,
     ],

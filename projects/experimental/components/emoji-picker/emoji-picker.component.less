@@ -2,6 +2,7 @@
     display: block;
     margin: 0 0.25rem;
     padding-block-end: 0.25rem;
+    transform: translate3d(0, 0, 0); // fix for Safari
 }
 
 .t-tabs {
@@ -17,27 +18,24 @@
 }
 
 .t-group {
+    display: flex;
     inset-block-start: inherit;
     scroll-margin-block-start: inherit;
     background: inherit;
-    contain: layout;
+    flex-wrap: wrap;
+    direction: ltr;
+    min-inline-size: 0;
     padding: 0;
     margin: 0;
     border: 0;
-    opacity: 0;
 
-    &_visible {
-        opacity: 1;
-    }
-
-    &_empty {
-        max-block-size: 0;
-    }
-
-    &::after {
-        content: '';
-        display: block;
-        block-size: var(--t-height);
+    &[data-placeholder]::after {
+        content: attr(data-placeholder);
+        inline-size: 100%;
+        white-space: break-spaces;
+        font-size: 0;
+        line-height: 2rem;
+        word-spacing: 2rem;
     }
 }
 
@@ -52,22 +50,10 @@
     padding: 0.5rem 0.375rem;
     box-sizing: border-box;
     background: inherit;
+    unicode-bidi: plaintext;
 
     &::first-letter {
         text-transform: uppercase;
-    }
-}
-
-.t-wrapper {
-    position: absolute;
-    display: flex;
-    direction: ltr;
-    block-size: 2rem;
-    inline-size: 100%;
-    flex-wrap: wrap;
-
-    &:empty {
-        inset-block-end: 0;
     }
 }
 

@@ -2,9 +2,9 @@ import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {provideTaiga, TuiRoot} from '@taiga-ui/core';
 import {
+    TuiDataGridDirective,
     type TuiEmoji,
     TuiEmojiPicker,
-    TuiEmojiPickerDirective,
 } from '@taiga-ui/experimental';
 
 describe('EmojiPicker', () => {
@@ -54,7 +54,11 @@ describe('EmojiPicker', () => {
 
     it('renders adjacent groups while reporting only observed visibility', () => {
         render([...first, ...second, {unicode: 'A', label: 'Other', group: 'Third'}]);
+        const group = fixture.debugElement.query(By.css('fieldset')).nativeElement;
+
+        expect(group.getAttribute('data-placeholder')).toBe(' '.repeat(first.length));
         intersect(0, true);
+        expect(group.hasAttribute('data-placeholder')).toBe(false);
 
         const visible = fixture.componentInstance.visible();
 
@@ -83,7 +87,7 @@ describe('EmojiPicker', () => {
         );
     }
 
-    it('skips empty wrappers in both directions', () => {
+    it('skips empty groups in both directions', () => {
         render(first.map((item) => ({...item, group: item.label})));
         intersect(0, true);
         intersect(4, true);
@@ -105,15 +109,16 @@ describe('EmojiPicker', () => {
         intersect(0, true);
 
         const buttons = fixture.debugElement.queryAll(By.css('button'));
-        const grids = fixture.debugElement.queryAll(
-            By.directive(TuiEmojiPickerDirective),
-        );
+        const grids = fixture.debugElement.queryAll(By.directive(TuiDataGridDirective));
 
         for (const grid of grids) {
-            grid.triggerEventHandler('resize', [{contentRect: {width: 96, height: 32}}]);
+            jest.spyOn(grid.nativeElement, 'clientWidth', 'get').mockReturnValue(96);
+            jest.spyOn(
+                grid.query(By.css('button')).nativeElement,
+                'offsetWidth',
+                'get',
+            ).mockReturnValue(32);
         }
-
-        fixture.detectChanges();
 
         buttons[2]?.nativeElement.focus();
         press('ArrowRight');
