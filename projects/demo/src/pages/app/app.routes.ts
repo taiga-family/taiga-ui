@@ -363,6 +363,11 @@ export const ROUTES: Routes = [
         title: 'ScrollWheel',
     }),
     route({
+        path: DemoRoute.TimePicker,
+        loadComponent: async () => import('../components/time-picker'),
+        title: 'TimePicker',
+    }),
+    route({
         path: DemoRoute.ElasticContainer,
         loadComponent: async () => import('../components/elastic-container'),
         title: 'ElasticContainer',

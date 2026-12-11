@@ -1,0 +1,77 @@
+@for (wheel of wheels(); track wheel.token) {
+    @if (!$first) {
+        {{ format().separators[$index - 1] || (wheel.token === 'MSS' ? '.' : ':') }}
+    }
+    <tui-scroll-wheel
+        #scroll
+        tuiFade="vertical"
+        tuiFadeOffset="0.75rem"
+        tuiFadeSize="2rem"
+        waIntersectionThreshold="0.5"
+        class="t-wheel"
+        [buffer]="60"
+        (indexChange)="onIndex($event + wheel.offset + 3, wheel.token)"
+        (scrollend)="snapTo($any($event.target).children.item(64))"
+    >
+        <ng-template let-index>
+            <span
+                class="t-item"
+                [attr.aria-hidden]="index === scroll.index() + 3 ? null : 'true'"
+                (click)="scrollTo($any($event.target))"
+            >
+                {{ stringify(index + wheel.offset, wheel.token) }}
+            </span>
+        </ng-template>
+        <div
+            aria-hidden="true"
+            class="t-window"
+            [style.block-size.rem]="7 * 2.25"
+            [style.margin-block-end.rem]="-1 * 7 * 2.25"
+        >
+            <div class="t-overlay">
+                @for (_ of '-'.repeat(60 * 2 + 1); track $index) {
+                    <span class="t-item">
+                        {{ stringify(scroll.index() - scroll.buffer() + $index + wheel.offset, wheel.token) }}
+                    </span>
+                }
+            </div>
+        </div>
+    </tui-scroll-wheel>
+}
+@if (meridiem()) {
+    <div
+        #period
+        waIntersectionObserver
+        waIntersectionRoot
+        waIntersectionRootMargin="-40% 0px 0px"
+        waIntersectionThreshold="0.5"
+        class="t-period"
+    >
+        <div class="t-wrapper">
+            <div
+                aria-hidden="true"
+                class="t-window"
+            >
+                <div class="t-overlay">
+                    <span class="t-item">{{ format().dayPeriod[0] }}</span>
+                    <span class="t-item">{{ format().dayPeriod[1] }}</span>
+                </div>
+            </div>
+            <span
+                class="t-item"
+                [class.t-item_current]="value().hours < 12"
+                (click)="toggle('AM')"
+                (waIntersectionObservee)="onIndex(value().hours, 'HH', ($event[0]?.intersectionRatio ?? 1) < 0.5)"
+            >
+                {{ format().dayPeriod[0] }}
+            </span>
+            <span
+                class="t-item"
+                [class.t-item_current]="value().hours > 11"
+                (click)="toggle('PM')"
+            >
+                {{ format().dayPeriod[1] }}
+            </span>
+        </div>
+    </div>
+}

@@ -14,8 +14,8 @@
         [textContent]="view() === 'year' ? `${list[0]}-${list[list.length - 1]}` : button()"
         [tuiChevron]="false"
         (click)="view.set(view() === 'day' ? 'month' : 'year')"
-        (keydown.arrowLeft.prevent)="prev.matches(`[dir='rtl'] :scope`) ? next.click() : prev.click()"
-        (keydown.arrowRight.prevent)="prev.matches(`[dir='rtl'] :scope`) ? prev.click() : next.click()"
+        (keydown.arrowLeft.prevent)="prev.matches(rtl) ? next.click() : prev.click()"
+        (keydown.arrowRight.prevent)="prev.matches(rtl) ? prev.click() : next.click()"
         (pointerdown.zoneless.prevent)="(0)"
     ></button>
     <button

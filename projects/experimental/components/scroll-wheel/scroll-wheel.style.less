@@ -12,7 +12,6 @@
     &::before {
         content: '';
         display: block;
-        /* stylelint-disable-next-line rem-over-px/rem-over-px -- intentional pixel sentinel */
-        block-size: var(--t-offset, 1000000px);
+        block-size: var(--t-offset, 0);
     }
 }

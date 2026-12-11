@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {WA_IS_MOBILE} from '@ng-web-apis/platform';
+import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {type TuiDay, TuiDayRange, TuiMonth} from '@taiga-ui/cdk/date-time';
 import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
 import {type TuiBooleanHandler, type TuiContext} from '@taiga-ui/cdk/types';
@@ -66,6 +67,7 @@ import {TuiDatePicker} from './date-picker';
 export class TuiCalendarComponent<
     T extends 'multi' | 'range' | 'single',
 > extends TuiDatePicker<T> {
+    protected readonly rtl = TUI_RTL_SELECTOR;
     protected readonly carousel = viewChild(TuiCarouselComponent);
     protected readonly content = computed<PolymorpheusContent<TuiContext<TuiMonth>>>(
         () => (c) => this.i18n()[c.$implicit.month],

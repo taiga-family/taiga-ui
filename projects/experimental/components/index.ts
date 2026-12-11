@@ -5,3 +5,4 @@ export * from '@taiga-ui/experimental/components/month';
 export * from '@taiga-ui/experimental/components/popout';
 export * from '@taiga-ui/experimental/components/scroll-wheel';
 export * from '@taiga-ui/experimental/components/search-results';
+export * from '@taiga-ui/experimental/components/time-picker';
