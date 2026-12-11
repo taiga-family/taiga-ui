@@ -52,7 +52,8 @@ import {TuiInputDateRange} from '@taiga-ui/kit/components/input-date-range';
     styles: `
         :host {
             position: absolute;
-            inset: 0.125rem;
+            inset: 0.5rem 0;
+            z-index: 1;
             block-size: fit-content;
             opacity: 0;
             pointer-events: none;

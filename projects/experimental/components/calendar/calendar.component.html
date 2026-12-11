@@ -1,21 +1,25 @@
 <header class="t-header">
-    @if (view() !== 'year') {
-        <button
-            appearance=""
-            tabindex="-1"
-            tuiLink
-            type="button"
-            class="t-button"
-            [textContent]="button()"
-            [tuiChevron]="false"
-            (click)="view.set(view() === 'day' ? 'month' : 'year')"
-            (pointerdown.zoneless.prevent)="(0)"
-        ></button>
-    } @else {
-        @let years = month().year + (carousel()?.index() || 0) * 12 - 6 | tuiMapper: getItems;
-        <b>{{ years[0] }}-{{ years[years.length - 1] }}</b>
+    @if (!dropdown?.nativeElement?.matches('input')) {
+        <tui-calendar-header [mode]="mode()" />
     }
+
+    @let list = month().year + (carousel()?.index() || 0) * 12 - 6 | tuiMapper: getItems;
     <button
+        appearance=""
+        tuiLink
+        type="button"
+        class="t-button"
+        [class.t-button_year]="view() === 'year'"
+        [tabIndex]="view() === 'day' ? -1 : 0"
+        [textContent]="view() === 'year' ? `${list[0]}-${list[list.length - 1]}` : button()"
+        [tuiChevron]="false"
+        (click)="view.set(view() === 'day' ? 'month' : 'year')"
+        (keydown.arrowLeft.prevent)="prev.matches(`[dir='rtl'] :scope`) ? next.click() : prev.click()"
+        (keydown.arrowRight.prevent)="prev.matches(`[dir='rtl'] :scope`) ? prev.click() : next.click()"
+        (pointerdown.zoneless.prevent)="(0)"
+    ></button>
+    <button
+        #prev
         tabindex="-1"
         tuiIconButton
         type="button"
@@ -28,6 +32,7 @@
         {{ texts()[0] }}
     </button>
     <button
+        #next
         tabindex="-1"
         tuiIconButton
         type="button"
@@ -39,10 +44,6 @@
     >
         {{ texts()[1] }}
     </button>
-
-    @if (!dropdown?.nativeElement?.matches('input')) {
-        <tui-calendar-header [mode]="mode()" />
-    }
 </header>
 <tui-elastic-container class="t-slides">
     <section tuiSlides>
@@ -88,6 +89,7 @@
                     <tui-data-grid
                         *tuiItem="let offset"
                         class="t-grid"
+                        [attr.inert]="offset === carousel()?.index() ? null : ''"
                         [content]="contentYear()"
                         [disabledItemHandler]="disabledYear()"
                         [items]="month().year + offset * 12 - 6 | tuiMapper: getItems"

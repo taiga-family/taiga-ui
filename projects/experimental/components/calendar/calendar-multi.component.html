@@ -1,4 +1,7 @@
 <header class="t-buttons">
+    @if (!dropdown?.nativeElement?.matches('input')) {
+        <tui-calendar-header [mode]="mode()" />
+    }
     <button
         tabindex="-1"
         tuiIconButton
@@ -23,10 +26,6 @@
     >
         {{ texts()[1] }}
     </button>
-
-    @if (!dropdown?.nativeElement?.matches('input')) {
-        <tui-calendar-header [mode]="mode()" />
-    }
 </header>
 <section
     tuiSlides

@@ -1,3 +1,6 @@
+@if (!dropdown?.nativeElement?.matches('input')) {
+    <tui-calendar-header [mode]="mode()" />
+}
 <tui-month
     class="t-labels"
     [showWeek]="showWeek()"
@@ -33,6 +36,3 @@
         />
     </ng-template>
 </tui-scroll-wheel>
-@if (!dropdown?.nativeElement?.matches('input')) {
-    <tui-calendar-header [mode]="mode()" />
-}
