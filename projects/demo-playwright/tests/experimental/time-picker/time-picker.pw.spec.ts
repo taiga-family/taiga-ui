@@ -14,18 +14,18 @@ test.describe('TimePicker', () => {
         const milliseconds = wheels.nth(3);
 
         await expect(wheels).toHaveCount(4);
-        await expect(time).toHaveText('02:23');
+        await expect(time).toHaveText('14:23');
         await milliseconds.evaluate((wheel) =>
             wheel.scrollBy({top: -wheel.clientHeight / 7, behavior: 'instant'}),
         );
-        await expect(time).toHaveText('02:23:00.999');
+        await expect(time).toHaveText('14:23:00.999');
 
         await example.getByRole('button', {name: 'Reset'}).click();
-        await expect(time).toHaveText('02:23');
+        await expect(time).toHaveText('14:23');
         await milliseconds.evaluate((wheel) =>
             wheel.scrollBy({top: wheel.clientHeight / 7, behavior: 'instant'}),
         );
-        await expect(time).toHaveText('02:23:00.001');
+        await expect(time).toHaveText('14:23:00.001');
     });
 
     test('switches AM and PM without changing the other segments', async ({page}) => {
@@ -35,16 +35,16 @@ test.describe('TimePicker', () => {
         const period = example.locator('[waIntersectionRoot][waIntersectionObserver]');
         const time = example.locator('time');
 
-        await expect(time).toHaveText('02:23');
-
-        await period.evaluate((element) =>
-            element.scrollTo({top: element.scrollHeight, behavior: 'instant'}),
-        );
         await expect(time).toHaveText('14:23');
 
         await period.evaluate((element) =>
             element.scrollTo({top: 0, behavior: 'instant'}),
         );
         await expect(time).toHaveText('02:23');
+
+        await period.evaluate((element) =>
+            element.scrollTo({top: element.scrollHeight, behavior: 'instant'}),
+        );
+        await expect(time).toHaveText('14:23');
     });
 });
