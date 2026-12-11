@@ -25,6 +25,8 @@ import {TUI_REMOVED_ELEMENT} from './removed-element';
 
 // Checks if focusout event should be considered leaving active zone
 function isValidFocusout(target: any, removedElement: Element | null = null): boolean {
+    const tabIndex = target.getAttribute('tabindex');
+
     return (
         // Not due to switching tabs/going to DevTools
         tuiGetDocumentOrShadowRoot(target).activeElement !== target &&
@@ -33,7 +35,8 @@ function isValidFocusout(target: any, removedElement: Element | null = null): bo
         // Not due to element being removed from DOM
         !removedElement?.contains(target) &&
         // Not due to scrollable element became non-scrollable
-        (target.getAttribute('tabIndex') === '-1' || tuiIsFocusable(target))
+        ((tabIndex !== null && Number.parseInt(tabIndex, 10) < 0) ||
+            tuiIsFocusable(target))
     );
 }
 
