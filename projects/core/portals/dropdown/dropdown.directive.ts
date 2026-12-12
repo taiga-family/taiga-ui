@@ -3,6 +3,7 @@ import {
     type AfterViewChecked,
     ChangeDetectorRef,
     type ComponentRef,
+    DestroyRef,
     Directive,
     effect,
     inject,
@@ -13,6 +14,7 @@ import {
     TemplateRef,
 } from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {TuiAnimated} from '@taiga-ui/cdk/directives/animated';
 import {tuiZonefreeScheduler} from '@taiga-ui/cdk/observables';
 import {type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
@@ -49,11 +51,14 @@ export class TuiDropdownDirective
 {
     private readonly injector = inject(INJECTOR);
     private readonly refresh$ = new Subject<void>();
+    private readonly destroyRef = inject(DestroyRef);
     private readonly service = inject(TuiPopupService);
     private readonly cdr = inject(ChangeDetectorRef);
     private readonly drivers = coerceArray(
         inject(TuiDropdownDriver, {self: true, optional: true}),
     );
+
+    private destroyed = false;
 
     protected readonly sub = this.refresh$
         .pipe(throttleTime(0, tuiZonefreeScheduler()), takeUntilDestroyed())
@@ -109,6 +114,7 @@ export class TuiDropdownDirective
     }
 
     public ngOnDestroy(): void {
+        this.destroyed = true;
         this.toggle(false);
     }
 
@@ -119,8 +125,27 @@ export class TuiDropdownDirective
     public toggle(show: boolean): void {
         const ref = this.ref();
 
+        if (show && this.destroyed) {
+            return;
+        }
+
         if (show && this.content() && !ref) {
-            this.ref.set(this.service.add(this.component));
+            const component = this.service.add(this.component);
+
+            if (this.destroyed) {
+                const el: HTMLElement = component.location.nativeElement;
+
+                component.destroy();
+                el.remove();
+
+                return;
+            }
+
+            component.injector
+                .get(TuiAnimated, null, {self: true})
+                ?.bindTo(this.destroyRef);
+
+            this.ref.set(component);
         } else if (!show && ref) {
             this.ref.set(null);
             ref.destroy();
