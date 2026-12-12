@@ -1,0 +1,74 @@
+:host {
+    display: block;
+    margin: 0 0.25rem;
+    padding-block-end: 0.25rem;
+    transform: translate3d(0, 0, 0); // fix for Safari
+}
+
+.t-tabs {
+    padding: 0 1rem;
+}
+
+.t-tab {
+    font-size: 0;
+
+    &::before {
+        margin: 0;
+    }
+}
+
+.t-group {
+    display: flex;
+    inset-block-start: inherit;
+    scroll-margin-block-start: inherit;
+    background: inherit;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+
+    &[data-placeholder]::after {
+        content: attr(data-placeholder);
+        inline-size: 100%;
+        white-space: break-spaces;
+        font-size: 0;
+        line-height: 2rem;
+        word-spacing: 2rem;
+    }
+}
+
+.t-label {
+    position: sticky;
+    z-index: 1;
+    inline-size: 100%;
+    inset-block-start: inherit;
+    color: var(--tui-text-secondary);
+    font: var(--tui-typography-body-s);
+    font-weight: bold;
+    padding: 0.5rem 0.375rem;
+    box-sizing: border-box;
+    background: inherit;
+    unicode-bidi: plaintext;
+
+    &::first-letter {
+        text-transform: uppercase;
+    }
+}
+
+.t-button {
+    color: inherit !important;
+
+    &[data-icon-start='font']::before {
+        font-size: 1.25rem !important;
+    }
+
+    &_dropdown::after {
+        position: absolute;
+        display: block !important;
+        background: var(--tui-text-primary);
+        mask-image: linear-gradient(135deg, transparent 85%, black 85%);
+        mask-size: 100%;
+        transform: translate3d(0.25rem, 0.25rem, 0);
+    }
+}

@@ -10,6 +10,18 @@ import {TUI_UKRAINIAN_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_UKRAINIAN_LANGUAGE: TuiLanguage = {
     name: 'ukrainian',
+    emojiGroups: [
+        'Смайлики та емоції',
+        'Люди та тіло',
+        'Компоненти',
+        'Тварини та природа',
+        'Їжа та напої',
+        'Подорожі та місця',
+        'Активність',
+        "Об'єкти",
+        'Символи',
+        'Прапори',
+    ],
     ...TUI_UKRAINIAN_LANGUAGE_CORE,
     ...TUI_UKRAINIAN_LANGUAGE_KIT,
     ...TUI_UKRAINIAN_LANGUAGE_ADDON_COMMERCE,

@@ -10,6 +10,18 @@ import {TUI_DUTCH_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_DUTCH_LANGUAGE: TuiLanguage = {
     name: 'dutch',
+    emojiGroups: [
+        'Smileys & emotie',
+        'Mensen & lichaam',
+        'Componenten',
+        'Dieren & natuur',
+        'Eten & drinken',
+        'Reizen & plaatsen',
+        'Activiteiten',
+        'Objecten',
+        'Symbolen',
+        'Vlaggen',
+    ],
     ...TUI_DUTCH_LANGUAGE_CORE,
     ...TUI_DUTCH_LANGUAGE_KIT,
     ...TUI_DUTCH_LANGUAGE_ADDON_TABLE,

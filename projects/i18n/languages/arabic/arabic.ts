@@ -10,6 +10,18 @@ import {TUI_ARABIC_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_ARABIC_LANGUAGE: TuiLanguage = {
     name: 'arabic',
+    emojiGroups: [
+        'الوجوه التعبيرية والمشاعر',
+        'الأشخاص والجسم',
+        'المكوّنات',
+        'الحيوانات والطبيعة',
+        'الطعام والشراب',
+        'السفر والأماكن',
+        'الأنشطة',
+        'الأشياء',
+        'الرموز',
+        'الأعلام',
+    ],
     ...TUI_ARABIC_LANGUAGE_CORE,
     ...TUI_ARABIC_LANGUAGE_KIT,
     ...TUI_ARABIC_LANGUAGE_ADDON_TABLE,

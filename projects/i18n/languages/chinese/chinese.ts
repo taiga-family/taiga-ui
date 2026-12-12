@@ -10,6 +10,18 @@ import {TUI_CHINESE_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_CHINESE_LANGUAGE: TuiLanguage = {
     name: 'chinese',
+    emojiGroups: [
+        '笑脸与情感',
+        '人与身体',
+        '组件',
+        '动物与自然',
+        '食物与饮料',
+        '旅行与地点',
+        '活动',
+        '物品',
+        '符号',
+        '旗帜',
+    ],
     ...TUI_CHINESE_LANGUAGE_CORE,
     ...TUI_CHINESE_LANGUAGE_KIT,
     ...TUI_CHINESE_LANGUAGE_ADDON_TABLE,
