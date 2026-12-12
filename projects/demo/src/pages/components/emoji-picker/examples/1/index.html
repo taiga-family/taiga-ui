@@ -10,7 +10,7 @@
         waIntersectionRootMargin="-101px 0px 0px 0px"
         (emoji)="alerts.open($event.unicode).subscribe(); close()"
     >
-        <header>
+        <header #header>
             <tui-tabs
                 size="m"
                 [activeItemIndex]="index()"
@@ -18,7 +18,7 @@
                 @for (icon of icons; track $index) {
                     <button
                         tuiTab
-                        (click.stop)="scrollTo($index)"
+                        (click.stop)="scrollTo($index, header)"
                     >
                         <tui-icon [icon]="icon" />
                         {{ groups()?.[$index < 2 ? $index : $index + 1] }}

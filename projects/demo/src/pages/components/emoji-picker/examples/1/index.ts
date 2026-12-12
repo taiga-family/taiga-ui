@@ -1,4 +1,4 @@
-import {Component, computed, ElementRef, inject, signal, viewChild} from '@angular/core';
+import {Component, computed, inject, signal, viewChild} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {changeDetection} from '@demo/emulate/change-detection';
@@ -42,7 +42,6 @@ import {from, map} from 'rxjs';
 })
 export default class Example {
     protected readonly picker = viewChild(TuiEmojiPicker);
-    protected readonly el = viewChild(TuiEmojiPicker, {read: ElementRef<HTMLElement>});
     protected readonly alerts = inject(TuiNotificationService);
     protected readonly value = signal('');
     protected readonly groups = inject(TUI_EMOJI_PICKER_GROUPS);
@@ -62,9 +61,11 @@ export default class Example {
         [...(this.picker()?.visible().values() || [true])].indexOf(true),
     );
 
-    protected scrollTo(index: number): void {
-        this.el()
-            ?.nativeElement.children.item(index + 1)
-            ?.scrollIntoView({block: 'start', behavior: 'smooth', container: 'nearest'});
+    protected scrollTo(index: number, header: HTMLElement): void {
+        const group = header.parentElement?.children.item(index + 1);
+        const top = group?.getBoundingClientRect().top ?? 0;
+        const {bottom} = header.getBoundingClientRect();
+
+        header.closest('tui-dropdown')?.scrollBy({top: top - bottom, behavior: 'smooth'});
     }
 }

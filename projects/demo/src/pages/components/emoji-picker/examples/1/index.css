@@ -17,7 +17,6 @@ tui-emoji-picker {
 
     inline-size: 20rem;
     inset-block-start: 6.25rem;
-    scroll-margin-block-start: 6.25rem;
     background: var(--tui-background-elevation-1);
 }
 
