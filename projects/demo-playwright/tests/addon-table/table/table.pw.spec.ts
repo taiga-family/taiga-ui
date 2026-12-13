@@ -3,6 +3,30 @@ import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
 import {expect, test} from '@playwright/test';
 
 test.describe('Table', () => {
+    test('table input stays at the top and accepts clicks at the bottom of a growing row', async ({
+        page,
+    }) => {
+        await tuiGoto(page, DemoRoute.Table);
+        const example = new TuiDocumentationPagePO(page).getExample('#controls');
+        const input = page.getByPlaceholder('Default table style');
+        const cell = example.getByRole('cell').filter({has: input});
+        const height = await cell.evaluate((element) => element.clientHeight);
+
+        await example.getByPlaceholder('Textarea').fill('One\nTwo\nThree');
+        await expect
+            .poll(async () => cell.evaluate((element) => element.clientHeight))
+            .toBeGreaterThan(height + 10);
+
+        const bottom = await cell.evaluate((element) => element.clientHeight - 5);
+
+        await cell.click({position: {x: 20, y: bottom}});
+        await expect(input).toBeFocused();
+        await page.keyboard.type('Editable');
+        await expect(input).toHaveValue('Editable');
+        await expect(input).toHaveJSProperty('offsetTop', 0);
+        await expect(example.locator('table')).toHaveScreenshot('table-controls.png');
+    });
+
     test('Dynamic column', async ({page}) => {
         await tuiGoto(page, DemoRoute.Table);
         const example = new TuiDocumentationPagePO(page).getExample('#columns');

@@ -5,6 +5,24 @@ import {expect, test} from '@playwright/test';
 test.describe('Textarea', () => {
     test.use({viewport: {width: 400, height: 500}});
 
+    test('textarea keeps its highlight layer in sync while scrolling', async ({page}) => {
+        await tuiGoto(page, `${DemoRoute.Textarea}/API?tuiTextfieldSize=m`);
+        const {demo} = new TuiDocumentationPagePO(page);
+        const field = demo.locator('tui-textfield');
+        const textarea = demo.locator('textarea[tuiTextarea]');
+        const content = demo.locator('tui-textarea-content');
+
+        await textarea.fill('The quick brown fox jumps over the lazy dog.\n'.repeat(30));
+
+        const height = await field.evaluate(
+            (element: HTMLElement) => element.offsetHeight,
+        );
+
+        await textarea.evaluate((element) => element.scrollTo({top: 160}));
+        await expect(content).toHaveJSProperty('scrollTop', 160);
+        await expect(field).toHaveJSProperty('offsetHeight', height);
+    });
+
     test('line break text', async ({page, browserName}) => {
         test.skip(browserName !== 'chromium', 'Font flaky');
 
