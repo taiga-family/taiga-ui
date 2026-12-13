@@ -186,7 +186,6 @@ tui-textfield:where(*&) {
         & > .t-template,
         .t-filler,
         [tuiInput] {
-            inset-block-end: 0;
             padding-block-start: calc(var(--t-height) / 3);
             padding-block-end: 0;
         }
@@ -206,8 +205,9 @@ tui-textfield:where(*&) {
     .t-filler,
     [tuiInput] {
         position: absolute;
-        inset-inline: 0;
-        inline-size: auto;
+        inset-block-end: 0;
+        inset-inline: auto 0;
+        inline-size: 100%;
         block-size: var(--t-height);
         appearance: none;
         background: none;
