@@ -201,6 +201,11 @@ tui-textfield:where(*&) {
         }
     }
 
+    .t-filler,
+    [tuiInput] {
+        padding-block: 0;
+    }
+
     & > .t-template,
     .t-filler,
     [tuiInput] {
@@ -218,7 +223,6 @@ tui-textfield:where(*&) {
         box-sizing: border-box;
         border-radius: inherit;
         border-width: 0;
-        padding-block: 0;
         padding-inline-start: calc(var(--t-start) + var(--t-padding));
         padding-inline-end: var(--t-space-end);
         white-space: nowrap;
