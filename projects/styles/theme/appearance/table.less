@@ -10,15 +10,9 @@
     margin: -1px -1px 0;
     overflow: hidden;
 
-    &:not(tui-textfield[multi], tui-input-card-group) :is([tuiInput]:not(textarea), .t-filler, .t-template) {
-        inset-block-end: calc(100% - var(--t-height));
-    }
-
     &:not(tui-textfield[multi], tui-input-card-group) [tuiInput]:not(textarea) {
-        // Extend the hit area down the cell without moving the text.
-        block-size: calc(var(--t-height) + 100rem);
-        margin-block-end: -100rem;
         border-block-end: 100rem solid transparent;
+        box-sizing: content-box;
     }
 
     &::before,
