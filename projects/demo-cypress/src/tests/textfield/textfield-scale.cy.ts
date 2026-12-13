@@ -78,9 +78,21 @@ describe('Textfield scaling', () => {
                     .siblings('.t-filler')
                     .should('have.value', dir === 'ltr' ? '12340000' : '00001234');
                 cy.get('textarea').last().scrollTo('bottom');
-                cy.get('.t-scale-gallery').compareSnapshot(
-                    `textfield-scale-${size}-${dir}`,
-                );
+
+                const snapshot = `textfield-scale-${size}-${dir}`;
+
+                cy.get('.t-scale-gallery').compareSnapshot(snapshot);
+                cy.get('.t-scale-gallery').invoke('append', '<style></style>');
+
+                // Compare each reset with the same unmodified gallery.
+                for (const sizing of ['border-box', 'content-box', 'inherit']) {
+                    cy.get('.t-scale-gallery > style').invoke(
+                        'text',
+                        `html { box-sizing: border-box; }
+                        *, *::before, *::after { box-sizing: ${sizing}; }`,
+                    );
+                    cy.get('.t-scale-gallery').compareSnapshot(snapshot);
+                }
             });
         }
     }
