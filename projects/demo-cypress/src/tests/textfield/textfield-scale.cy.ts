@@ -52,47 +52,31 @@ export class TextfieldScaleFixture {
     public readonly size = input.required<'m' | 's'>();
 }
 
-// Chrome skips the iOS guard. Expose only the textfield scaling rules, if present.
-function enableIosScaling(win: Cypress.AUTWindow): void {
-    for (const sheet of win.document.styleSheets) {
-        if (sheet.href) {
-            continue;
-        }
-
-        for (const rule of sheet.cssRules) {
-            if (
-                rule instanceof win.CSSSupportsRule &&
-                rule.conditionText.includes('-webkit-touch-callout') &&
-                rule.cssText.includes('tui-textfield') &&
-                rule.cssText.includes('--t-scale')
-            ) {
-                for (const child of rule.cssRules) {
-                    sheet.insertRule(child.cssText, sheet.cssRules.length);
-                }
-            }
-        }
-    }
-}
-
 describe('Textfield scaling', () => {
     beforeEach(() => cy.viewport(1000, 760));
 
     for (const size of ['s', 'm'] as const) {
         for (const dir of ['ltr', 'rtl']) {
             it(`renders ${size} fields in ${dir}`, () => {
+                const value = 'draft';
+
                 cy.document().then((doc) => doc.documentElement.setAttribute('dir', dir));
                 cy.mount(TextfieldScaleFixture, {componentProperties: {size}});
-                cy.window().then(enableIosScaling);
                 cy.get(
                     `.t-scale-gallery tui-textfield:not([data-size="${size}"])`,
                 ).should('not.exist');
-                cy.get('[data-cy="tags"] input[tuiInputChip]').type('draft');
-                cy.get('[data-cy="tags"] .t-filler').should('be.visible');
+                cy.get('[data-cy="tags"] input[tuiInputChip]').type(value);
+                cy.get('[data-cy="tags"] .t-filler').should(
+                    'have.value',
+                    dir === 'ltr' ? `${value}xxx` : `xxx${value}`,
+                );
                 cy.get('[data-cy="tags"]').compareSnapshot(
                     `textfield-tags-${size}-${dir}`,
                 );
                 cy.get('[data-cy="code"]').focus();
-                cy.get('[data-cy="code"]').siblings('.t-filler').should('be.visible');
+                cy.get('[data-cy="code"]')
+                    .siblings('.t-filler')
+                    .should('have.value', dir === 'ltr' ? '12340000' : '00001234');
                 cy.get('textarea').last().scrollTo('bottom');
                 cy.get('.t-scale-gallery').compareSnapshot(
                     `textfield-scale-${size}-${dir}`,

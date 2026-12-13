@@ -218,6 +218,7 @@ tui-textfield:where(*&) {
         box-sizing: border-box;
         border-radius: inherit;
         border-width: 0;
+        padding-block: 0;
         padding-inline-start: calc(var(--t-start) + var(--t-padding));
         padding-inline-end: var(--t-space-end);
         white-space: nowrap;
@@ -357,6 +358,10 @@ tui-textfield:where(*&) {
     }
 
     &:has(input[type='tel']) {
+        --tui-inline: 1;
+        --tui-inline-start: left;
+        --tui-inline-end: right;
+
         direction: ltr;
     }
 
