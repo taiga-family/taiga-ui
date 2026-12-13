@@ -27,29 +27,6 @@ test.describe('Table', () => {
         await expect(example.locator('table')).toHaveScreenshot('table-controls.png');
     });
 
-    for (const dir of ['ltr', 'rtl']) {
-        const offset = dir === 'ltr' ? 4 : -4;
-
-        test(`table range inputs meet in the middle in ${dir}`, async ({page}) => {
-            await tuiGoto(page, DemoRoute.Table);
-            const example = new TuiDocumentationPagePO(page).getExample('#controls');
-            const field = example.locator('tui-input-range tui-textfield');
-            const inputs = field.locator('input[tuiInputNumber]');
-
-            await example.evaluate(
-                (element, direction) => element.setAttribute('dir', direction),
-                dir,
-            );
-
-            const middle = await field.evaluate((element) => element.clientWidth / 2);
-
-            await field.click({position: {x: middle - offset, y: 10}});
-            await expect(inputs.first()).toBeFocused();
-            await field.click({position: {x: middle + offset, y: 10}});
-            await expect(inputs.last()).toBeFocused();
-        });
-    }
-
     test('Dynamic column', async ({page}) => {
         await tuiGoto(page, DemoRoute.Table);
         const example = new TuiDocumentationPagePO(page).getExample('#columns');

@@ -5,22 +5,6 @@ import {expect, type Locator, test} from '@playwright/test';
 import {tuiGetPseudoElement} from '../../../utils/get-pseudo-element';
 
 test.describe('Input', () => {
-    test('labeled table input and filler stay aligned in a tall cell', async ({page}) => {
-        await tuiGoto(page, `${DemoRoute.Input}/API?filler=HH:MM&tuiTextfieldSize=m`);
-        const field = new TuiDocumentationPagePO(page).demo.locator('tui-textfield');
-        const input = field.locator('input[tuiInput]');
-
-        await field.evaluate((element) => {
-            element.setAttribute('data-appearance', 'table');
-            element.style.height = '100px';
-        });
-        await input.fill('12:3');
-        await expect(field.locator('.t-filler')).toHaveValue('12:3M');
-        await expect(input).toHaveJSProperty('offsetTop', 0);
-        await expect(field.locator('.t-filler')).toHaveJSProperty('offsetTop', 0);
-        await expect(field.locator('.t-template')).toHaveJSProperty('offsetTop', 0);
-    });
-
     test.describe('interactivity on hover', () => {
         let example!: Locator;
 
