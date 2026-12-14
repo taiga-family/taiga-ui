@@ -1,6 +1,7 @@
 import {Component, inject} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {TuiDocControl} from '@demo/components/control';
+import {TuiDocTextfield} from '@demo/components/textfield';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
 import {
@@ -11,6 +12,7 @@ import {
     TuiThumbnailCard,
 } from '@taiga-ui/addon-commerce';
 import {tuiIsString} from '@taiga-ui/cdk';
+import {TuiTextfield} from '@taiga-ui/core';
 import {type PolymorpheusContent} from '@taiga-ui/polymorpheus';
 
 @Component({
@@ -18,7 +20,9 @@ import {type PolymorpheusContent} from '@taiga-ui/polymorpheus';
         ReactiveFormsModule,
         TuiDemo,
         TuiDocControl,
+        TuiDocTextfield,
         TuiInputCardGroup,
+        TuiTextfield,
         TuiThumbnailCard,
     ],
     templateUrl: './index.html',
@@ -35,6 +39,7 @@ export default class PageComponent {
         'Custom form state',
         'Custom labels',
         'Empty labels',
+        'Small size',
     ];
 
     protected readonly cards: Record<string, PolymorpheusContent | string> = {

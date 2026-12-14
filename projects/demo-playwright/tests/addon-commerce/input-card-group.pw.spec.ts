@@ -74,6 +74,26 @@ test.describe('InputCardGroup', () => {
             );
         });
 
+        test('small size hides the labels visually but keeps accessible names', async () => {
+            const form = documentationPage.getExample('#small-size').locator('form');
+            const group = form.getByRole('group', {name: 'Card details'});
+            const cardholder = form.getByRole('textbox', {name: 'Cardholder name'});
+            const {numberTextfield, expiryTextfield, cvcTextfield} =
+                new TuiInputCardGroupEO(group);
+
+            await expect(cardholder).toHaveAttribute('autocomplete', 'cc-name');
+            await expect(cardholder).toBeEmpty();
+            await expect(numberTextfield).toHaveAccessibleName('Card number');
+            await expect.soft(form).toHaveScreenshot('18-small-size-empty.png');
+
+            await numberTextfield.pressSequentially('5213000040395834');
+            await cardholder.fill('Alex Taylor');
+
+            await expect(expiryTextfield).toHaveAccessibleName('Valid through');
+            await expect(cvcTextfield).toHaveAccessibleName('CVC/CVV');
+            await expect.soft(form).toHaveScreenshot('19-small-size-collapsed.png');
+        });
+
         test('input card grouped with validation', async () => {
             const example = documentationPage.getExample('#with-validation');
 
