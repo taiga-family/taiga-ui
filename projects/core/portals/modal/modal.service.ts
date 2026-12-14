@@ -53,33 +53,25 @@ function releaseOnClose<T>(context: TuiPortalContext<T>, el: HTMLElement): () =>
     const {$implicit, completeWith} = context;
     let active: HTMLElement | null = el;
 
-    const release = (notify?: () => void): void => {
+    const release = (): boolean => {
         const modal = active;
 
-        if (!modal) {
-            return;
-        }
-
         active = null;
-        modal.setAttribute('inert', '');
+        modal?.setAttribute('inert', '');
 
-        if (!modal.parentElement?.querySelector(':scope > tui-modal:not([inert])')) {
-            modal.closest('tui-root')?.firstElementChild?.removeAttribute('inert');
+        if (!modal?.parentElement?.querySelector(':scope > tui-modal:not([inert])')) {
+            modal?.closest('tui-root')?.firstElementChild?.removeAttribute('inert');
         }
 
-        notify?.();
+        return !!modal;
     };
 
     context.$implicit = {
-        next: (value) => {
-            if (active) {
-                $implicit.next(value);
-            }
-        },
-        error: (error: unknown) => release(() => $implicit.error(error)),
-        complete: () => release(() => $implicit.complete()),
+        next: (value) => active && $implicit.next(value),
+        error: (error: unknown) => release() && $implicit.error(error),
+        complete: () => release() && $implicit.complete(),
     };
-    context.completeWith = (value) => release(() => completeWith(value));
+    context.completeWith = (value) => release() && completeWith(value);
 
     return release;
 }

@@ -1,12 +1,7 @@
 import {type HarnessLoader} from '@angular/cdk/testing';
 import {TestbedHarnessEnvironment} from '@angular/cdk/testing/testbed';
 import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
-import {
-    type ComponentFixture,
-    fakeAsync,
-    flushMicrotasks,
-    TestBed,
-} from '@angular/core/testing';
+import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {TuiActiveZone} from '@taiga-ui/cdk';
 import {
@@ -79,42 +74,34 @@ describe('Dialogs', () => {
         });
     });
 
-    it('releases the page before notifying the subscriber on Escape', fakeAsync(() => {
-        const complete = jest.fn(() => ({
-            pageInert: !!document.querySelector('.t-root-content[inert]'),
-            modalInert: !!document.querySelector('tui-modal[inert]'),
-        }));
+    it('releases the page before completing on Escape', () => {
+        const root: HTMLElement = fixture.nativeElement;
+        const inert = (): Element[] => Array.from(root.querySelectorAll('[inert]'));
+        const complete = jest.fn(inert);
 
         service.open('Test').subscribe({complete});
-        flushMicrotasks();
 
-        expect(document.querySelector('.t-root-content[inert]')).not.toBeNull();
-        document
-            .querySelector('tui-modal')
-            ?.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+        const modal = root.querySelector('tui-modal')!;
 
-        expect(complete).toHaveReturnedWith({pageInert: false, modalInert: true});
-        flushMicrotasks();
-    }));
+        expect(inert()).toEqual([root.querySelector('.t-root-content')]);
+        modal.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+        expect(complete).toHaveReturnedWith([modal]);
+    });
 
-    it('ignores reentrant values while delivering the closing result', fakeAsync(() => {
+    it('ignores reentrant values while delivering the closing result', () => {
         const content = jest.fn<string, [TuiDialogContext<number, unknown>]>(
             () => 'Test',
         );
 
-        const next = jest.fn();
+        const next = jest.fn((value: number) => {
+            if (value === 2) {
+                content.mock.lastCall![0].$implicit.next(3);
+            }
+        });
+
         const complete = jest.fn();
 
-        service.open<number>(content).subscribe({
-            next: (value) => {
-                next(value);
-
-                if (value === 2) {
-                    content.mock.lastCall![0].$implicit.next(3);
-                }
-            },
-            complete,
-        });
+        service.open<number>(content).subscribe({next, complete});
 
         const [context] = content.mock.lastCall!;
 
@@ -123,9 +110,7 @@ describe('Dialogs', () => {
 
         expect(next.mock.calls).toEqual([[1], [2]]);
         expect(complete).toHaveBeenCalledTimes(1);
-
-        flushMicrotasks();
-    }));
+    });
 
     describe('active zone', () => {
         it('stays true when dialog is activated', () => {
