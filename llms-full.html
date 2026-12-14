@@ -883,7 +883,12 @@
 ### data-grid
 
 ```text
-  TuiDataGrid
+  TuiDataGrid, TuiDataGridDirective
+```
+### emoji-picker
+
+```text
+  TuiEmoji, TuiEmojiPicker, TuiEmojiPickerOptions
 ```
 ### file
 
@@ -909,6 +914,11 @@
 
 ```text
   TuiSearchHistory, TuiSearchHotkey, TuiSearchResults, TuiSearchResultsComponent
+```
+### time-picker
+
+```text
+  TuiTimePicker
 ```
 ---
 ## @taiga-ui/layout
@@ -8512,11 +8522,11 @@ export default class Example {
 
 **CSS:**
 ```css
-tui-date-picker [data-type~=&#039;other&#039;]::before {
+tui-calendar [data-type~=&#039;other&#039;]::before {
     opacity: var(--tui-disabled-opacity);
 }
 
-tui-date-picker .hint {
+tui-calendar .hint {
     position: absolute;
     inset: 0;
 }
@@ -12190,6 +12200,56 @@ export default class Example {
 }
 ```
 
+#### Mobile size
+
+Design specs dictate using Large cells on mobile devices. Set iOS or Android platform on demo portal settings and refresh the page.
+
+**Template:**
+```html
+@for (size of sizes; track size) { &lt;div [tuiCell]=&quot;platform === &#039;web&#039; ? size : &#039;l&#039;&quot;&gt;
+&lt;div appearance=&quot;primary&quot; tuiAvatar=&quot;@tui.star&quot; &gt;&lt;/div&gt;
+&lt;div tuiTitle&gt; Title &lt;div tuiSubtitle&gt;Description&lt;/div&gt;
+&lt;/div&gt;
+&lt;div tuiTitle&gt; Secondary title &lt;div tuiSubtitle&gt;Another description&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt; }
+```
+
+**TypeScript:**
+```ts
+import {Component, inject} from &#039;@angular/core&#039;;
+import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
+import {encapsulation} from &#039;@demo/emulate/encapsulation&#039;;
+import {TUI_PLATFORM} from &#039;@taiga-ui/cdk&#039;;
+import {TuiCell, TuiTitle} from &#039;@taiga-ui/core&#039;;
+import {TuiAvatar} from &#039;@taiga-ui/kit&#039;;
+
+@Component({
+    imports: [TuiAvatar, TuiCell, TuiTitle],
+    templateUrl: &#039;./index.html&#039;,
+    styleUrl: &#039;./index.css&#039;,
+    encapsulation,
+    changeDetection,
+})
+export default class Example {
+    protected readonly platform = inject(TUI_PLATFORM);
+    protected readonly sizes = [&#039;s&#039;, &#039;m&#039;, &#039;l&#039;] as const;
+}
+```
+
+**CSS:**
+```css
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+[tuiCell] {
+    max-inline-size: 25rem;
+}
+```
+
 
 ### TypeScript
 
@@ -12226,6 +12286,7 @@ export default class Example {
         &#039;Disabled state&#039;,
         &#039;Stretch&#039;,
         &#039;Responsive&#039;,
+        &#039;Mobile size&#039;,
     ];
 }
 ```
@@ -16537,6 +16598,347 @@ export default class Page {
         &#039;With animations inside&#039;,
     ];
 }
+```
+
+---
+# components/EmojiPicker
+- **Package**: `EXPERIMENTAL`
+- **Type**: components
+- **Version**: 5.0.0
+
+### Usage Examples
+
+#### Basic
+
+Using `emojibase-data` for metadata. The picker uses Apple Color Emoji where available and falls back to Noto Color Emoji.
+
+**Template:**
+```html
+&lt;button tuiButton tuiDropdown tuiDropdownAuto type=&quot;button&quot; &gt; Show picker &lt;tui-emoji-picker *tuiDropdown=&quot;let close&quot; waIntersectionRootMargin=&quot;-101px 0px 0px 0px&quot; (emoji)=&quot;alerts.open($event.unicode).subscribe(); close()&quot; &gt;
+&lt;header #header&gt;
+&lt;tui-tabs size=&quot;m&quot; [activeItemIndex]=&quot;index()&quot; &gt; @for (icon of icons; track $index) { &lt;button tuiTab (click.stop)=&quot;scrollTo($index, header)&quot; &gt;
+&lt;tui-icon [icon]=&quot;icon&quot; /&gt; {{ groups()?.[$index &lt; 2 ? $index : $index + 1] }} &lt;/button&gt; } &lt;/tui-tabs&gt;
+&lt;tui-textfield iconStart=&quot;@tui.search&quot; tuiTextfieldSize=&quot;m&quot; &gt;
+&lt;input placeholder=&quot;Search emoji&quot; tuiInput [(ngModel)]=&quot;value&quot; /&gt;
+&lt;/tui-textfield&gt;
+&lt;/header&gt;
+&lt;/tui-emoji-picker&gt;
+&lt;/button&gt;
+```
+
+**TypeScript:**
+```ts
+import {Component, computed, inject, signal, viewChild} from &#039;@angular/core&#039;;
+import {toSignal} from &#039;@angular/core/rxjs-interop&#039;;
+import {FormsModule} from &#039;@angular/forms&#039;;
+import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
+import {
+    TuiButton,
+    TuiDropdown,
+    TuiIcon,
+    TuiInput,
+    TuiNotificationService,
+} from &#039;@taiga-ui/core&#039;;
+import {
+    TUI_EMOJI_PICKER_GROUPS,
+    TuiEmojiPicker,
+    tuiEmojiPickerOptionsProvider,
+} from &#039;@taiga-ui/experimental&#039;;
+import {TuiTabs} from &#039;@taiga-ui/kit&#039;;
+import {from, map} from &#039;rxjs&#039;;
+
+@Component({
+    imports: [
+        FormsModule,
+        TuiButton,
+        TuiDropdown,
+        TuiEmojiPicker,
+        TuiIcon,
+        TuiInput,
+        TuiTabs,
+    ],
+    templateUrl: &#039;./index.html&#039;,
+    styleUrl: &#039;./index.css&#039;,
+    changeDetection,
+    providers: [
+        tuiEmojiPickerOptionsProvider(() =&gt; ({
+            emojis: toSignal(
+                from(import(&#039;emojibase-data/en/compact.json&#039;)).pipe(
+                    map(({default: emojis}) =&gt; emojis),
+                ),
+            ),
+        })),
+    ],
+})
+export default class Example {
+    protected readonly picker = viewChild(TuiEmojiPicker);
+    protected readonly alerts = inject(TuiNotificationService);
+    protected readonly value = signal(&#039;&#039;);
+    protected readonly groups = inject(TUI_EMOJI_PICKER_GROUPS);
+    protected readonly icons = [
+        &#039;@tui.smile&#039;,
+        &#039;@tui.user-round&#039;,
+        &#039;@tui.paw-print&#039;,
+        &#039;@tui.utensils&#039;,
+        &#039;@tui.plane&#039;,
+        &#039;@tui.trophy&#039;,
+        &#039;@tui.lightbulb&#039;,
+        &#039;@tui.shapes&#039;,
+        &#039;@tui.flag&#039;,
+    ];
+
+    protected readonly index = computed(() =&gt;
+        [...(this.picker()?.visible().values() || [true])].indexOf(true),
+    );
+
+    protected scrollTo(index: number, header: HTMLElement): void {
+        const group = header.parentElement?.children.item(index + 1);
+        const top = group?.getBoundingClientRect().top ?? 0;
+        const {bottom} = header.getBoundingClientRect();
+
+        header.closest(&#039;tui-dropdown&#039;)?.scrollBy({top: top - bottom, behavior: &#039;smooth&#039;});
+    }
+}
+```
+
+**CSS:**
+```css
+@import url(&#039;https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&amp;display=swap&#039;);
+
+header {
+    position: sticky;
+    z-index: 2;
+    inset-block-start: 0;
+    padding: 0 0.25rem 0.25rem;
+    background: var(--tui-background-elevation-1);
+
+    button {
+        font-size: 0;
+    }
+}
+
+tui-emoji-picker {
+    --tui-font-icon: &#039;Apple Color Emoji&#039;, &#039;Noto Color Emoji&#039;, sans-serif;
+
+    inline-size: 20rem;
+    inset-block-start: 6.25rem;
+    background: var(--tui-background-elevation-1);
+}
+
+tui-textfield {
+    margin-block-start: 0.5rem;
+}
+```
+
+#### Icons
+
+Using picker to select an icon
+
+**Template:**
+```html
+&lt;fieldset&gt;
+&lt;legend&gt;Color&lt;/legend&gt;
+&lt;label&gt;
+&lt;input name=&quot;color&quot; tuiRadio type=&quot;radio&quot; value=&quot;var(--tui-text-primary)&quot; [style.background]=&quot;&#039;var(--tui-text-primary)&#039;&quot; [(ngModel)]=&quot;color&quot; /&gt; Primary &lt;/label&gt;
+&lt;label&gt;
+&lt;input name=&quot;color&quot; tuiRadio type=&quot;radio&quot; value=&quot;var(--tui-text-action)&quot; [style.background]=&quot;&#039;var(--tui-text-action)&#039;&quot; [(ngModel)]=&quot;color&quot; /&gt; Action &lt;/label&gt;
+&lt;label&gt;
+&lt;input name=&quot;color&quot; tuiRadio type=&quot;radio&quot; value=&quot;var(--tui-text-negative)&quot; [style.background]=&quot;&#039;var(--tui-text-negative)&#039;&quot; [(ngModel)]=&quot;color&quot; /&gt; Negative &lt;/label&gt;
+&lt;label&gt;
+&lt;input name=&quot;color&quot; tuiRadio type=&quot;radio&quot; value=&quot;var(--tui-text-positive)&quot; [style.background]=&quot;&#039;var(--tui-text-positive)&#039;&quot; [(ngModel)]=&quot;color&quot; /&gt; Positive &lt;/label&gt;
+&lt;label&gt;
+&lt;input name=&quot;color&quot; tuiRadio type=&quot;radio&quot; value=&quot;var(--tui-background-accent-2)&quot; [style.background]=&quot;&#039;var(--tui-background-accent-2)&#039;&quot; [(ngModel)]=&quot;color&quot; /&gt; Accent &lt;/label&gt;
+&lt;/fieldset&gt;
+&lt;tui-emoji-picker [emojis]=&quot;emojis&quot; [style.color]=&quot;color()&quot; /&gt;
+```
+
+**TypeScript:**
+```ts
+import {Component, signal} from &#039;@angular/core&#039;;
+import {FormsModule} from &#039;@angular/forms&#039;;
+import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
+import {TuiRadio, tuiRadioOptionsProvider} from &#039;@taiga-ui/core&#039;;
+import {type TuiEmoji, TuiEmojiPicker} from &#039;@taiga-ui/experimental&#039;;
+
+const ICONS = {
+    Chevrons: [
+        &#039;chevron-down&#039;,
+        &#039;chevron-first&#039;,
+        &#039;chevron-last&#039;,
+        &#039;chevron-left&#039;,
+        &#039;chevron-right&#039;,
+        &#039;chevron-up&#039;,
+        &#039;chevrons-down&#039;,
+        &#039;chevrons-down-up&#039;,
+        &#039;chevrons-left&#039;,
+        &#039;chevrons-left-right&#039;,
+        &#039;chevrons-left-right-ellipsis&#039;,
+        &#039;chevrons-right&#039;,
+        &#039;chevrons-right-left&#039;,
+        &#039;chevrons-up&#039;,
+        &#039;chevrons-up-down&#039;,
+        &#039;circle-chevron-down&#039;,
+        &#039;circle-chevron-left&#039;,
+        &#039;circle-chevron-right&#039;,
+        &#039;circle-chevron-up&#039;,
+        &#039;square-chevron-down&#039;,
+        &#039;square-chevron-left&#039;,
+        &#039;square-chevron-right&#039;,
+        &#039;square-chevron-up&#039;,
+    ],
+    Arrows: [
+        &#039;arrow-big-down&#039;,
+        &#039;arrow-big-down-dash&#039;,
+        &#039;arrow-big-left&#039;,
+        &#039;arrow-big-left-dash&#039;,
+        &#039;arrow-big-right&#039;,
+        &#039;arrow-big-right-dash&#039;,
+        &#039;arrow-big-up&#039;,
+        &#039;arrow-big-up-dash&#039;,
+        &#039;arrow-down&#039;,
+        &#039;arrow-down-from-line&#039;,
+        &#039;arrow-down-left&#039;,
+        &#039;arrow-down-right&#039;,
+        &#039;arrow-down-to-dot&#039;,
+        &#039;arrow-down-to-line&#039;,
+        &#039;arrow-down-up&#039;,
+        &#039;arrow-left&#039;,
+        &#039;arrow-left-from-line&#039;,
+        &#039;arrow-left-right&#039;,
+        &#039;arrow-left-to-line&#039;,
+        &#039;arrow-right&#039;,
+        &#039;arrow-right-from-line&#039;,
+        &#039;arrow-right-left&#039;,
+        &#039;arrow-right-to-line&#039;,
+        &#039;arrow-up&#039;,
+        &#039;arrow-up-down&#039;,
+        &#039;arrow-up-from-dot&#039;,
+        &#039;arrow-up-from-line&#039;,
+        &#039;arrow-up-left&#039;,
+        &#039;arrow-up-right&#039;,
+        &#039;arrow-up-to-line&#039;,
+        &#039;arrows-up-from-line&#039;,
+        &#039;circle-arrow-down&#039;,
+        &#039;circle-arrow-left&#039;,
+        &#039;circle-arrow-out-down-left&#039;,
+        &#039;circle-arrow-out-down-right&#039;,
+        &#039;circle-arrow-out-up-left&#039;,
+        &#039;circle-arrow-out-up-right&#039;,
+        &#039;circle-arrow-right&#039;,
+        &#039;circle-arrow-up&#039;,
+        &#039;circle-fading-arrow-up&#039;,
+        &#039;square-arrow-down&#039;,
+        &#039;square-arrow-down-left&#039;,
+        &#039;square-arrow-down-right&#039;,
+        &#039;square-arrow-left&#039;,
+        &#039;square-arrow-out-down-left&#039;,
+        &#039;square-arrow-out-down-right&#039;,
+        &#039;square-arrow-out-up-left&#039;,
+        &#039;square-arrow-out-up-right&#039;,
+        &#039;square-arrow-right&#039;,
+        &#039;square-arrow-right-enter&#039;,
+        &#039;square-arrow-right-exit&#039;,
+        &#039;square-arrow-up&#039;,
+        &#039;square-arrow-up-left&#039;,
+        &#039;square-arrow-up-right&#039;,
+    ],
+};
+
+@Component({
+    imports: [FormsModule, TuiEmojiPicker, TuiRadio],
+    templateUrl: &#039;./index.html&#039;,
+    styleUrl: &#039;./index.css&#039;,
+    changeDetection,
+    providers: [tuiRadioOptionsProvider({appearance: () =&gt; &#039;&#039;})],
+})
+export default class Example {
+    protected readonly color = signal(&#039;var(--tui-text-primary)&#039;);
+    protected readonly emojis: TuiEmoji[] = Object.entries(ICONS).flatMap(
+        ([group, icons]) =&gt;
+            icons.map((icon) =&gt; ({
+                unicode: `@tui.${icon}`,
+                label: icon.replaceAll(&#039;-&#039;, &#039; &#039;),
+                group,
+            })),
+    );
+}
+```
+
+**CSS:**
+```css
+fieldset {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0 0.625rem;
+    margin: 0;
+    border: 0;
+}
+
+legend {
+    color: var(--tui-text-secondary);
+    font: var(--tui-typography-body-s);
+    font-weight: bold;
+    padding: 0.5rem 0;
+}
+
+label {
+    font-size: 0;
+}
+
+input {
+    color: var(--tui-background-base);
+}
+```
+
+#### Custom emojis
+
+Using custom image assets as icons
+
+**Template:**
+```html
+&lt;tui-emoji-picker [emojis]=&quot;emojis&quot; /&gt;
+```
+
+**TypeScript:**
+```ts
+import {Component} from &#039;@angular/core&#039;;
+import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
+import {type TuiEmoji, TuiEmojiPicker} from &#039;@taiga-ui/experimental&#039;;
+
+@Component({
+    imports: [TuiEmojiPicker],
+    templateUrl: &#039;./index.html&#039;,
+    changeDetection,
+})
+export default class Example {
+    protected readonly emojis: TuiEmoji[] = [
+        {unicode: &#039;assets/images/taiga.svg&#039;, label: &#039;Taiga UI&#039;, group: &#039;Custom emojis&#039;},
+        {unicode: &#039;assets/icons/angular.svg&#039;, label: &#039;Angular&#039;, group: &#039;Custom emojis&#039;},
+        {unicode: &#039;assets/icons/ts.svg&#039;, label: &#039;TypeScript&#039;, group: &#039;Custom emojis&#039;},
+        {unicode: &#039;assets/images/avatar.jpg&#039;, label: &#039;Avatar&#039;, group: &#039;Custom emojis&#039;},
+        {
+            unicode: &#039;assets/images/party-parrot.gif&#039;,
+            label: &#039;Party Parrot&#039;,
+            group: &#039;Custom emojis&#039;,
+        },
+    ];
+}
+```
+
+
+### TypeScript
+
+```ts
+import {Component} from &#039;@angular/core&#039;;
+import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
+import {TuiDemo} from &#039;@demo/utils&#039;;
+
+@Component({
+    imports: [TuiDemo],
+    templateUrl: &#039;./index.html&#039;,
+    changeDetection,
+})
+export default class Page {}
 ```
 
 ---
@@ -48803,6 +49205,91 @@ export default class Example {
 }
 ```
 
+#### Expandable rows with wrapped text
+
+Expandable rows with multiline content in a fixed-width table.
+
+**Template:**
+```html
+&lt;table tuiTable&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th tuiTh&gt;&lt;/th&gt;
+&lt;th tuiTh&gt;Name&lt;/th&gt;
+&lt;th tuiTh&gt;Status&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody tuiTbody&gt;
+&lt;tr&gt;
+&lt;td tuiTd&gt;
+&lt;button appearance=&quot;flat-grayscale&quot; size=&quot;xs&quot; tuiIconButton type=&quot;button&quot; [tuiChevron]=&quot;expand.expanded()&quot; (click)=&quot;expand.toggle()&quot; &gt; Toggle &lt;/button&gt;
+&lt;/td&gt;
+&lt;td tuiTd&gt;Parent row&lt;/td&gt;
+&lt;td tuiTd&gt;Active&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;tbody #expand tuiTableExpand [expanded]=&quot;false&quot; &gt;
+&lt;tr&gt;
+&lt;td tuiTd&gt;&lt;/td&gt;
+&lt;td tuiTd&gt;A long description that wraps across multiple lines.&lt;/td&gt;
+&lt;td tuiTd&gt;Active&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td tuiTd&gt;&lt;/td&gt;
+&lt;td tuiTd&gt;Another child row with text that wraps onto several lines.&lt;/td&gt;
+&lt;td tuiTd&gt;Active&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;tbody tuiTbody&gt;
+&lt;tr&gt;
+&lt;td tuiTd&gt;&lt;/td&gt;
+&lt;td tuiTd&gt;Next row&lt;/td&gt;
+&lt;td tuiTd&gt;Active&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+```
+
+**TypeScript:**
+```ts
+import {Component} from &#039;@angular/core&#039;;
+import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
+import {encapsulation} from &#039;@demo/emulate/encapsulation&#039;;
+import {TuiTable} from &#039;@taiga-ui/addon-table&#039;;
+import {TuiButton} from &#039;@taiga-ui/core&#039;;
+import {TuiChevron} from &#039;@taiga-ui/kit&#039;;
+
+@Component({
+    imports: [TuiButton, TuiChevron, TuiTable],
+    templateUrl: &#039;./index.html&#039;,
+    styleUrl: &#039;./index.css&#039;,
+    encapsulation,
+    changeDetection,
+})
+export default class Example {}
+```
+
+**CSS:**
+```css
+table {
+    inline-size: 20rem;
+    table-layout: fixed;
+}
+
+th:first-child {
+    inline-size: 3rem;
+}
+
+th:last-child {
+    inline-size: 5rem;
+}
+
+td {
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+```
+
 
 ### TypeScript
 
@@ -48833,6 +49320,7 @@ export default class Page {
         &#039;Controls&#039;,
         &#039;Disabled rows&#039;,
         &#039;Overlays from cells&#039;,
+        &#039;Expandable rows with wrapped text&#039;,
     ];
 }
 ```
@@ -51010,6 +51498,97 @@ export default class Page {
     tui-tile._dragged &amp; {
         box-shadow: var(--tui-shadow-small-hover);
     }
+}
+```
+
+---
+# components/TimePicker
+- **Package**: `EXPERIMENTAL`
+- **Type**: components
+- **Version**: 5.0.0
+
+### Example
+
+```html
+&lt;tui-time-picker [mode]=&quot;mode&quot; [tuiTimeFormat]=&quot;{dayPeriod: timeFormatDoc.dayPeriod(), separators: timeFormatDoc.separators()}&quot; /&gt;
+```
+
+### API - Inputs
+
+| Property | Type | Description |
+|----------|-----|----------|
+| [mode] | `MaskitoTimeMode` | unless configured). |
+| [(value)] | `TuiTime` | The selected time. Defaults to midnight. Changing a wheel updates its time segment and preserves the
+                other segments. |
+
+### Usage Examples
+
+#### Basic
+
+**Template:**
+```html
+&lt;p&gt;
+&lt;time tuiBadge&gt;{{ value() }}&lt;/time&gt;
+&lt;/p&gt;
+&lt;tui-time-picker mode=&quot;HH:MM:SS.MSS&quot; [(value)]=&quot;value&quot; /&gt;
+&lt;p&gt;
+&lt;button size=&quot;m&quot; tuiButton type=&quot;button&quot; (click)=&quot;reset()&quot; &gt; Reset &lt;/button&gt;
+&lt;/p&gt;
+```
+
+**TypeScript:**
+```ts
+import {Component, signal} from &#039;@angular/core&#039;;
+import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
+import {TuiTime} from &#039;@taiga-ui/cdk&#039;;
+import {TuiButton} from &#039;@taiga-ui/core&#039;;
+import {TuiTimePicker} from &#039;@taiga-ui/experimental&#039;;
+import {TuiBadge, tuiTimeFormatProvider} from &#039;@taiga-ui/kit&#039;;
+
+@Component({
+    imports: [TuiBadge, TuiButton, TuiTimePicker],
+    templateUrl: &#039;./index.html&#039;,
+    changeDetection,
+    providers: [tuiTimeFormatProvider({dayPeriod: [&#039;AM&#039;, &#039;PM&#039;]})],
+})
+export default class Example {
+    protected readonly value = signal(new TuiTime(14, 23));
+
+    protected reset(): void {
+        this.value.set(new TuiTime(14, 23));
+    }
+}
+```
+
+
+### TypeScript
+
+```ts
+import {Component} from &#039;@angular/core&#039;;
+import {TuiDocTimeFormat} from &#039;@demo/components/time-format&#039;;
+import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
+import {TuiDemo} from &#039;@demo/utils&#039;;
+import {type MaskitoTimeMode} from &#039;@maskito/kit&#039;;
+import {TuiTimePicker} from &#039;@taiga-ui/experimental&#039;;
+import {TuiTimeFormat} from &#039;@taiga-ui/kit&#039;;
+
+@Component({
+    imports: [TuiDemo, TuiDocTimeFormat, TuiTimeFormat, TuiTimePicker],
+    templateUrl: &#039;./index.html&#039;,
+    changeDetection,
+})
+export default class Page {
+    protected readonly modeVariants: readonly MaskitoTimeMode[] = [
+        &#039;HH:MM&#039;,
+        &#039;HH&#039;,
+        &#039;HH:MM:SS&#039;,
+        &#039;HH:MM:SS.MSS&#039;,
+        &#039;MM:SS&#039;,
+        &#039;MM:SS.MSS&#039;,
+        &#039;SS.MSS&#039;,
+    ];
+
+    protected mode: MaskitoTimeMode = &#039;HH:MM&#039;;
 }
 ```
 
@@ -55334,13 +55913,12 @@ export default class PageComponent {
 
 **Template:**
 ```html
-&lt;p&gt; Make right click on this icon -&gt;
-&lt;tui-icon #dropdown=&quot;tuiDropdown&quot; icon=&quot;@tui.settings&quot; tuiDropdownContext class=&quot;icon&quot; [tuiDropdown]=&quot;content&quot; &gt;
-&lt;ng-template #content&gt;
+&lt;p&gt; Right click this button -&gt;
+&lt;button appearance=&quot;secondary&quot; iconStart=&quot;@tui.settings&quot; size=&quot;m&quot; tuiDropdown tuiDropdownContext tuiIconButton type=&quot;button&quot; class=&quot;icon&quot; &gt; Settings &lt;ng-container *tuiDropdown=&quot;let close&quot;&gt;
 &lt;span class=&quot;text&quot;&gt;Nothing special&lt;/span&gt;
-&lt;button appearance=&quot;icon&quot; iconStart=&quot;@tui.x&quot; size=&quot;xs&quot; tuiIconButton type=&quot;button&quot; class=&quot;button&quot; (click)=&quot;dropdown.toggle(false)&quot; &gt; Close &lt;/button&gt;
-&lt;/ng-template&gt;
-&lt;/tui-icon&gt;
+&lt;button appearance=&quot;icon&quot; iconStart=&quot;@tui.x&quot; size=&quot;xs&quot; tuiIconButton type=&quot;button&quot; class=&quot;button&quot; (click)=&quot;close()&quot; &gt; Close &lt;/button&gt;
+&lt;/ng-container&gt;
+&lt;/button&gt;
 &lt;/p&gt;
 ```
 
@@ -55349,10 +55927,10 @@ export default class PageComponent {
 import {Component} from &#039;@angular/core&#039;;
 import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
 import {encapsulation} from &#039;@demo/emulate/encapsulation&#039;;
-import {TuiButton, TuiDropdown, TuiIcon} from &#039;@taiga-ui/core&#039;;
+import {TuiButton, TuiDropdown} from &#039;@taiga-ui/core&#039;;
 
 @Component({
-    imports: [TuiButton, TuiDropdown, TuiIcon],
+    imports: [TuiButton, TuiDropdown],
     templateUrl: &#039;./index.html&#039;,
     styleUrl: &#039;./index.css&#039;,
     encapsulation,

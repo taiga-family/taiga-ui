@@ -1855,6 +1855,91 @@ export default class Example {
 }
 ```
 
+#### Expandable rows with wrapped text
+
+Expandable rows with multiline content in a fixed-width table.
+
+**Template:**
+```html
+<table tuiTable>
+<thead>
+<tr>
+<th tuiTh></th>
+<th tuiTh>Name</th>
+<th tuiTh>Status</th>
+</tr>
+</thead>
+<tbody tuiTbody>
+<tr>
+<td tuiTd>
+<button appearance="flat-grayscale" size="xs" tuiIconButton type="button" [tuiChevron]="expand.expanded()" (click)="expand.toggle()" > Toggle </button>
+</td>
+<td tuiTd>Parent row</td>
+<td tuiTd>Active</td>
+</tr>
+</tbody>
+<tbody #expand tuiTableExpand [expanded]="false" >
+<tr>
+<td tuiTd></td>
+<td tuiTd>A long description that wraps across multiple lines.</td>
+<td tuiTd>Active</td>
+</tr>
+<tr>
+<td tuiTd></td>
+<td tuiTd>Another child row with text that wraps onto several lines.</td>
+<td tuiTd>Active</td>
+</tr>
+</tbody>
+<tbody tuiTbody>
+<tr>
+<td tuiTd></td>
+<td tuiTd>Next row</td>
+<td tuiTd>Active</td>
+</tr>
+</tbody>
+</table>
+```
+
+**TypeScript:**
+```ts
+import {Component} from '@angular/core';
+import {changeDetection} from '@demo/emulate/change-detection';
+import {encapsulation} from '@demo/emulate/encapsulation';
+import {TuiTable} from '@taiga-ui/addon-table';
+import {TuiButton} from '@taiga-ui/core';
+import {TuiChevron} from '@taiga-ui/kit';
+
+@Component({
+    imports: [TuiButton, TuiChevron, TuiTable],
+    templateUrl: './index.html',
+    styleUrl: './index.css',
+    encapsulation,
+    changeDetection,
+})
+export default class Example {}
+```
+
+**CSS:**
+```css
+table {
+    inline-size: 20rem;
+    table-layout: fixed;
+}
+
+th:first-child {
+    inline-size: 3rem;
+}
+
+th:last-child {
+    inline-size: 5rem;
+}
+
+td {
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+```
+
 Parent directive that sets the table up.
 
 Optionally used on

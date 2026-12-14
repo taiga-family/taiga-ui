@@ -581,6 +581,12 @@
         "route": "components/calendar-experimental"
     },
     {
+        "name": "EmojiPicker",
+        "export": "TuiEmojiPicker",
+        "package": "@taiga-ui/experimental",
+        "route": "components/emoji-picker"
+    },
+    {
         "name": "File",
         "export": "TuiFile",
         "package": "@taiga-ui/experimental",
@@ -600,6 +606,12 @@
         "package": "@taiga-ui/experimental",
         "description": "A component for spinning wheels or other infinitely scrollable containers, not to be confused with virtual scrolling which typically has ends.",
         "route": "components/scroll-wheel"
+    },
+    {
+        "name": "TimePicker",
+        "export": "TuiTimePicker",
+        "package": "@taiga-ui/experimental",
+        "route": "components/time-picker"
     },
     {
         "name": "Accordion",

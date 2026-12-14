@@ -25,13 +25,12 @@
 
 **Template:**
 ```html
-<p> Make right click on this icon ->
-<tui-icon #dropdown="tuiDropdown" icon="@tui.settings" tuiDropdownContext class="icon" [tuiDropdown]="content" >
-<ng-template #content>
+<p> Right click this button ->
+<button appearance="secondary" iconStart="@tui.settings" size="m" tuiDropdown tuiDropdownContext tuiIconButton type="button" class="icon" > Settings <ng-container *tuiDropdown="let close">
 <span class="text">Nothing special</span>
-<button appearance="icon" iconStart="@tui.x" size="xs" tuiIconButton type="button" class="button" (click)="dropdown.toggle(false)" > Close </button>
-</ng-template>
-</tui-icon>
+<button appearance="icon" iconStart="@tui.x" size="xs" tuiIconButton type="button" class="button" (click)="close()" > Close </button>
+</ng-container>
+</button>
 </p>
 ```
 
@@ -40,10 +39,10 @@
 import {Component} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {encapsulation} from '@demo/emulate/encapsulation';
-import {TuiButton, TuiDropdown, TuiIcon} from '@taiga-ui/core';
+import {TuiButton, TuiDropdown} from '@taiga-ui/core';
 
 @Component({
-    imports: [TuiButton, TuiDropdown, TuiIcon],
+    imports: [TuiButton, TuiDropdown],
     templateUrl: './index.html',
     styleUrl: './index.css',
     encapsulation,

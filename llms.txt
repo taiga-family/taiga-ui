@@ -83,6 +83,7 @@
 - [Dialog](https://taiga-ui.dev/components/dialog.md) — Customizable modal dialogs
 - [Drawer](https://taiga-ui.dev/components/drawer.md)
 - [Elastic Container](https://taiga-ui.dev/components/elastic-container.md) — A wrapper component that changes its height with transition, depending on the content
+- [Emoji Picker](https://taiga-ui.dev/components/emoji-picker.md)
 - [Error](https://taiga-ui.dev/components/error.md) — Component for showing arbitrary messages styled as errors, with height and fade transition, as well as displaying form validation errors from controls
 - [Expand](https://taiga-ui.dev/components/expand.md)
 - [File](https://taiga-ui.dev/components/file.md) — This component is based on Cell and therefore follows its rules on padding in horizontal mode. Reset `padding-inline` if you do not need it.
@@ -160,6 +161,7 @@
 - [Textarea](https://taiga-ui.dev/components/textarea.md) — `Textarea` uses `Textfield` to create a multi-line string input.
 - [Thumbnail Card](https://taiga-ui.dev/components/thumbnail-card.md) — Customizable credit card thumbnail
 - [Tiles](https://taiga-ui.dev/components/tiles.md) — `Tiles` is a light-weight touch-friendly tiles grid drag and drop component with no predefined styles.
+- [Time Picker](https://taiga-ui.dev/components/time-picker.md)
 - [Timeline](https://taiga-ui.dev/components/timeline.md) — An interactive timeline component for arranging events on a linear axis with no built-in styles
 - [Title](https://taiga-ui.dev/components/title.md) — A directive for title with optional subtitle
 - [Toast](https://taiga-ui.dev/components/toast.md)

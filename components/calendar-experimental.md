@@ -294,11 +294,11 @@ export default class Example {
 
 **CSS:**
 ```css
-tui-date-picker [data-type~='other']::before {
+tui-calendar [data-type~='other']::before {
     opacity: var(--tui-disabled-opacity);
 }
 
-tui-date-picker .hint {
+tui-calendar .hint {
     position: absolute;
     inset: 0;
 }
