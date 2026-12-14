@@ -32,6 +32,7 @@
                     [placeholder]="placeholder"
                     [readonly]="control.readonly"
                     [tuiDisabled]="control.disabled"
+                    [tuiTextfieldSize]="textfield.size"
                 />
             </ng-template>
         </tui-doc-demo>
@@ -128,6 +129,11 @@
             <tbody
                 #control
                 tuiDocControl
+            ></tbody>
+            <tbody
+                #textfield
+                tuiDocTextfield
+                [hiddenOptions]="['cleaner', 'rows', 'content']"
             ></tbody>
         </table>
     </ng-template>
