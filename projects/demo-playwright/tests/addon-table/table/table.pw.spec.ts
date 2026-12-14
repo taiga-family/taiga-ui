@@ -37,6 +37,35 @@ test.describe('Table', () => {
         await expect.soft(example).toHaveScreenshot('01-table-dynamic.png');
     });
 
+    test('Expandable rows use the height of wrapped table cells', async ({page}) => {
+        await tuiGoto(page, DemoRoute.Table);
+        const example = new TuiDocumentationPagePO(page).getExample(
+            '#expandable-rows-with-wrapped-text',
+        );
+
+        const expand = example.locator('tbody[tuiTableExpand]');
+        const rows = expand.locator('tr');
+        const filler = expand.locator('.t-filler');
+        const toggle = example.getByRole('button', {name: 'Toggle'});
+
+        await expect(rows.first()).toBeHidden();
+        await toggle.click();
+        await expect(rows.first()).toBeVisible();
+
+        const height = await rows.evaluateAll((elements) =>
+            elements.reduce((sum, row) => sum + row.getBoundingClientRect().height, 0),
+        );
+
+        const measured = await filler.evaluate((element) =>
+            Number.parseFloat(element.style.getPropertyValue('--t-height')),
+        );
+
+        expect(Math.abs(measured - height)).toBeLessThan(1);
+
+        await toggle.click();
+        await expect(rows.first()).toBeHidden();
+    });
+
     test('Virtual scroll sorting example', async ({page}) => {
         await tuiGoto(page, DemoRoute.Table);
         const example = new TuiDocumentationPagePO(page).getExample('#virtual-scroll');

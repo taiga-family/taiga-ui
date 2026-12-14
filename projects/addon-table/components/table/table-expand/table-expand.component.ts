@@ -75,7 +75,7 @@ export class TuiTableExpand {
 
         const el = content.nativeElement;
 
-        el.style.setProperty('display', 'block');
+        el.style.setProperty('display', 'table-row-group');
 
         const height = el.getBoundingClientRect().height;
 

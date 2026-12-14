@@ -24,5 +24,6 @@ export default class Page {
         'Controls',
         'Disabled rows',
         'Overlays from cells',
+        'Expandable rows with wrapped text',
     ];
 }
