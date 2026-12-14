@@ -16,7 +16,7 @@ import {TuiDatePicker} from './date-picker';
  */
 @Component({
     selector: 'tui-calendar-mobile',
-    // eslint-disable-next-line @taiga-ui/experience-next/short-tui-imports
+
     imports: [TuiButton, TuiCalendarHeader, TuiMonthComponent, TuiScrollWheel],
     templateUrl: './calendar-mobile.component.html',
     styleUrl: './calendar-mobile.component.less',

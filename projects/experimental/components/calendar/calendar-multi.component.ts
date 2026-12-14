@@ -35,7 +35,7 @@ import {TuiDatePicker} from './date-picker';
         TuiCalendarHeader,
         TuiCarousel,
         TuiMapperPipe,
-        // eslint-disable-next-line @taiga-ui/experience-next/short-tui-imports
+
         TuiMonthComponent,
         TuiSlides,
         WaIntersectionObservee,
