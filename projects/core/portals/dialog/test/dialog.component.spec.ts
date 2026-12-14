@@ -89,23 +89,17 @@ describe('Dialogs', () => {
     });
 
     it('ignores reentrant values while delivering the closing result', () => {
-        const content = jest.fn<string, [TuiDialogContext<number, unknown>]>(
-            () => 'Test',
-        );
-
-        const next = jest.fn((value: number) => {
-            if (value === 2) {
-                content.mock.lastCall![0].$implicit.next(3);
-            }
-        });
-
+        const next = jest.fn();
         const complete = jest.fn();
 
-        service.open<number>(content).subscribe({next, complete});
+        service.open<number>('Test').subscribe({next, complete});
 
-        const [context] = content.mock.lastCall!;
+        const context: TuiDialogContext<number> = fixture.debugElement.query(
+            By.css('tui-modal'),
+        ).componentInstance.context;
 
         context.$implicit.next(1);
+        next.mockImplementationOnce(() => context.$implicit.next(3));
         context.completeWith(2);
 
         expect(next.mock.calls).toEqual([[1], [2]]);
