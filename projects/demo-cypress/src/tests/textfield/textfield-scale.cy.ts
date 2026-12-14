@@ -5,6 +5,7 @@ import {
     ViewEncapsulation,
 } from '@angular/core';
 import {FormsModule} from '@angular/forms';
+import {TuiInputCardGroup} from '@taiga-ui/addon-commerce';
 import {TuiDay} from '@taiga-ui/cdk';
 import {TuiIcon, TuiInput, TuiRoot, TuiTextfield} from '@taiga-ui/core';
 import {
@@ -28,6 +29,7 @@ import {of} from 'rxjs';
         TuiChevron,
         TuiIcon,
         TuiInput,
+        TuiInputCardGroup,
         TuiInputChip,
         TuiInputDate,
         TuiInputNumber,

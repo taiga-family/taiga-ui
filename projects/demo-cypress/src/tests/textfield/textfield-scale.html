@@ -179,5 +179,19 @@
                 <mark>{{ text }}</mark>
             </ng-template>
         </tui-textfield>
+        @if (size() === 'm') {
+            <tui-input-card-group
+                ngModel
+                [compact]="true"
+            />
+            <tui-input-card-group
+                [compact]="true"
+                [ngModel]="{card: '52130000'}"
+            />
+            <tui-input-card-group
+                [compact]="true"
+                [ngModel]="{card: '5213000040395834', expire: '02/38', cvc: '123'}"
+            />
+        }
     </div>
 </tui-root>
