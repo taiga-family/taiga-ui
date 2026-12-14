@@ -98,10 +98,11 @@ export class TuiRoot {
             return;
         }
 
-        this.doc.documentElement.setAttribute(
-            'data-tui-theme',
-            inject(TUI_THEME).toLowerCase(),
-        );
+        const theme = inject(TUI_THEME);
+
+        if (theme) {
+            this.doc.documentElement.setAttribute('data-tui-theme', theme.toLowerCase());
+        }
 
         if (!this.nativeScrollbar) {
             this.doc.defaultView?.document.documentElement.classList.add(
