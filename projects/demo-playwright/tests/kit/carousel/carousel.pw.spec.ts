@@ -19,6 +19,45 @@ test.describe('Carousel', () => {
         await expect.soft(example).toHaveScreenshot('01-carousel-prev.png');
     });
 
+    test('keeps carousel and page scrolling on separate axes', async ({
+        browserName,
+        page,
+    }) => {
+        test.skip(browserName !== 'chromium', 'Chromium scroll snap regression check');
+        await tuiGoto(page, DemoRoute.Carousel);
+
+        const example = new TuiDocumentationPagePO(page).getExample('#basic');
+        const carousel = example.locator('tui-carousel');
+        const previous = example.getByRole('button', {name: 'Previous'});
+        const readPageScroll = async (): Promise<number> =>
+            page.evaluate(() => window.scrollY);
+
+        const readSlideScroll = async (): Promise<number> =>
+            carousel.evaluate(({scrollLeft}) => scrollLeft);
+
+        await carousel.hover();
+        await expect(previous).toBeDisabled();
+
+        const initialPageScroll = await readPageScroll();
+        const slideWidth = await carousel.evaluate(({clientWidth}) => clientWidth);
+
+        expect(slideWidth).toBeGreaterThan(0);
+        await page.mouse.wheel(slideWidth, 0);
+
+        await expect(previous).toBeEnabled();
+        await expect(carousel.getByText('1', {exact: true})).toBeInViewport({
+            ratio: 0.95,
+        });
+        expect(await readPageScroll()).toBe(initialPageScroll);
+
+        const slideScroll = await readSlideScroll();
+
+        await page.mouse.wheel(0, 100);
+
+        await expect.poll(readPageScroll).toBeGreaterThan(initialPageScroll);
+        expect(await readSlideScroll()).toBe(slideScroll);
+    });
+
     [
         {parent: 'ltr', local: 'rtl'},
         {parent: 'rtl', local: 'ltr'},
