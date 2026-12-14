@@ -30,5 +30,6 @@ export default class Example {
         'Disabled state',
         'Stretch',
         'Responsive',
+        'Mobile size',
     ];
 }
