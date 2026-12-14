@@ -3,6 +3,37 @@
 All notable changes to this project will be documented in this file. See
 [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.37.0](https://github.com/taiga-family/taiga-ui/compare/v5.36.0...v5.37.0) (2026-12-14)
+
+### 🐞 Bug Fixes
+
+- **addon-table:** measure expandable rows in table layout
+  ([#15602](https://github.com/taiga-family/taiga-ui/issues/15602))
+  ([61df6fa](https://github.com/taiga-family/taiga-ui/commit/61df6faed0a91c5f2212f77dbadf54002b99148c))
+- **cdk:** `tuiValue` tracks `valueAsNumber` and `valueAsDate` assignments
+  ([#15582](https://github.com/taiga-family/taiga-ui/issues/15582))
+  ([b3a2216](https://github.com/taiga-family/taiga-ui/commit/b3a221617a818d55ab56dec0e555a3be47c1e1ab))
+- **core:** ignore validator events before error field initialization
+  ([#15590](https://github.com/taiga-family/taiga-ui/issues/15590))
+  ([269bd93](https://github.com/taiga-family/taiga-ui/commit/269bd93b4f8468a958a02c2f937c8236d834e83c))
+- **core:** preserve line breaks in notification alert ([#15592](https://github.com/taiga-family/taiga-ui/issues/15592))
+  ([1cad762](https://github.com/taiga-family/taiga-ui/commit/1cad7625ebca4a396ca5b5615e6a05edd844cf30))
+- **experimental:** `Calendar` make chevrons larger on mobile
+  ([#15599](https://github.com/taiga-family/taiga-ui/issues/15599))
+  ([8ed6289](https://github.com/taiga-family/taiga-ui/commit/8ed6289bb49ea265181428181392dc3429e642f1))
+- **kit:** hide redundant InputColor swatch from assistive technology
+  ([#15588](https://github.com/taiga-family/taiga-ui/issues/15588))
+  ([5685988](https://github.com/taiga-family/taiga-ui/commit/5685988dd14a247148e06e2560402e39eee96470))
+
+### 🚀 Features
+
+- **experimental:** `DataGrid` add keyboard navigation ([#15596](https://github.com/taiga-family/taiga-ui/issues/15596))
+  ([e369dd5](https://github.com/taiga-family/taiga-ui/commit/e369dd56a091f68fce9024889c2a3a35bc6ea256))
+- **experimental:** `EmojiPicker` add new component ([#15578](https://github.com/taiga-family/taiga-ui/issues/15578))
+  ([314fd5f](https://github.com/taiga-family/taiga-ui/commit/314fd5f74137be710e505cb4e19be39d15745b24))
+- **experimental:** `TimePicker` add new component ([#15593](https://github.com/taiga-family/taiga-ui/issues/15593))
+  ([c20410c](https://github.com/taiga-family/taiga-ui/commit/c20410c5991dd97b823d9be05b21ae3d7ef33684))
+
 ## [5.36.0](https://github.com/taiga-family/taiga-ui/compare/v5.35.0...v5.36.0) (2026-12-07)
 
 ### 🚀 Features
