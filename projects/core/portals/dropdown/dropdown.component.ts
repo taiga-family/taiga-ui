@@ -6,6 +6,7 @@ import {
     InjectionToken,
     type Type,
 } from '@angular/core';
+import {WA_INTERSECTION_ROOT} from '@ng-web-apis/intersection-observer';
 import {TuiActiveZone} from '@taiga-ui/cdk/directives/active-zone';
 import {TuiAnimated} from '@taiga-ui/cdk/directives/animated';
 import {
@@ -53,6 +54,7 @@ export const TUI_DROPDOWN_COMPONENT = new InjectionToken<Type<any>>(
     // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
     changeDetection: ChangeDetectionStrategy.Default,
     providers: [
+        {provide: WA_INTERSECTION_ROOT, useExisting: TUI_SCROLL_REF},
         {
             provide: TUI_SCROLL_REF,
             useFactory: () => inject(TuiDropdownComponent).browserScrollRef,

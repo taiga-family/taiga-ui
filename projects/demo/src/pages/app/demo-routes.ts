@@ -68,6 +68,7 @@ export const DemoRoute = {
     DataListWrapper: '/components/data-list-wrapper',
     Dialog: '/components/dialog',
     Drawer: '/components/drawer',
+    EmojiPicker: '/components/emoji-picker',
     Error: '/components/error',
     Expand: '/components/expand',
     ElasticContainer: '/components/elastic-container',

@@ -10,6 +10,18 @@ import {TUI_HEBREW_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_HEBREW_LANGUAGE: TuiLanguage = {
     name: 'hebrew',
+    emojiGroups: [
+        'סמיילים ורגשות',
+        'אנשים וגוף',
+        'רכיבים',
+        'חיות וטבע',
+        'אוכל ושתייה',
+        'טיולים ומקומות',
+        'פעילויות',
+        'חפצים',
+        'סמלים',
+        'דגלים',
+    ],
     ...TUI_HEBREW_LANGUAGE_CORE,
     ...TUI_HEBREW_LANGUAGE_KIT,
     ...TUI_HEBREW_LANGUAGE_ADDON_TABLE,

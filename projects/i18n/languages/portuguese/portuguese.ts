@@ -10,6 +10,18 @@ import {TUI_PORTUGUESE_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_PORTUGUESE_LANGUAGE: TuiLanguage = {
     name: 'portuguese',
+    emojiGroups: [
+        'Smileys e emoções',
+        'Pessoas e corpo',
+        'Componentes',
+        'Animais e natureza',
+        'Comida e bebida',
+        'Viagens e lugares',
+        'Atividades',
+        'Objetos',
+        'Símbolos',
+        'Bandeiras',
+    ],
     ...TUI_PORTUGUESE_LANGUAGE_CORE,
     ...TUI_PORTUGUESE_LANGUAGE_KIT,
     ...TUI_PORTUGUESE_LANGUAGE_ADDON_TABLE,

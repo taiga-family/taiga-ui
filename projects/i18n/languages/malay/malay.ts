@@ -10,6 +10,18 @@ import {TUI_MALAY_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_MALAY_LANGUAGE: TuiLanguage = {
     name: 'malay',
+    emojiGroups: [
+        'Senyuman & emosi',
+        'Orang & badan',
+        'Komponen',
+        'Haiwan & alam semula jadi',
+        'Makanan & minuman',
+        'Perjalanan & tempat',
+        'Aktiviti',
+        'Objek',
+        'Simbol',
+        'Bendera',
+    ],
     ...TUI_MALAY_LANGUAGE_CORE,
     ...TUI_MALAY_LANGUAGE_KIT,
     ...TUI_MALAY_LANGUAGE_ADDON_TABLE,

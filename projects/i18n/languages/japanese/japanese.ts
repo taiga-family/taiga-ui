@@ -10,6 +10,18 @@ import {TUI_JAPANESE_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_JAPANESE_LANGUAGE: TuiLanguage = {
     name: 'japanese',
+    emojiGroups: [
+        'スマイリーと感情',
+        '人と体',
+        'コンポーネント',
+        '動物と自然',
+        '飲み物・食べ物',
+        '旅行・場所',
+        'アクティビティ',
+        '物',
+        '記号',
+        '旗',
+    ],
     ...TUI_JAPANESE_LANGUAGE_CORE,
     ...TUI_JAPANESE_LANGUAGE_KIT,
     ...TUI_JAPANESE_LANGUAGE_ADDON_TABLE,

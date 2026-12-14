@@ -1,13 +1,17 @@
 <p>
-    Make right click on this icon ->
-    <tui-icon
-        #dropdown="tuiDropdown"
-        icon="@tui.settings"
+    Right click this button ->
+    <button
+        appearance="secondary"
+        iconStart="@tui.settings"
+        size="m"
+        tuiDropdown
         tuiDropdownContext
+        tuiIconButton
+        type="button"
         class="icon"
-        [tuiDropdown]="content"
     >
-        <ng-template #content>
+        Settings
+        <ng-container *tuiDropdown="let close">
             <span class="text">Nothing special</span>
             <button
                 appearance="icon"
@@ -16,10 +20,10 @@
                 tuiIconButton
                 type="button"
                 class="button"
-                (click)="dropdown.toggle(false)"
+                (click)="close()"
             >
                 Close
             </button>
-        </ng-template>
-    </tui-icon>
+        </ng-container>
+    </button>
 </p>

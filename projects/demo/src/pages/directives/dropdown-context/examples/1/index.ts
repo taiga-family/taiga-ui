@@ -1,10 +1,10 @@
 import {Component} from '@angular/core';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {encapsulation} from '@demo/emulate/encapsulation';
-import {TuiButton, TuiDropdown, TuiIcon} from '@taiga-ui/core';
+import {TuiButton, TuiDropdown} from '@taiga-ui/core';
 
 @Component({
-    imports: [TuiButton, TuiDropdown, TuiIcon],
+    imports: [TuiButton, TuiDropdown],
     templateUrl: './index.html',
     styleUrl: './index.css',
     encapsulation,
