@@ -26,13 +26,31 @@ test.describe('FluidTypography', () => {
 
         const fitted = await renderedSize();
 
-        expect(fitted).toBeLessThan(20);
-        await field.evaluate((element) =>
-            element.style.setProperty('--t-input-scale', '0.875'),
-        );
-        await expect(input).toHaveCSS('scale', '0.875');
+        expect(fitted).toBeLessThan(16);
+
+        // Exercise the production iOS rules without duplicating the scale calculation.
+        await page.evaluate(() => {
+            for (const style of document.querySelectorAll('style')) {
+                for (const rule of Array.from(style.sheet?.cssRules ?? [])) {
+                    if (
+                        rule instanceof CSSSupportsRule &&
+                        rule.cssText.includes('--t-input-scale')
+                    ) {
+                        for (const child of Array.from(rule.cssRules)) {
+                            style.sheet?.insertRule(
+                                child.cssText,
+                                style.sheet.cssRules.length,
+                            );
+                        }
+                    }
+                }
+            }
+        });
+
+        await expect(input).toHaveCSS('font-size', '16px');
         await expect.poll(renderedSize).toBeCloseTo(fitted);
         await input.fill('123');
+        await expect(input).toHaveCSS('scale', '1');
         await expect.poll(renderedSize).toBeCloseTo(20);
     });
 

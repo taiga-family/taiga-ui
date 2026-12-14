@@ -23,7 +23,10 @@ const STEP = 1 / 16;
             useValue: {characterData: true, subtree: true},
         },
     ],
-    host: {tuiFluidTypography: ''},
+    host: {
+        style: 'font-size: calc(var(--t-font-size) / var(--t-input-scale, 1))',
+        tuiFluidTypography: '',
+    },
 })
 export class TuiFluidTypography {
     private readonly el = tuiInjectElement();
@@ -45,7 +48,10 @@ export class TuiFluidTypography {
             const max = Number(this.tuiFluidTypography()[1] || this.options.max);
 
             for (let i = max; i >= min; i -= STEP) {
-                this.el.style.fontSize = `calc((${i}rem + var(--tui-font-offset)) / var(--t-input-scale, 1))`;
+                this.el.style.setProperty(
+                    '--t-font-size',
+                    `calc(${i}rem + var(--tui-font-offset))`,
+                );
 
                 if (this.el.scrollWidth <= this.el.clientWidth) {
                     break;
