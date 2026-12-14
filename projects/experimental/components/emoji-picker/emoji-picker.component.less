@@ -22,11 +22,6 @@
     inset-block-start: inherit;
     scroll-margin-block-start: inherit;
     background: inherit;
-    background-image:
-        linear-gradient(rgb(255, 0, 0) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(255, 0, 0) 1px, transparent 1px);
-    background-size: 2rem 2rem;
-    background-position: left bottom;
     flex-wrap: wrap;
     min-inline-size: 0;
     padding: 0;
@@ -36,9 +31,10 @@
     &[data-placeholder]::after {
         content: attr(data-placeholder);
         inline-size: 100%;
+        min-inline-size: 0;
         font: 1rem/2rem monospace;
         letter-spacing: calc(2rem - 1ch);
-        word-break: break-all;
+        overflow-wrap: break-word;
     }
 }
 
@@ -53,7 +49,6 @@
     padding: 0.5rem 0.375rem;
     box-sizing: border-box;
     background: inherit;
-    background-image: none;
     unicode-bidi: plaintext;
 
     &::first-letter {

@@ -7,7 +7,7 @@
         dir="ltr"
         tuiDataGrid
         class="t-group"
-        [attr.data-placeholder]="placeholder ? '.'.repeat(items.length) : null"
+        [attr.data-placeholder]="placeholder ? '\u00a0'.repeat(items.length) : null"
         (waIntersectionObservee)="onIntersection(group, !!$event[0]?.isIntersecting)"
     >
         @if (items.length) {
