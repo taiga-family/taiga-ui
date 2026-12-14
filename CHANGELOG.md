@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file. See
 [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.113.0](https://github.com/taiga-family/taiga-ui/compare/v4.112.0...v4.113.0) (2026-12-14)
+
+### 🚀 Features
+
+- **core:** `Root` allow opting out of `data-tui-theme` on `<html>`
+  ([#15583](https://github.com/taiga-family/taiga-ui/issues/15583))
+  ([869dd32](https://github.com/taiga-family/taiga-ui/commit/869dd3201f5c0bed9391110aa250404f30626e20))
+
 ## [4.112.0](https://github.com/taiga-family/taiga-ui/compare/v4.111.0...v4.112.0) (2026-12-07)
 
 ### 🐞 Bug Fixes
