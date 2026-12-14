@@ -30,7 +30,7 @@ test.describe('FluidTypography', () => {
 
         // Exercise the production iOS rules without duplicating the scale calculation.
         await page.evaluate(() => {
-            for (const style of document.querySelectorAll('style')) {
+            for (const style of Array.from(document.querySelectorAll('style'))) {
                 for (const rule of Array.from(style.sheet?.cssRules ?? [])) {
                     if (
                         rule instanceof CSSSupportsRule &&
