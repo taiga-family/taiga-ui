@@ -66,7 +66,7 @@ describe('EmojiPicker', () => {
         expect(fixture.debugElement.queryAll(By.css('button'))).toHaveLength(8);
         intersect(0, false);
         expect(group.getAttribute('data-placeholder')).toBe(
-            '\u00a0'.repeat(first.length),
+            '\u00A0'.repeat(first.length),
         );
         expect(fixture.componentInstance.visible().get('First')).toBe(false);
         expect(visible.get('First')).toBe(true);
