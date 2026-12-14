@@ -93,6 +93,6 @@ tui-textfield:where(*&) {
 
 [tuiInputNumber]._with-buttons:where(*&),
 [tuiInputNumber]._with-buttons ~ .t-template {
-    inline-size: calc(100% - var(--t-input-number-offset-end));
+    inline-size: calc((100% - var(--t-input-number-offset-end)) / var(--t-scale));
     margin-inline-end: var(--t-input-number-offset-end);
 }

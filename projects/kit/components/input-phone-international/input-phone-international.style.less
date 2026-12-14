@@ -8,7 +8,7 @@ tui-input-phone-international-content:where(*&) {
 [tuiInputPhoneInternational][tuiInputPhoneInternational]:where(*&) {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
-    inline-size: calc(100% - var(--t-offset));
+    inline-size: calc((100% - var(--t-offset)) / var(--t-scale));
 
     & + [tuiLabel][tuiLabel] {
         padding-inline-start: var(--t-offset);

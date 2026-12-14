@@ -21,6 +21,8 @@
 }
 
 :host {
+    .textfield-scale();
+
     --t-height: var(--tui-height-l);
     --t-padding: var(--tui-padding-l);
     --t-label: -0.7rem;
@@ -211,16 +213,22 @@
 }
 
 .t-input {
-    .fullsize();
-
+    position: absolute;
     z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: calc(100% / var(--t-scale));
+    block-size: calc(100% / var(--t-scale));
     border: 0;
     margin: 0;
-    padding: calc(var(--t-height) / 3) var(--t-padding) 0;
+    padding: calc(var(--t-height) / 3 / var(--t-scale)) calc(var(--t-padding) / var(--t-scale)) 0;
     outline: none;
     background: transparent;
     box-sizing: border-box;
     font: inherit;
+    font-size: calc(100% / var(--t-scale));
+    transform-origin: left top;
+    scale: var(--t-scale);
     color: var(--tui-text-primary);
     direction: ltr;
 
