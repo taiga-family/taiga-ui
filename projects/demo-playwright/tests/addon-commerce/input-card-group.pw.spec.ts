@@ -87,10 +87,17 @@ test.describe('InputCardGroup', () => {
             await expect.soft(form).toHaveScreenshot('18-small-size-empty.png');
 
             await numberTextfield.pressSequentially('5213000040395834');
-            await cardholder.fill('Alex Taylor');
-
+            await expect(expiryTextfield).toBeFocused();
             await expect(expiryTextfield).toHaveAccessibleName('Valid through');
+
+            await expiryTextfield.pressSequentially('0238');
+            await expect(cvcTextfield).toBeFocused();
             await expect(cvcTextfield).toHaveAccessibleName('CVC/CVV');
+
+            await cvcTextfield.pressSequentially('123');
+            await cvcTextfield.press('Tab');
+            await expect(cardholder).toBeFocused();
+            await cardholder.fill('Alex Taylor');
             await expect.soft(form).toHaveScreenshot('19-small-size-collapsed.png');
         });
 
