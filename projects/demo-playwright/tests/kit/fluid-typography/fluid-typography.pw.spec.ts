@@ -4,6 +4,38 @@ import {expect, test} from '@playwright/test';
 import {TUI_INPUT_LOCATORS} from '@taiga-ui/testing/locators';
 
 test.describe('FluidTypography', () => {
+    test('textfield scaling preserves the fitted font size', async ({page}) => {
+        await tuiGoto(page, DemoRoute.FluidTypography);
+
+        const example = new TuiDocumentationPagePO(page).getExample('#textfield');
+        const field = example.locator('tui-textfield');
+        const input = field.locator('input[tuiFluidTypography]');
+
+        await field.evaluate((element) => element.style.setProperty('width', '240px'));
+
+        const renderedSize = async (): Promise<number> =>
+            input.evaluate((element) => {
+                const {fontSize, scale} = getComputedStyle(element);
+
+                return Number.parseFloat(fontSize) * Number(scale);
+            });
+
+        await input.fill('123');
+        await expect.poll(renderedSize).toBeCloseTo(20);
+        await input.fill('123456789012345678901234');
+
+        const fitted = await renderedSize();
+
+        expect(fitted).toBeLessThan(20);
+        await field.evaluate((element) =>
+            element.style.setProperty('--t-input-scale', '0.875'),
+        );
+        await expect(input).toHaveCSS('scale', '0.875');
+        await expect.poll(renderedSize).toBeCloseTo(fitted);
+        await input.fill('123');
+        await expect.poll(renderedSize).toBeCloseTo(20);
+    });
+
     test('Textfield with long value shrinks font size', async ({page}) => {
         await tuiGoto(page, DemoRoute.FluidTypography);
 

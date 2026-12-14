@@ -187,7 +187,7 @@ tui-textfield:where(*&) {
         & > .t-template,
         .t-filler,
         [tuiInput] {
-            padding-block-start: calc(var(--t-height) / 3 / var(--t-scale));
+            padding-block-start: calc(var(--t-height) / 3 / var(--t-input-scale));
             padding-block-end: 0;
         }
 
@@ -208,8 +208,8 @@ tui-textfield:where(*&) {
         position: absolute;
         inset-block-end: 0;
         inset-inline: auto 0;
-        inline-size: calc(100% / var(--t-scale));
-        block-size: calc(var(--t-height) / var(--t-scale));
+        inline-size: calc(100% / var(--t-input-scale));
+        block-size: calc(var(--t-height) / var(--t-input-scale));
         appearance: none;
         background: none;
         font: inherit;
@@ -219,8 +219,8 @@ tui-textfield:where(*&) {
         box-sizing: border-box;
         border-radius: inherit;
         border-width: 0;
-        padding-inline-start: calc((var(--t-start) + var(--t-padding)) / var(--t-scale));
-        padding-inline-end: calc(var(--t-space-end) / var(--t-scale));
+        padding-inline-start: calc((var(--t-start) + var(--t-padding)) / var(--t-input-scale));
+        padding-inline-end: calc(var(--t-space-end) / var(--t-input-scale));
         white-space: nowrap;
         overflow: hidden;
 
@@ -246,9 +246,9 @@ tui-textfield:where(*&) {
     [tuiInput],
     .t-filler {
         padding-block: 0;
-        font-size: calc(100% / var(--t-scale));
+        font-size: calc(100% / var(--t-input-scale));
         transform-origin: var(--tui-inline-end) bottom;
-        scale: var(--t-scale);
+        scale: var(--t-input-scale);
     }
 
     [tuiInput]::-webkit-caps-lock-indicator {
@@ -256,7 +256,7 @@ tui-textfield:where(*&) {
     }
 
     & > .t-template {
-        --t-scale: 1;
+        --t-input-scale: 1;
 
         padding-inline-end: 0;
         border-inline-end: var(--t-space-end) solid transparent;
@@ -361,6 +361,10 @@ tui-textfield:where(*&) {
 
     [tuiFluidTypography] {
         font-weight: bold;
+
+        &:not([tuiInput]) {
+            --t-input-scale: 1;
+        }
     }
 
     [tuiSelectLike]:not(:read-only) {

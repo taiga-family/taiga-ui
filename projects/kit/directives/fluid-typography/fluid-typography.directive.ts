@@ -45,7 +45,7 @@ export class TuiFluidTypography {
             const max = Number(this.tuiFluidTypography()[1] || this.options.max);
 
             for (let i = max; i >= min; i -= STEP) {
-                this.el.style.fontSize = `calc(${i}rem + var(--tui-font-offset))`;
+                this.el.style.fontSize = `calc((${i}rem + var(--tui-font-offset)) / var(--t-input-scale, 1))`;
 
                 if (this.el.scrollWidth <= this.el.clientWidth) {
                     break;

@@ -96,7 +96,7 @@ test.describe('InputCardGroup', () => {
             const initial = await bounds();
 
             await group.evaluate((element) =>
-                element.style.setProperty('--t-scale', '0.875'),
+                element.style.setProperty('--t-input-scale', '0.875'),
             );
 
             for (const input of await inputs.all()) {
