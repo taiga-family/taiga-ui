@@ -42,12 +42,12 @@ test.describe('Carousel', () => {
         const slideWidth = await carousel.evaluate(({clientWidth}) => clientWidth);
 
         expect(slideWidth).toBeGreaterThan(0);
-        await page.mouse.wheel(slideWidth, 0);
+        await page.mouse.wheel(Math.round(slideWidth * 0.7), 0);
 
+        await expect
+            .poll(readSlideScroll, {message: 'Carousel should snap to the next slide'})
+            .toBeCloseTo(slideWidth, 0);
         await expect(previous).toBeEnabled();
-        await expect(carousel.getByText('1', {exact: true})).toBeInViewport({
-            ratio: 0.95,
-        });
         expect(await readPageScroll()).toBe(initialPageScroll);
 
         const slideScroll = await readSlideScroll();
