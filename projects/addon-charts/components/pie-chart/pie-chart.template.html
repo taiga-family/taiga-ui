@@ -25,11 +25,11 @@
     <g
         tuiHintPointer
         [style.mask]="mask"
-        [tuiHint]="activeItemIndex() >= 0 ? hintContent : ''"
+        [tuiHint]="focusedItemIndex() < 0 && activeItemIndex() >= 0 ? hintContent : ''"
         [tuiHintAppearance]="hintAppearance"
         [tuiHintContext]="{$implicit: activeItemIndex()}"
         [tuiHintDirection]="hintOptions?.direction() ?? 'top-end'"
-        (mouseleave)="activeItemIndex.set(-1)"
+        (mouseleave)="onHover(-1)"
     >
         <circle
             cx="0"
@@ -55,9 +55,9 @@
                 [tuiHintDirection]="hintOptions?.direction() ?? 'top-end'"
                 [tuiHintManual]="false"
                 [tuiPieChart]="segments()[$index] || [0, 0]"
-                (blur)="activeItemIndex.set(-1)"
-                (focus)="activeItemIndex.set($index)"
-                (mouseover)="activeItemIndex.set($index)"
+                (blur)="onFocus(-1)"
+                (focus)="onFocus($index)"
+                (mouseover)="onHover($index)"
             />
         }
     </g>

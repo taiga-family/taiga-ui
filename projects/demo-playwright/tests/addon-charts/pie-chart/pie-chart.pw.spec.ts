@@ -47,12 +47,35 @@ test.describe('PieChart', () => {
         await expect(second).toHaveAttribute('aria-label', '12367');
         await expect(second).not.toHaveCSS('transform', 'none');
         await expect(second).toHaveCSS('outline-style', 'solid');
-        await expect(page.locator(TUI_HINT_LOCATORS.HOST)).toHaveCount(1);
+        const hint = page.locator(TUI_HINT_LOCATORS.HOST);
+
+        await expect(hint).toHaveCount(1);
+        await expect(hint).toContainText('Cafe');
+
+        await first.hover();
+
+        await expect(first).toHaveCSS('transform', 'none');
+        await expect(second).not.toHaveCSS('transform', 'none');
+        await expect(hint).toHaveCount(1);
+        await expect(hint).toContainText('Cafe');
+
+        await page.mouse.move(0, 0);
+
+        await expect(second).toBeFocused();
+        await expect(second).not.toHaveCSS('transform', 'none');
+        await expect(hint).toHaveCount(1);
+        await expect(hint).toContainText('Cafe');
 
         await second.blur();
 
         await expect(second).toHaveCSS('transform', 'none');
-        await expect(page.locator(TUI_HINT_LOCATORS.HOST)).toHaveCount(0);
+        await expect(hint).toHaveCount(0);
+
+        await first.hover();
+
+        await expect(first).not.toHaveCSS('transform', 'none');
+        await expect(hint).toHaveCount(1);
+        await expect(hint).toContainText('Food');
     });
 
     test.describe('respects [tuiHintDirection]', () => {
