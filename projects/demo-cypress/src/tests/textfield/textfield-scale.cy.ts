@@ -51,22 +51,23 @@ export class TextfieldScaleFixture {
     protected readonly notes =
         'First line\nWrap this longer sentence around the trailing icon.\nThird line\nFourth line\nLast line';
 
-    public readonly size = input.required<'m' | 's'>();
+    public readonly size = input.required<'l' | 'm' | 's'>();
+    public readonly tags = input.required<string[]>();
 }
 
 describe('Textfield scaling', () => {
     beforeEach(() => cy.viewport(1000, 760));
 
-    for (const size of ['s', 'm'] as const) {
+    for (const size of ['s', 'm', 'l'] as const) {
         for (const dir of ['ltr', 'rtl']) {
-            it(`renders ${size} fields in ${dir}`, () => {
-                const value = 'draft';
-
+            const value = 'draft';
+            const mountGallery = (tags: string[]): void => {
                 cy.document().then((doc) => doc.documentElement.setAttribute('dir', dir));
-                cy.mount(TextfieldScaleFixture, {componentProperties: {size}});
-                cy.get(
-                    `.t-scale-gallery tui-textfield:not([data-size="${size}"])`,
-                ).should('not.exist');
+                cy.mount(TextfieldScaleFixture, {componentProperties: {size, tags}});
+            };
+
+            it(`renders focused ${size} tags in ${dir}`, () => {
+                mountGallery(['Core', 'Kit']);
                 cy.get('[data-cy="tags"] input[tuiInputChip]').type(value);
                 cy.get('[data-cy="tags"] .t-filler').should(
                     'have.value',
@@ -75,6 +76,15 @@ describe('Textfield scaling', () => {
                 cy.get('[data-cy="tags"]').compareSnapshot(
                     `textfield-tags-${size}-${dir}`,
                 );
+                cy.get('[data-cy="code"]').focus();
+                cy.get('[data-cy="tags"] tui-input-chip').should('contain.text', value);
+            });
+
+            it(`renders ${size} fields in ${dir}`, () => {
+                mountGallery(['Core', 'Kit', value]);
+                cy.get(
+                    `.t-scale-gallery tui-textfield:not([data-size="${size}"])`,
+                ).should('not.exist');
                 cy.get('[data-cy="code"]').focus();
                 cy.get('[data-cy="code"]')
                     .siblings('.t-filler')

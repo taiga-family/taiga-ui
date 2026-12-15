@@ -23,7 +23,7 @@
             filler="00000000"
             iconStart="@tui.hash"
         >
-            @if (size() === 'm') {
+            @if (size() !== 's') {
                 <label tuiLabel>Reference</label>
             }
             <input
@@ -118,7 +118,7 @@
         >
             <input
                 tuiInputChip
-                [ngModel]="['Core', 'Kit']"
+                [ngModel]="tags()"
             />
             <tui-input-chip *tuiItem />
         </tui-textfield>
@@ -134,7 +134,7 @@
             <tui-input-chip *tuiItem />
         </tui-textfield>
         <tui-textfield multi>
-            @if (size() === 'm') {
+            @if (size() !== 's') {
                 <label tuiLabel>Reviewers</label>
             }
             <input
@@ -155,7 +155,7 @@
             ></textarea>
         </tui-textfield>
         <tui-textfield iconStart="@tui.pencil">
-            @if (size() === 'm') {
+            @if (size() !== 's') {
                 <label tuiLabel>Delivery instructions</label>
             }
             <textarea
