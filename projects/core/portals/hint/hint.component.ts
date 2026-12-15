@@ -10,6 +10,7 @@ import {TuiAnimated} from '@taiga-ui/cdk/directives/animated';
 import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
 import {TuiRectAccessor} from '@taiga-ui/core/classes';
 import {tuiButtonOptionsProvider} from '@taiga-ui/core/components/button';
+import {TuiShrinkWrap} from '@taiga-ui/core/components/shrink-wrap';
 import {TuiAppearance, tuiAppearance} from '@taiga-ui/core/directives/appearance';
 import {tuiIsObscured} from '@taiga-ui/core/utils/miscellaneous';
 import {PolymorpheusOutlet} from '@taiga-ui/polymorpheus';
@@ -21,13 +22,17 @@ import {TuiHintPointer} from './hint-pointer.directive';
 
 @Component({
     selector: 'tui-hint',
-    imports: [PolymorpheusOutlet],
+    imports: [PolymorpheusOutlet, TuiShrinkWrap],
     template: `
-        <ng-content />
-        <span
-            *polymorpheusOutlet="content() as text; context: hint.context()"
-            [innerHTML]="text"
-        ></span>
+        <div tuiShrinkWrap="var(--t-hint-content-max-inline-size)">
+            <tui-shrink-wrap>
+                <ng-content />
+                <span
+                    *polymorpheusOutlet="content() as text; context: hint.context()"
+                    [innerHTML]="text"
+                ></span>
+            </tui-shrink-wrap>
+        </div>
     `,
     styleUrl: './hint.style.less',
     changeDetection: ChangeDetectionStrategy.OnPush,
