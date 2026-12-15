@@ -3,21 +3,6 @@
         <tui-calendar-header [mode]="mode()" />
     }
 
-    @let list = month().year + (carousel()?.index() || 0) * 12 - 6 | tuiMapper: getItems;
-    <button
-        appearance=""
-        tuiLink
-        type="button"
-        class="t-button"
-        [class.t-button_year]="view() === 'year'"
-        [tabIndex]="view() === 'day' ? -1 : 0"
-        [textContent]="view() === 'year' ? `${list[0]}-${list[list.length - 1]}` : button()"
-        [tuiChevron]="false"
-        (click)="view.set(view() === 'day' ? 'month' : 'year')"
-        (keydown.arrowLeft.prevent)="prev.matches(rtl) ? next.click() : prev.click()"
-        (keydown.arrowRight.prevent)="prev.matches(rtl) ? prev.click() : next.click()"
-        (pointerdown.zoneless.prevent)="(0)"
-    ></button>
     <button
         #prev
         tabindex="-1"
@@ -31,6 +16,23 @@
     >
         {{ texts()[0] }}
     </button>
+    @for (item of headers(); track $index) {
+        <button
+            appearance=""
+            tuiLink
+            type="button"
+            class="t-button"
+            [class.t-button_year]="view() === 'year'"
+            [disabled]="multi() && disabledMonth()(item)"
+            [tabIndex]="view() === 'day' ? -1 : 0"
+            [textContent]="view() === 'day' ? `${i18n()[item.month]} ${item.formattedYear}` : title()"
+            [tuiChevron]="false"
+            (click)="onHeader(item, $index)"
+            (keydown.arrowLeft.prevent)="prev.matches(rtl) ? next.click() : prev.click()"
+            (keydown.arrowRight.prevent)="prev.matches(rtl) ? prev.click() : next.click()"
+            (pointerdown.zoneless.prevent)="(0)"
+        ></button>
+    }
     <button
         #next
         tabindex="-1"
@@ -49,25 +51,58 @@
     <section tuiSlides>
         @switch (view()) {
             @case ('day') {
-                <tui-carousel
-                    [index]="index()"
-                    [max]="max().year * 12 + max().month"
-                    [min]="min().year * 12 + min().month"
-                    (indexChange)="month.set(getMonth($event))"
-                >
-                    <tui-month
-                        *tuiItem="let current"
-                        class="t-calendar"
-                        [content]="contentDay()"
-                        [dayType]="dayType()"
-                        [disabledItemHandler]="disabledDay()"
-                        [month]="current | tuiMapper: getMonth"
-                        [showAdjacent]="showAdjacent()"
-                        [showWeek]="showWeek()"
-                        [value]="value()"
-                        (pick)="onDay($event)"
-                    />
-                </tui-carousel>
+                @if (!multi()) {
+                    <tui-carousel
+                        [index]="index()"
+                        [max]="max().year * 12 + max().month"
+                        [min]="min().year * 12 + min().month"
+                        (indexChange)="month.set(getMonth($event))"
+                    >
+                        <tui-month
+                            *tuiItem="let current"
+                            class="t-calendar"
+                            [content]="contentDay()"
+                            [dayType]="dayType()"
+                            [disabledItemHandler]="disabledDay()"
+                            [month]="current | tuiMapper: getMonth"
+                            [showAdjacent]="showAdjacent()"
+                            [showWeek]="showWeek()"
+                            [value]="value()"
+                            (pick)="onDay($event)"
+                            (waIntersectionObservee)="$event[0]?.isIntersecting && onSlide(current)"
+                        />
+                    </tui-carousel>
+                } @else {
+                    <tui-carousel
+                        class="t-months"
+                        [index]="getIndex(month())"
+                        [max]="getIndex(max())"
+                        [min]="0"
+                        [style.max-block-size.px]="size()"
+                        (indexChange)="onIndex($event)"
+                    >
+                        <ng-container *tuiItem="let current">
+                            @for (
+                                month of getStart(current) | tuiMapper: getMonths : months();
+                                track month.toJSON() + $index
+                            ) {
+                                <tui-month
+                                    class="t-month"
+                                    [content]="contentDay()"
+                                    [dayType]="dayType()"
+                                    [disabledItemHandler]="disabledDay()"
+                                    [month]="month"
+                                    [showAdjacent]="false"
+                                    [showWeek]="showWeek()"
+                                    [value]="value()"
+                                    (pick)="onDay($event)"
+                                    (tuiPresent)="!$event && onIntersection(month)"
+                                    (waIntersectionObservee)="onIntersection(month, $event[0])"
+                                />
+                            }
+                        </ng-container>
+                    </tui-carousel>
+                }
             }
 
             @case ('month') {
@@ -76,7 +111,7 @@
                     [content]="contentMonth() ?? content()"
                     [disabledItemHandler]="disabledMonth()"
                     [items]="year()"
-                    [value]="months()"
+                    [value]="selectedMonths()"
                     (pick)="onMonth($event)"
                 />
             }
