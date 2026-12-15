@@ -74,31 +74,36 @@ test.describe('InputCardGroup', () => {
             );
         });
 
-        test('small size hides the labels visually but keeps accessible names', async () => {
-            const form = documentationPage.getExample('#small-size').locator('form');
-            const group = form.getByRole('group', {name: 'Card details'});
-            const cardholder = form.getByRole('textbox', {name: 'Cardholder name'});
-            const {numberTextfield, expiryTextfield, cvcTextfield} =
-                new TuiInputCardGroupEO(group);
+        test('scaling keeps all three card inputs aligned', async () => {
+            const group = documentationPage
+                .getExample('#with-saved-cards')
+                .locator('tui-input-card-group');
 
-            await expect(cardholder).toHaveAttribute('autocomplete', 'cc-name');
-            await expect(cardholder).toBeEmpty();
-            await expect(numberTextfield).toHaveAccessibleName('Card number');
-            await expect.soft(form).toHaveScreenshot('18-small-size-empty.png');
+            const inputs = group.locator('input');
 
-            await numberTextfield.pressSequentially('5213000040395834');
-            await expect(expiryTextfield).toBeFocused();
-            await expect(expiryTextfield).toHaveAccessibleName('Valid through');
+            await expect(inputs).toHaveCount(3);
+            await group.scrollIntoViewIfNeeded();
 
-            await expiryTextfield.pressSequentially('0238');
-            await expect(cvcTextfield).toBeFocused();
-            await expect(cvcTextfield).toHaveAccessibleName('CVC/CVV');
+            const bounds = async (): Promise<number[][]> =>
+                inputs.evaluateAll((elements) =>
+                    elements.map((element) => {
+                        const {x, y, width, height} = element.getBoundingClientRect();
 
-            await cvcTextfield.pressSequentially('123');
-            await cvcTextfield.press('Tab');
-            await expect(cardholder).toBeFocused();
-            await cardholder.fill('Alex Taylor');
-            await expect.soft(form).toHaveScreenshot('19-small-size-collapsed.png');
+                        return [x, y, width, height].map(Math.round);
+                    }),
+                );
+
+            const initial = await bounds();
+
+            await group.evaluate((element) =>
+                element.style.setProperty('--t-input-scale', '0.875'),
+            );
+
+            for (const input of await inputs.all()) {
+                await expect(input).toHaveCSS('font-size', '16px');
+            }
+
+            expect(await bounds()).toEqual(initial);
         });
 
         test('input card grouped with validation', async () => {

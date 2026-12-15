@@ -16,9 +16,9 @@
 
     &:not(tui-textfield[multi], tui-input-card-group) [tuiInput]:not(textarea) {
         // Extend the hit area down the cell without moving the text.
-        block-size: calc(var(--t-height) + 100rem);
+        block-size: calc((var(--t-height) + 100rem) / var(--t-input-scale));
         margin-block-end: -100rem;
-        border-block-end: 100rem solid transparent;
+        border-block-end: calc(100rem / var(--t-input-scale)) solid transparent;
     }
 
     &::before,
