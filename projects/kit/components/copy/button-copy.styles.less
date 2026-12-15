@@ -2,6 +2,24 @@ tui-hint:has([tuiButtonCopy]):where(*&) {
     display: flex;
     padding: 0.375rem;
     max-inline-size: none;
+
+    > [tuiShrinkWrap] {
+        display: contents;
+        animation: none;
+
+        > tui-shrink-wrap {
+            display: contents;
+            text-wrap: inherit;
+
+            &::before {
+                content: none;
+            }
+
+            > span {
+                display: contents;
+            }
+        }
+    }
 }
 
 [tuiButtonCopy]:where(*&):not(:first-of-type) {

@@ -266,6 +266,63 @@ test.describe('TuiHint', () => {
         ).toBeVisible();
     });
 
+    test('Copy hint keeps wide actions in one row', async ({page}) => {
+        await page.setViewportSize({width: 1280, height: 900});
+        await tuiGoto(page, DemoRoute.Copy);
+        await page.getByText('Roman Sedov', {exact: true}).hover();
+
+        const hint = page.locator(TUI_HINT_LOCATORS.HOST);
+        const buttons = hint.locator('[tuiButtonCopy]');
+
+        await expect(buttons).toHaveCount(2);
+        await buttons.evaluateAll((elements) => {
+            elements.forEach((element) => {
+                element.style.minInlineSize = '12rem';
+            });
+        });
+
+        await expect
+            .poll(() =>
+                hint.evaluate((element) => {
+                    const [first, second] = Array.from(
+                        element.querySelectorAll('[tuiButtonCopy]'),
+                        (button) => button.getBoundingClientRect(),
+                    );
+                    const bounds = element.getBoundingClientRect();
+
+                    return (
+                        !!first &&
+                        !!second &&
+                        Math.abs(first.top - second.top) < 1 &&
+                        first.left >= bounds.left &&
+                        second.right <= bounds.right
+                    );
+                }),
+            )
+            .toBe(true);
+    });
+
+    test('Hint keeps the floated icon button inside the clipping boundary', async ({page}) => {
+        await tuiGoto(page, DemoRoute.Pulse);
+        await page.getByRole('button', {name: 'Start tutorial'}).click();
+
+        const hint = page.locator(TUI_HINT_LOCATORS.HOST);
+        const button = hint.locator('[tuiIconButton]');
+
+        await expect(button).toBeVisible();
+        await expect
+            .poll(() =>
+                button.evaluate((element) => {
+                    const {right, top, height} = element.getBoundingClientRect();
+
+                    return element.contains(
+                        element.ownerDocument.elementFromPoint(right - 1, top + height / 2),
+                    );
+                }),
+            )
+            .toBe(true);
+    });
+
     test('Hint aligned to host with root html zoom', async ({page}) => {
         await page.setViewportSize({width: 700, height: 900});
 
