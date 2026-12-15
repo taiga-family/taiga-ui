@@ -269,7 +269,10 @@ test.describe('TuiHint', () => {
     test('Copy hint keeps wide actions in one row', async ({page}) => {
         await page.setViewportSize({width: 1280, height: 900});
         await tuiGoto(page, DemoRoute.Copy);
-        await page.getByText('Roman Sedov', {exact: true}).hover();
+        await page
+            .locator('span[tuiHintAppearance="floating"]')
+            .filter({hasText: 'Roman Sedov'})
+            .hover();
 
         const hint = page.locator(TUI_HINT_LOCATORS.HOST);
         const buttons = hint.locator('[tuiButtonCopy]');
@@ -302,7 +305,7 @@ test.describe('TuiHint', () => {
             .toBe(true);
     });
 
-    test('Hint keeps the floated icon button inside the clipping boundary', async ({page}) => {
+    test('Hint does not clip the floated icon button', async ({page}) => {
         await tuiGoto(page, DemoRoute.Pulse);
         await page.getByRole('button', {name: 'Start tutorial'}).click();
 
@@ -315,9 +318,12 @@ test.describe('TuiHint', () => {
                 button.evaluate((element) => {
                     const {right, top, height} = element.getBoundingClientRect();
 
-                    return element.contains(
-                        element.ownerDocument.elementFromPoint(right - 1, top + height / 2),
+                    const target = element.ownerDocument.elementFromPoint(
+                        right - 1,
+                        top + height / 2,
                     );
+
+                    return element.contains(target);
                 }),
             )
             .toBe(true);
