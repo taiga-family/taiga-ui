@@ -11,8 +11,7 @@
     }
 
     // Both S and M use 14px text at the default font offset.
-    tui-textfield,
-    tui-input-card-group {
-        --t-scale: 0.875;
+    :is(tui-textfield, tui-input-card-group):is([data-size='s'], [data-size='m']) {
+        --t-input-scale: 0.875;
     }
 }
