@@ -6,6 +6,7 @@ import {By} from '@angular/platform-browser';
 import {TuiActiveZone} from '@taiga-ui/cdk';
 import {
     provideTaiga,
+    type TuiDialogContext,
     tuiDialogOptionsProvider,
     TuiDialogService,
     TuiRoot,
@@ -71,6 +72,38 @@ describe('Dialogs', () => {
 
             expect(dialog.nativeElement.getAttribute('data-size')).toBeNull();
         });
+    });
+
+    it('releases the page before completing on Escape', () => {
+        const root: HTMLElement = fixture.nativeElement;
+        const inert = (): Element[] => Array.from(root.querySelectorAll('[inert]'));
+        const complete = jest.fn(inert);
+
+        service.open('Test').subscribe({complete});
+
+        const modal = root.querySelector('tui-modal')!;
+
+        expect(inert()).toEqual([root.querySelector('.t-root-content')]);
+        modal.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+        expect(complete).toHaveReturnedWith([modal]);
+    });
+
+    it('ignores reentrant values while delivering the closing result', () => {
+        const next = jest.fn();
+        const complete = jest.fn();
+
+        service.open<number>('Test').subscribe({next, complete});
+
+        const context: TuiDialogContext<number> = fixture.debugElement.query(
+            By.css('tui-modal'),
+        ).componentInstance.context;
+
+        context.$implicit.next(1);
+        next.mockImplementationOnce(() => context.$implicit.next(3));
+        context.completeWith(2);
+
+        expect(next.mock.calls).toEqual([[1], [2]]);
+        expect(complete).toHaveBeenCalledTimes(1);
     });
 
     describe('active zone', () => {
