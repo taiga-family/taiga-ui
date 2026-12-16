@@ -29,6 +29,8 @@
     }
 
     &[data-inline='center'] {
+        translate: calc((env(safe-area-inset-right) - env(safe-area-inset-left)) / 2);
+
         --tui-from: translateY(-2rem);
     }
 

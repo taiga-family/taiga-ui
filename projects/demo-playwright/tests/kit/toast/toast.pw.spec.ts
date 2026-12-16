@@ -24,6 +24,39 @@ test.describe('Toast', () => {
         await expect(page).toHaveScreenshot('toast-mobile.png');
     });
 
+    test('should center the toast in the viewport with an asymmetric safe area', async ({
+        browserName,
+        page,
+    }) => {
+        test.skip(browserName !== 'chromium', 'Safe area emulation requires Chromium');
+
+        const viewport = {width: 500, height: 200};
+
+        await page.setViewportSize(viewport);
+        await tuiGoto(page, `${DemoRoute.Toast}/API?autoClose=0`);
+
+        const cdp = await page.context().newCDPSession(page);
+
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+            insets: {left: 0, right: 84},
+        });
+        await page.getByRole('button', {name: 'Show toast', exact: true}).click();
+
+        const toast = page.locator('tui-toast [tuiToast]');
+        const viewportCenterX = viewport.width / 2;
+        const getToastCenterX = async (): Promise<number> =>
+            toast.evaluate((element) => {
+                const {left, width} = element.getBoundingClientRect();
+
+                return left + width / 2;
+            });
+
+        await expect.poll(getToastCenterX).toBeCloseTo(viewportCenterX, 1);
+
+        await new TuiDocumentationPagePO(page).prepareBeforeScreenshot();
+        await expect(page).toHaveScreenshot('toast-asymmetric-safe-area.png');
+    });
+
     for (const [block, edge] of [
         ['start', 'top'],
         ['end', 'bottom'],
