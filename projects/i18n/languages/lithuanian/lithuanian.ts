@@ -10,6 +10,18 @@ import {TUI_LITHUANIAN_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_LITHUANIAN_LANGUAGE: TuiLanguage = {
     name: 'lithuanian',
+    emojiGroups: [
+        'Šypsenėlės ir emocijos',
+        'Žmonės ir kūnas',
+        'Komponentai',
+        'Gyvūnai ir gamta',
+        'Maistas ir gėrimai',
+        'Kelionės ir vietos',
+        'Veikla',
+        'Objektai',
+        'Simboliai',
+        'Vėliavos',
+    ],
     ...TUI_LITHUANIAN_LANGUAGE_CORE,
     ...TUI_LITHUANIAN_LANGUAGE_KIT,
     ...TUI_LITHUANIAN_LANGUAGE_ADDON_TABLE,

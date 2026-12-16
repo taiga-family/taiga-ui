@@ -5,6 +5,7 @@ import {
     input,
     isSignal,
     model,
+    type OnInit,
     type Signal,
     TemplateRef,
 } from '@angular/core';
@@ -152,8 +153,9 @@ export class TuiErrorDirective
 })
 export class TuiErrorField
     extends AbstractTuiErrorDirective
-    implements TuiFormValueControl<unknown>
+    implements OnInit, TuiFormValueControl<unknown>
 {
+    private initialized = false;
     private readonly field = tuiInjectFormField({self: true});
     private readonly fieldErrors = computed(() => this.field()?.errors() ?? []);
 
@@ -176,7 +178,15 @@ export class TuiErrorField
             : null;
     });
 
+    public ngOnInit(): void {
+        this.initialized = true;
+    }
+
     protected onValidator(validator: TuiNativeValidator): void {
+        if (!this.initialized) {
+            return;
+        }
+
         /**
          * Signal forms have no `AbstractControl`: `inject(NgControl)` returns Angular's internal
          * `InteropNgControl`, and every `[formField]` builds ITS OWN INSTANCE. So two bindings of the

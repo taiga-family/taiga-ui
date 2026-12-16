@@ -30,7 +30,7 @@ test.describe('InputDateTime', () => {
         });
 
         test('Maximum month less than current month', async ({page}) => {
-            await tuiGoto(page, `${DemoRoute.InputDateTime}/API?max$=0`);
+            await tuiGoto(page, `${DemoRoute.InputDateTime}/API?max$=3`);
             await inputDateTime.textfield.click();
 
             await documentationPage.prepareBeforeScreenshot();
@@ -39,7 +39,7 @@ test.describe('InputDateTime', () => {
         });
 
         test('Minimum month more than current month', async ({page}) => {
-            await tuiGoto(page, `${DemoRoute.InputDateTime}/API?min$=1`);
+            await tuiGoto(page, `${DemoRoute.InputDateTime}/API?min$=2`);
             await inputDateTime.textfield.click();
 
             await documentationPage.prepareBeforeScreenshot();

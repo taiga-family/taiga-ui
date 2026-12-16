@@ -5,6 +5,6 @@ export const TUI_KOREAN_LANGUAGE_ADDON_TABLE: TuiLanguageTable = {
     paginationTexts: {
         pages: '페이지',
         linesPerPage: '페이지당 줄 수',
-        of: '~의',
+        of: '/',
     },
 };

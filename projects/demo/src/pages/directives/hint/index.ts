@@ -9,10 +9,19 @@ import {TuiBadge} from '@taiga-ui/kit';
 @Component({
     imports: [TuiBadge, TuiDemo, TuiDocHint, TuiHint],
     templateUrl: './index.html',
+    styleUrl: './index.css',
     changeDetection,
 })
 export default class PageComponent {
-    protected readonly examples = ['Basic', 'Customizing', 'Nested', 'Auto', 'Form'];
+    protected readonly examples = [
+        'Basic',
+        'Customizing',
+        'Nested',
+        'Auto',
+        'Form',
+        'Interactive elements',
+    ];
+
     protected showDelay = 500;
     protected hideDelay = 200;
     protected readonly routes = DemoRoute;

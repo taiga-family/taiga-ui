@@ -1,7 +1,11 @@
 @import '@taiga-ui/styles/utils';
 
+// stylelint-disable plugin/use-baseline -- graceful degradation
+// stylelint-disable at-rule-allowed-list -- graceful degradation
 :host {
     position: absolute;
+    position-visibility: anchor-valid;
+    inline-size: max-content;
     max-inline-size: ~'min(20rem, calc(100% - 1rem))';
     padding: 0.75rem 1rem;
     background: var(--tui-background-accent-1);
@@ -12,12 +16,12 @@
     white-space: pre-line;
     overflow-wrap: break-word;
     transform-origin: var(--t-left) var(--t-top);
+    isolation: isolate;
+    anchor-name: --t-hint;
 
     --tui-background-elevation-2: var(--tui-background-elevation-3);
     --tui-scale: 0.5;
-    --t-arrow-inline: 0.75rem;
-    --t-arrow-block: 0.5rem;
-    --t-image: url('data:image/svg+xml,<svg viewBox="0 0 12 8" xmlns="http://www.w3.org/2000/svg"><path d="M3.61336 1.69607L2.44882 2.96493C1.84795 3.61964 0.949361 3.99951 0.00053941 4C0.000359608 4 0.000179805 4 0 4C0.000179863 4 0.000359764 4 0.000539623 4C0.949362 4.00049 1.84795 4.38036 2.44882 5.03506L3.61336 6.30394C4.55981 7.33517 5.03303 7.85079 5.63254 7.96535C5.87433 8.01155 6.12436 8.01155 6.36616 7.96535C6.96567 7.85079 7.43889 7.33517 8.38534 6.30393L9.54988 5.03507C10.1511 4.37994 11.0505 4 12 4C11.0505 4 10.1511 3.62006 9.54988 2.96493L8.38534 1.69606C7.43889 0.664826 6.96567 0.149207 6.36616 0.0346517C6.12436 -0.0115506 5.87433 -0.0115506 5.63254 0.0346517C5.03303 0.149207 4.55981 0.664827 3.61336 1.69607Z" /></svg>');
+    --t-image: url('data:image/svg+xml,<svg viewBox="0 0 12 8" width="12" height="8" xmlns="http://www.w3.org/2000/svg"><path d="M3.61336 1.69607L2.44882 2.96493C1.84795 3.61964 0.949361 3.99951 0.00053941 4C0.000359608 4 0.000179805 4 0 4C0.000179863 4 0.000359764 4 0.000539623 4C0.949362 4.00049 1.84795 4.38036 2.44882 5.03506L3.61336 6.30394C4.55981 7.33517 5.03303 7.85079 5.63254 7.96535C5.87433 8.01155 6.12436 8.01155 6.36616 7.96535C6.96567 7.85079 7.43889 7.33517 8.38534 6.30393L9.54988 5.03507C10.1511 4.37994 11.0505 4 12 4C11.0505 4 10.1511 3.62006 9.54988 2.96493L8.38534 1.69606C7.43889 0.664826 6.96567 0.149207 6.36616 0.0346517C6.12436 -0.0115506 5.87433 -0.0115506 5.63254 0.0346517C5.03303 0.149207 4.55981 0.664827 3.61336 1.69607Z" /></svg>');
 
     &.tui-enter {
         animation:
@@ -31,17 +35,21 @@
             tuiScale @tui-duration-fast var(--tui-curve-expressive-standard) reverse;
     }
 
+    .t-arrow,
     &::before {
         content: '';
         position: absolute;
-        inset-block-start: var(--t-top);
-        inset-inline-start: var(--t-left);
-        inline-size: var(--t-arrow-inline);
-        block-size: var(--t-arrow-block);
-        background: inherit;
+        inset: var(--t-top) auto auto var(--t-left);
+        z-index: -1;
+        inline-size: var(--t-arrow);
+        block-size: var(--t-arrow);
+        background-color: inherit;
         mask-image: var(--t-image);
-        transition: none;
-        transform: translate(-50%, -50%) rotate(var(--t-rotate));
+        mask-repeat: no-repeat;
+        mask-position: center;
+        margin: calc(-0.5 * var(--t-arrow));
+        rotate: var(--t-rotate);
+        pointer-events: none;
     }
 
     &:not([style*='top']) {
@@ -85,4 +93,124 @@
             margin: 1rem 0 0.25rem;
         }
     }
+
+    .t-arrow {
+        position: fixed;
+        position-anchor: inherit;
+        margin: 0;
+
+        --start: ~'calc(1 - sign(abs(anchor(start) - anchor(--t-hint start))))';
+        --end: ~'calc(1 - sign(abs(anchor(end) - anchor(--t-hint end))))';
+        --position: calc((anchor(start) + var(--t-arrow) / 2) * var(--start) + (anchor(end) - var(--t-arrow) / 2) * var(--end) * (1 - var(--start)) + anchor(center) * (1 - var(--start)) * (1 - var(--end)));
+
+        &_top,
+        &_bottom {
+            block-size: auto;
+            translate: calc(var(--tui-inline) * -50%) 0;
+            rotate: none;
+            inset-block: calc(2 * anchor(--t-hint bottom) - anchor(top)) anchor(top);
+            inset-inline: var(--position) auto;
+        }
+
+        &_top {
+            inset-block: anchor(bottom) calc(2 * anchor(--t-hint top) - anchor(bottom));
+        }
+
+        &_left,
+        &_right {
+            inset: var(--position) anchor(left) auto calc(2 * anchor(--t-hint right) - anchor(left));
+            inline-size: auto;
+            translate: 0 -50%;
+            rotate: 90deg;
+        }
+
+        &_left {
+            inset: var(--position) calc(2 * anchor(--t-hint left) - anchor(right)) auto anchor(right);
+        }
+    }
+
+    &:not(._anchored) .t-arrow,
+    &._anchored:not(.tui-enter, .tui-leave)::before {
+        display: none;
+    }
+}
+
+@position-try --t-top-start {
+    margin: var(--t-offset) 0;
+    inset-block: auto anchor(start);
+    inset-inline: auto min(var(--t-centered, anchor(end)), calc(anchor(center) - var(--t-arrow) / 2));
+}
+
+@position-try --t-top {
+    margin: var(--t-offset);
+    inset-block: auto anchor(start);
+    justify-self: anchor-center;
+}
+
+@position-try --t-top-end {
+    margin: var(--t-offset) 0;
+    inset-block: auto anchor(start);
+    inset-inline: min(var(--t-centered, anchor(start)), calc(anchor(center) - var(--t-arrow) / 2)) auto;
+}
+
+@position-try --t-bottom-start {
+    margin: var(--t-offset) 0;
+    inset-block: anchor(end) auto;
+    inset-inline: auto min(var(--t-centered, anchor(end)), calc(anchor(center) - var(--t-arrow) / 2));
+}
+
+@position-try --t-bottom {
+    margin: var(--t-offset);
+    inset-block: anchor(end) auto;
+    justify-self: anchor-center;
+}
+
+@position-try --t-bottom-end {
+    margin: var(--t-offset) 0;
+    inset-block: anchor(end) auto;
+    inset-inline: min(var(--t-centered, anchor(start)), calc(anchor(center) - var(--t-arrow) / 2)) auto;
+}
+
+@position-try --t-end-top {
+    margin: 0 var(--t-offset);
+    inset-block: auto min(var(--t-centered, anchor(end)), calc(anchor(center) - var(--t-arrow) / 2));
+    inset-inline: anchor(end) auto;
+}
+
+@position-try --t-end {
+    margin: 0 var(--t-offset);
+    inset-block: auto;
+    inset-inline: anchor(end) auto;
+    align-self: anchor-center;
+}
+
+@position-try --t-end-bottom {
+    margin: 0 var(--t-offset);
+    inset-block: min(var(--t-centered, anchor(start)), calc(anchor(center) - var(--t-arrow) / 2)) auto;
+    inset-inline: anchor(end) auto;
+}
+
+@position-try --t-start-top {
+    margin: 0 var(--t-offset);
+    inset-block: auto min(var(--t-centered, anchor(end)), calc(anchor(center) - var(--t-arrow) / 2));
+    inset-inline: auto anchor(start);
+}
+
+@position-try --t-start {
+    margin: 0 var(--t-offset);
+    inset-block: auto;
+    inset-inline: auto anchor(start);
+    align-self: anchor-center;
+}
+
+@position-try --t-start-bottom {
+    margin: 0 var(--t-offset);
+    inset-block: min(var(--t-centered, anchor(start)), calc(anchor(center) - var(--t-arrow) / 2)) auto;
+    inset-inline: auto anchor(start);
+}
+
+@position-try --t-fallback {
+    margin: var(--t-offset) var(--t-offset) -10000rem;
+    inset-block: anchor(end) auto;
+    justify-self: anchor-center;
 }

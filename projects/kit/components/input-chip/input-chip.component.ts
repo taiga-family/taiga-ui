@@ -53,6 +53,7 @@ import {tuiParseInputChipValue} from './input-chip.utils';
     host: {
         tuiChip: '',
         class: 'tui-interactive',
+        '[attr.aria-disabled]': 'disabled() ? true : null',
         '[attr.tabIndex]': 'disabled() ? null : -1',
         '[class._edit]': 'editing()',
         '(click)': 'editing() && $event.stopPropagation()',

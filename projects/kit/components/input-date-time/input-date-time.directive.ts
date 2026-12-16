@@ -69,13 +69,11 @@ export class TuiInputDateTimeDirective
     private readonly timeFiller = tuiInjectTimeFiller(computed(() => this.timeMode()));
 
     protected override readonly options = inject(TUI_INPUT_DATE_TIME_OPTIONS);
-
     protected override readonly filler = tuiWithDateFiller(
         (date) => `${date}${this.options.dateTimeSeparator}${this.timeFiller()}`,
     );
 
     protected override readonly valueEffect = effect(noop);
-
     protected override readonly identity = tuiDirectiveBinding(
         TuiItemsHandlersDirective,
         'identityMatcher',
@@ -117,12 +115,12 @@ export class TuiInputDateTimeDirective
         Array.isArray(max) ? max[0] : (max ?? this.options.max ?? TUI_LAST_DAY),
     );
 
-    public readonly minTime = computed((min = this.minInput()) =>
-        Array.isArray(min) ? min[1] : MIN_TIME,
+    public readonly minTime = computed(
+        (min = this.minInput()) => (Array.isArray(min) ? min[1] : null) ?? MIN_TIME,
     );
 
-    public readonly maxTime = computed((max = this.maxInput()) =>
-        Array.isArray(max) ? max[1] : MAX_TIME,
+    public readonly maxTime = computed(
+        (max = this.maxInput()) => (Array.isArray(max) ? max[1] : null) ?? MAX_TIME,
     );
 
     public readonly timeMode = input(this.options.timeMode);
@@ -145,9 +143,8 @@ export class TuiInputDateTimeDirective
 
         this.setValue([date, time]);
         this.open.set(false);
-        setTimeout(
-            (caretIndex = DATE_FILLER_LENGTH + this.options.dateTimeSeparator.length) =>
-                this.el.setSelectionRange(caretIndex, caretIndex),
+        setTimeout((index = DATE_FILLER_LENGTH + this.options.dateTimeSeparator.length) =>
+            this.el.setSelectionRange(index, index),
         );
     }
 
@@ -173,21 +170,19 @@ export class TuiInputDateTimeDirective
         this.control?.control?.updateValueAndValidity({emitEvent: false});
 
         const [date = '', time = ''] = value.split(this.options.dateTimeSeparator);
-
+        const [prevDate, prevTime = null] = this.value() ?? [];
+        const parsedTime = this.isTimeComplete(time) ? this.parseTime(time) : null;
         const parsedDate =
             date.length >= DATE_FILLER_LENGTH
                 ? TuiDay.normalizeParse(date, this.format().mode)
                 : null;
 
-        const parsedTime = this.isTimeComplete(time) ? this.parseTime(time) : null;
-
         if (!parsedDate || (time && !parsedTime)) {
             return this.onChange(null);
-        }
-
-        const [prevDate, prevTime = null] = this.value() ?? [];
-
-        if (!prevDate?.daySame(parsedDate) || Number(parsedTime) !== Number(prevTime)) {
+        } else if (
+            !prevDate?.daySame(parsedDate) ||
+            parsedTime?.toAbsoluteMilliseconds() !== prevTime?.toAbsoluteMilliseconds()
+        ) {
             this.onChange([parsedDate, parsedTime]);
         }
     }
@@ -195,38 +190,27 @@ export class TuiInputDateTimeDirective
     protected override stringify(
         value: readonly [TuiDay, TuiTime | null] | null,
     ): string {
-        const [date, time] = value ?? [];
+        const [d, t] = value ?? [];
+        const date = d?.toString(this.format().mode, this.format().separator) ?? '';
+        const options = {...this.timeFormat(), mode: this.timeMode()};
+        const time = t && maskitoStringifyTime(t.toAbsoluteMilliseconds(), options);
 
-        const dateString =
-            date?.toString(this.format().mode, this.format().separator) ?? '';
-
-        const timeString =
-            time &&
-            maskitoStringifyTime(time.toAbsoluteMilliseconds(), {
-                ...this.timeFormat(),
-                mode: this.timeMode(),
-            });
-
-        return timeString
-            ? `${dateString}${this.options.dateTimeSeparator}${timeString}`
-            : dateString;
+        return time ? `${date}${this.options.dateTimeSeparator}${time}` : date;
     }
 
     protected onBlur(value: string): void {
         const [date = '', timeValue = ''] = value.split(this.options.dateTimeSeparator);
 
-        if (timeValue && !this.value()) {
-            const time = this.parseTime(timeValue);
-
-            const newValue = [
-                TuiDay.normalizeParse(date, this.format().mode),
-                time,
-            ] as const;
-
-            this.control?.control?.updateValueAndValidity({emitEvent: false});
-            this.onChange(newValue);
-            this.input.value.set(this.stringify(newValue));
+        if (!timeValue || this.value()) {
+            return;
         }
+
+        const time = this.parseTime(timeValue);
+        const newValue = [TuiDay.normalizeParse(date, this.format().mode), time] as const;
+
+        this.control?.control?.updateValueAndValidity({emitEvent: false});
+        this.onChange(newValue);
+        this.input.value.set(this.stringify(newValue));
     }
 
     private clampTime([date, time]: [TuiDay, TuiTime | null]): [TuiDay, TuiTime | null] {
@@ -290,10 +274,7 @@ export class TuiInputDateTimeDirective
 
     private parseTime(time: string): TuiTime {
         return TuiTime.fromAbsoluteMilliseconds(
-            maskitoParseTime(time, {
-                ...this.timeFormat(),
-                mode: this.timeMode(),
-            }),
+            maskitoParseTime(time, {...this.timeFormat(), mode: this.timeMode()}),
         );
     }
 }

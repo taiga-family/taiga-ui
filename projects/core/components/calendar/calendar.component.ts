@@ -9,6 +9,7 @@ import {
     model,
     output,
 } from '@angular/core';
+import {TUI_FALSE_HANDLER} from '@taiga-ui/cdk/constants';
 import {
     TUI_FIRST_DAY,
     TUI_LAST_DAY,
@@ -18,7 +19,7 @@ import {
 } from '@taiga-ui/cdk/date-time';
 import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
 import {type TuiBooleanHandler, type TuiMapper} from '@taiga-ui/cdk/types';
-import {tuiProvide} from '@taiga-ui/cdk/utils/di';
+import {tuiInjectIsDestroyed, tuiProvide} from '@taiga-ui/cdk/utils/di';
 import {tuiNullableSame} from '@taiga-ui/cdk/utils/miscellaneous';
 import {TuiScrollbar} from '@taiga-ui/core/components/scrollbar';
 import {tuiAsAuxiliary} from '@taiga-ui/core/tokens';
@@ -48,7 +49,19 @@ import {TuiCalendarYear} from './calendar-year.component';
     host: {'(mousedown.prevent.zoneless)': '0'},
 })
 export class TuiCalendar extends AbstractTuiCalendar {
+    private readonly isDestroyed = tuiInjectIsDestroyed();
+
     protected readonly options = inject(TUI_CALENDAR_SHEET_OPTIONS);
+
+    /** @deprecated: service input, do not use */
+    public readonly adjustToLimits = input(true);
+
+    /**
+     * Year picker is only used for navigation here and must not inherit
+     * `disabledItemHandler` for days from `TUI_ITEMS_HANDLERS`
+     */
+    protected readonly yearDisabledItemHandler: TuiBooleanHandler<number> =
+        TUI_FALSE_HANDLER;
 
     public readonly minViewedMonth = input<TuiMonth | null>(TUI_FIRST_DAY);
     public readonly maxViewedMonth = input<TuiMonth | null>(TUI_LAST_DAY);
@@ -76,13 +89,14 @@ export class TuiCalendar extends AbstractTuiCalendar {
 
     protected readonly syncMonthFromValue = effect(() => {
         const value = this.value();
+        const valid =
+            (value instanceof TuiDay && value.daySameOrBefore(TUI_LAST_DISPLAYED_DAY)) ||
+            !value;
 
-        if (
-            this.showAdjacent() &&
-            value instanceof TuiDay &&
-            value.daySameOrBefore(TUI_LAST_DISPLAYED_DAY)
-        ) {
-            this.month.set(value);
+        if (this.adjustToLimits() && valid) {
+            this.month.update(({month, year}) =>
+                (value || new TuiDay(year, month, 1)).dayLimit(this.min(), this.max()),
+            );
         }
     });
 
@@ -92,7 +106,10 @@ export class TuiCalendar extends AbstractTuiCalendar {
 
     public onDayClick(day: TuiDay): void {
         this.value.set(day);
-        this.dayClick.emit(day);
+
+        if (!this.isDestroyed()) {
+            this.dayClick.emit(day);
+        }
     }
 
     public onHoveredItemChange(day: TuiDay | null): void {

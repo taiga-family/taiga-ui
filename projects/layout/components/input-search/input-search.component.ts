@@ -6,6 +6,7 @@ import {
     input,
     model,
     type OnChanges,
+    type OnDestroy,
 } from '@angular/core';
 import {
     tuiContainsOrAfter,
@@ -34,7 +35,7 @@ import {TuiInputSearchContent} from './input-search-content.component';
         '(keydown.tab.prevent)': '0',
     },
 })
-export class TuiInputSearch implements OnChanges {
+export class TuiInputSearch implements OnChanges, OnDestroy {
     private readonly injector = inject(INJECTOR);
     private readonly service = inject(TuiPopupService);
     private readonly textfield = inject(TuiTextfieldComponent);
@@ -56,6 +57,10 @@ export class TuiInputSearch implements OnChanges {
         } else {
             this.close();
         }
+    }
+
+    public ngOnDestroy(): void {
+        this.ref?.destroy();
     }
 
     public open(): void {

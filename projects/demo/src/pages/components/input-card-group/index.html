@@ -32,10 +32,11 @@
                     [placeholder]="placeholder"
                     [readonly]="control.readonly"
                     [tuiDisabled]="control.disabled"
+                    [tuiTextfieldSize]="textfield.size"
                 />
             </ng-template>
         </tui-doc-demo>
-        <div class="tui-space_bottom-6">
+        <div>
             <p>
                 Add
                 <code>tuiCreateLuhnValidator(customMessage?)</code>
@@ -128,6 +129,11 @@
             <tbody
                 #control
                 tuiDocControl
+            ></tbody>
+            <tbody
+                #textfield
+                tuiDocTextfield
+                [hiddenOptions]="['cleaner', 'rows', 'content']"
             ></tbody>
         </table>
     </ng-template>

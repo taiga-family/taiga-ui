@@ -33,6 +33,7 @@ export class TuiHintHost extends TuiRectAccessor implements ElementRef<HTMLEleme
             this.nativeElement.dataset?.tuiAnchor || `--${tuiGenerateId()}`;
 
         this.nativeElement.setAttribute('data-tui-anchor', anchorName);
+        this.nativeElement.style.setProperty('--tui-anchor', anchorName);
         this.nativeElement.style.setProperty('anchor-name', anchorName);
     });
 

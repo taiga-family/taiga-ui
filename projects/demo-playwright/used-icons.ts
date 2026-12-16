@@ -8,5 +8,6 @@ export const TUI_USED_ICONS = [
     '@tui.calendar',
     '@tui.eye-off',
     '@tui.lock',
+    '@tui.search',
     '@tui.snowflake',
 ] as const;

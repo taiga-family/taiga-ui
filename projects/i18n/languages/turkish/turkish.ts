@@ -10,6 +10,18 @@ import {TUI_TURKISH_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_TURKISH_LANGUAGE: TuiLanguage = {
     name: 'turkish',
+    emojiGroups: [
+        'Gülen yüzler ve duygular',
+        'İnsanlar ve vücut',
+        'Bileşenler',
+        'Hayvanlar ve doğa',
+        'Yiyecek ve içecek',
+        'Seyahat ve yerler',
+        'Etkinlikler',
+        'Nesneler',
+        'Semboller',
+        'Bayraklar',
+    ],
     ...TUI_TURKISH_LANGUAGE_CORE,
     ...TUI_TURKISH_LANGUAGE_KIT,
     ...TUI_TURKISH_LANGUAGE_ADDON_TABLE,

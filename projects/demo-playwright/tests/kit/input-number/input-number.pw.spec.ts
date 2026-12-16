@@ -240,6 +240,38 @@ describe('InputNumber', () => {
         describe('[step] prop', () => {
             test.use({viewport: {width: 350, height: 500}});
 
+            test('keeps the end icon inside the readonly input', async ({page}) => {
+                await tuiGoto(
+                    page,
+                    `${DemoRoute.InputNumber}/API?iconEnd=@tui.search&step=1&readonly=true`,
+                );
+                await inputNumber.textfield.scrollIntoViewIfNeeded();
+
+                await expect
+                    .soft(inputNumber.host)
+                    .toHaveScreenshot('input-number-readonly-with-step-and-end-icon.png');
+
+                await expect
+                    .poll(async () =>
+                        inputNumber.textfield.evaluate((input) => {
+                            const host = input.closest('tui-textfield');
+                            const {right, top, height} = input.getBoundingClientRect();
+                            const iconWidth = Number.parseFloat(
+                                getComputedStyle(host!, '::after').width,
+                            );
+
+                            // Hit-testing the ::after icon returns its host.
+                            return (
+                                document.elementFromPoint(
+                                    right - iconWidth / 2,
+                                    top + height / 2,
+                                ) === host
+                            );
+                        }),
+                    )
+                    .toBe(true);
+            });
+
             describe('[step]=1 & initially empty textfield', () => {
                 beforeEach(async ({page}) => {
                     await tuiGoto(page, `${DemoRoute.InputNumber}/API?step=1`);
@@ -452,6 +484,30 @@ describe('InputNumber', () => {
                     await expect(inputNumber.stepDown).toBeDisabled();
                 });
             });
+
+            for (const sizing of ['border-box', 'content-box']) {
+                test(`table input stays aligned with step buttons under a ${sizing} reset`, async ({
+                    page,
+                }) => {
+                    await tuiGoto(
+                        page,
+                        `${DemoRoute.InputNumber}/API?step=1&tuiTextfieldSize=m`,
+                    );
+                    await page.addStyleTag({content: `* { box-sizing: ${sizing}; }`});
+                    await inputNumber.textfield.fill('42');
+                    await inputNumber.host.evaluate((host) =>
+                        host.setAttribute('data-appearance', 'table'),
+                    );
+
+                    const field = await inputNumber.host.boundingBox();
+                    const input = await inputNumber.textfield.boundingBox();
+                    const button = await inputNumber.stepUp.boundingBox();
+
+                    expect(input?.x).toBe(field?.x);
+                    expect(input?.y).toBe(button?.y);
+                    expect(input!.x + input!.width).toBeLessThanOrEqual(button!.x);
+                });
+            }
 
             describe('different size of the textfield has different size of the step buttons', () => {
                 describe('empty textfield', () => {

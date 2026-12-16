@@ -60,7 +60,7 @@
         display: grid;
         flex-wrap: wrap;
         gap: inherit;
-        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
         border: none;
         padding: 0;
         margin: 0;
@@ -72,9 +72,13 @@
             padding: 0.5rem 0 0.75rem;
             font-weight: bold;
         }
+
+        legend[tuiLabel] {
+            padding: 0 0 0.25rem;
+        }
     }
 
-    > fieldset:first-child > legend {
+    > fieldset:first-child > legend:not([tuiLabel]) {
         inset-block-start: -0.25rem;
         padding: 0 0 0.5rem;
     }

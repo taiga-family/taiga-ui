@@ -100,6 +100,12 @@ tui-textfield:has(.t-ghost > * > span) textarea[tuiTextarea]:where(*&) {
     overscroll-behavior: none;
 }
 
+// TODO: Enable iOS scaling hack for textarea and drop these
+textarea[tuiTextarea]:where(*&),
+textarea[tuiTextarea] ~ .t-filler:where(*&) {
+    --t-input-scale: 1;
+}
+
 textarea[tuiTextarea][tuiTextarea]:where(*&) {
     block-size: 100%;
     white-space: pre-wrap;

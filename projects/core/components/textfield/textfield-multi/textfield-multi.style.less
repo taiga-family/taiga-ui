@@ -97,8 +97,8 @@ tui-textfield[multi][multi]:where(*&) {
 
             .t-filler,
             [tuiInput] {
-                inset-block-start: -5%;
-                block-size: 110%;
+                inset-block-end: -5%;
+                block-size: calc(110% / var(--t-input-scale));
                 padding: 0;
                 pointer-events: auto;
             }

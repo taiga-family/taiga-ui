@@ -1,6 +1,7 @@
 @if (isYearPickerShown) {
     <tui-scrollbar class="t-scrollbar">
         <tui-calendar-year
+            [disabledItemHandler]="yearDisabledItemHandler"
             [initialItem]="activeYear().year"
             [max]="max().year"
             [min]="min().year"

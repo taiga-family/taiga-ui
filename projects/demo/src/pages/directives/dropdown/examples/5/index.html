@@ -8,16 +8,23 @@
         [(ngModel)]="country"
     />
 
-    <tui-data-list-wrapper
-        *tuiDropdown
-        [items]="countries | tuiFilterByInput"
-    />
+    <ng-container *tuiDropdown="let close">
+        <tui-data-list-wrapper [items]="countries | tuiFilterByInput" />
+        <footer tuiFloatingContainer>
+            <button
+                tuiButton
+                type="button"
+                (click)="close()"
+            >
+                Close
+            </button>
+        </footer>
+    </ng-container>
 </tui-textfield>
 
 <tui-textfield
     tuiChevron
     tuiDropdownSheet="Select user"
-    class="tui-space_vertical-4"
     [content]="template"
 >
     <input
@@ -36,7 +43,7 @@
     multi
     tuiChevron
     tuiDropdownMobile
-    class="tui-space_vertical-4"
+    class="field"
     [open]="open()"
     [stringify]="stringify"
     (openChange)="open.set($event)"
@@ -55,20 +62,19 @@
             [itemContent]="template"
             [items]="users | tuiFilterByInput"
         />
-        <button
-            appearance="accent"
-            size="m"
-            tuiButton
-            tuiDropdownButton
-            type="button"
-            (click)="open.set(false)"
-        >
-            Done
-        </button>
+        <footer tuiFloatingContainer>
+            <button
+                tuiButton
+                type="button"
+                (click)="open.set(false)"
+            >
+                Done
+            </button>
+        </footer>
     </ng-container>
 </tui-textfield>
 
-<tui-textfield class="tui-space_vertical-4">
+<tui-textfield class="field">
     <label tuiLabel>Sum</label>
     <input
         prefix="$"

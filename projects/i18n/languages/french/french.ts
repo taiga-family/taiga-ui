@@ -10,6 +10,18 @@ import {TUI_FRENCH_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_FRENCH_LANGUAGE: TuiLanguage = {
     name: 'french',
+    emojiGroups: [
+        'Smileys et émotions',
+        'Personnes et corps',
+        'Composants',
+        'Animaux et nature',
+        'Nourriture et boissons',
+        'Voyages et lieux',
+        'Activités',
+        'Objets',
+        'Symboles',
+        'Drapeaux',
+    ],
     ...TUI_FRENCH_LANGUAGE_CORE,
     ...TUI_FRENCH_LANGUAGE_KIT,
     ...TUI_FRENCH_LANGUAGE_ADDON_TABLE,

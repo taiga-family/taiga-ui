@@ -10,6 +10,18 @@ import {TUI_GERMAN_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_GERMAN_LANGUAGE: TuiLanguage = {
     name: 'german',
+    emojiGroups: [
+        'Smileys & Emotionen',
+        'Menschen & Körper',
+        'Komponenten',
+        'Tiere & Natur',
+        'Essen & Trinken',
+        'Reisen & Orte',
+        'Aktivitäten',
+        'Gegenstände',
+        'Symbole',
+        'Flaggen',
+    ],
     ...TUI_GERMAN_LANGUAGE_CORE,
     ...TUI_GERMAN_LANGUAGE_KIT,
     ...TUI_GERMAN_LANGUAGE_ADDON_TABLE,

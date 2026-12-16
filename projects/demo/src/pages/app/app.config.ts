@@ -14,6 +14,7 @@ import {
     Router,
     type UrlTree,
     withInMemoryScrolling,
+    withViewTransitions,
 } from '@angular/router';
 import {environment} from '@demo/environments/environment';
 import {WA_LOCAL_STORAGE} from '@ng-web-apis/common';
@@ -49,6 +50,7 @@ import {
     TUI_DROPDOWN_HOVER_OPTIONS,
     TUI_HINT_DEFAULT_OPTIONS,
     TUI_HINT_OPTIONS,
+    TUI_REDUCED_MOTION,
     tuiNotificationOptionsProvider,
 } from '@taiga-ui/core';
 import {TUI_POPOUT_CONFIG} from '@taiga-ui/experimental';
@@ -77,8 +79,28 @@ export const config: ApplicationConfig = {
                 scrollPositionRestoration: 'enabled',
                 anchorScrolling: 'enabled',
             }),
+            withViewTransitions({
+                skipInitialTransition: true,
+                onViewTransitionCreated: ({transition}) => {
+                    const router = inject(Router);
+                    const targetUrl = router.getCurrentNavigation()?.finalUrl;
+
+                    if (
+                        inject(TUI_REDUCED_MOTION) ||
+                        (targetUrl &&
+                            router.isActive(targetUrl, {
+                                paths: 'exact',
+                                matrixParams: 'exact',
+                                queryParams: 'ignored',
+                                fragment: 'ignored',
+                            }))
+                    ) {
+                        transition.skipTransition();
+                    }
+                },
+            }),
         ),
-        provideTaiga(),
+        provideTaiga({themeColors: ['#f6f6f6', '#333333']}),
         tuiNotificationOptionsProvider({size: 'm'}),
         provideHttpClient(withFetch()),
         {

@@ -5,6 +5,7 @@
     >
         <tui-calendar-year
             automation-id="tui-calendar__year"
+            [disabledItemHandler]="yearDisabledItemHandler"
             [initialItem]="month().year"
             [max]="max().year"
             [min]="min().year"

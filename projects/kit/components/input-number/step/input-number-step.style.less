@@ -1,9 +1,10 @@
-/*
-TODO: if :has() is supported by all browsers
- - use tui-textfield:has([tuiInputNumber]) .t-input-number {...}
- - rename .t-input-number-buttons => .t-buttons
- */
+// TODO: When the supported browsers allow scoping with tui-textfield:has([tuiInputNumber]),
+// rename .t-input-number-buttons to .t-buttons and --t-input-number-offset-end to --t-offset-end.
 tui-textfield:where(*&) {
+    &:has(> [tuiInputNumber]._with-buttons) {
+        padding-inline-end: calc(var(--t-padding) + var(--t-input-number-offset-end));
+    }
+
     .t-input-number-buttons.t-input-number-buttons {
         position: absolute;
         display: flex;
@@ -12,6 +13,8 @@ tui-textfield:where(*&) {
         flex-direction: column;
         gap: 0.125rem;
         border-radius: inherit;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
 
         & > * {
             flex: 1 1 0;
@@ -23,32 +26,26 @@ tui-textfield:where(*&) {
             }
 
             &:first-child {
+                border-top-left-radius: inherit;
                 border-top-right-radius: inherit;
             }
 
             &:last-child {
+                border-bottom-left-radius: inherit;
                 border-bottom-right-radius: inherit;
-            }
-
-            [dir='rtl'] & {
-                &:first-child {
-                    border-radius: 0;
-                    border-top-left-radius: inherit;
-                }
-
-                &:last-child {
-                    border-radius: 0;
-                    border-bottom-left-radius: inherit;
-                }
             }
         }
     }
 
-    /*
-TODO: if :has() is supported by all browsers
- - use tui-textfield:has([tuiInputNumber]) {...}
- - rename --t-input-number-offset-end => --t-offset-end
- */
+    &[dir='rtl'],
+    [dir='rtl'] & {
+        .t-input-number-buttons.t-input-number-buttons {
+            border-radius: inherit;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+    }
+
     &[data-size='l'] {
         .t-input-number-buttons.t-input-number-buttons {
             > * {
@@ -70,15 +67,12 @@ TODO: if :has() is supported by all browsers
         .t-input-number-buttons.t-input-number-buttons {
             flex-direction: row-reverse;
 
-            > * {
-                &:first-child {
-                    border-top-right-radius: inherit;
-                    border-bottom-right-radius: inherit;
-                }
+            > :first-child {
+                border-radius: inherit;
+            }
 
-                &:last-child {
-                    border-radius: 0;
-                }
+            > :last-child {
+                border-radius: 0;
             }
         }
     }
@@ -97,10 +91,6 @@ TODO: if :has() is supported by all browsers
 
 [tuiInputNumber]._with-buttons:where(*&),
 [tuiInputNumber]._with-buttons ~ .t-template {
-    inline-size: calc(100% - var(--t-input-number-offset-end));
-    margin-inline-end: var(--t-input-number-offset-end);
-}
-
-[tuiInputNumber]:where(*&)._with-buttons ~ .t-content {
+    inline-size: calc((100% - var(--t-input-number-offset-end)) / var(--t-input-scale));
     margin-inline-end: var(--t-input-number-offset-end);
 }

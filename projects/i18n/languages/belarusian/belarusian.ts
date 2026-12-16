@@ -10,6 +10,18 @@ import {TUI_BELARUSIAN_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_BELARUSIAN_LANGUAGE: TuiLanguage = {
     name: 'belarusian',
+    emojiGroups: [
+        'Смайлікі і эмоцыі',
+        'Людзі і цела',
+        'Кампаненты',
+        'Жывёлы і прырода',
+        'Ежа і напоі',
+        'Падарожжы і месцы',
+        'Заняткі',
+        'Прадметы',
+        'Сімвалы',
+        'Сцягі',
+    ],
     ...TUI_BELARUSIAN_LANGUAGE_CORE,
     ...TUI_BELARUSIAN_LANGUAGE_KIT,
     ...TUI_BELARUSIAN_LANGUAGE_ADDON_COMMERCE,

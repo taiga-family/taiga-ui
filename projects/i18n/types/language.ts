@@ -248,6 +248,23 @@ export interface TuiLanguageMeta {
     name: TuiLanguageName;
 }
 
+export type TuiEmojiGroupNames = readonly [
+    smileysAndEmotion: string,
+    peopleAndBody: string,
+    components: string,
+    animalsAndNature: string,
+    foodAndDrink: string,
+    travelAndPlaces: string,
+    activities: string,
+    objects: string,
+    symbols: string,
+    flags: string,
+];
+
+export interface TuiLanguageExperimental {
+    emojiGroups?: TuiEmojiGroupNames;
+}
+
 export interface TuiLanguage
     extends
         TuiLanguageCore,
@@ -257,4 +274,5 @@ export interface TuiLanguage
         TuiLanguageTable,
         TuiLanguageEditor,
         TuiLanguageDoc,
+        TuiLanguageExperimental,
         TuiLanguageMeta {}
