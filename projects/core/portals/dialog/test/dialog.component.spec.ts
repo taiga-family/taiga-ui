@@ -73,6 +73,49 @@ describe('Dialogs', () => {
         });
     });
 
+    it.each([
+        ['fullscreen', 120, '120px'],
+        ['fullscreen', 0, ''],
+        ['taiga', 120, '120px'],
+    ])(
+        'captures the modal scroll offset before the leave animation for %s at %i',
+        (appearance, offset, expected) => {
+            const subscription = service.open('Test', {appearance}).subscribe();
+
+            fixture.detectChanges();
+
+            const dialog: HTMLElement = fixture.debugElement.query(
+                By.css('tui-dialog'),
+            ).nativeElement;
+
+            const modal: HTMLElement = fixture.debugElement.query(
+                By.css('tui-modal'),
+            ).nativeElement;
+
+            const animation = {animationName: 'leave', finished: Promise.resolve()};
+            const getScrollOffset = jest.fn(() =>
+                modal.style.getPropertyValue('--t-scrolled'),
+            );
+
+            modal.firstElementChild!.scrollTop = offset;
+            Object.defineProperty(dialog, 'getAnimations', {
+                value: () => {
+                    if (!dialog.classList.contains('tui-leave')) {
+                        return [];
+                    }
+
+                    getScrollOffset();
+
+                    return [animation];
+                },
+            });
+            subscription.unsubscribe();
+
+            expect(dialog.isConnected).toBe(true);
+            expect(getScrollOffset).toHaveReturnedWith(expected);
+        },
+    );
+
     describe('active zone', () => {
         it('stays true when dialog is activated', () => {
             const button = fixture.debugElement.query(By.css('button'));
