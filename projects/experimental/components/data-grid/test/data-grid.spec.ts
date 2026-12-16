@@ -4,10 +4,7 @@ import {provideTaiga} from '@taiga-ui/core';
 import {TuiDataGrid, TuiDataGridDirective} from '@taiga-ui/experimental';
 
 @Component({
-    imports: [
-        // eslint-disable-next-line @taiga-ui/experience-next/short-tui-imports
-        TuiDataGridDirective,
-    ],
+    imports: [TuiDataGridDirective],
     template: `
         <div tuiDataGrid>
             @for (item of 'ABCDEFGH'; track item) {

@@ -29,7 +29,7 @@ import {TUI_EMOJI_PICKER_OPTIONS, type TuiEmoji} from './emoji-picker.options';
     imports: [
         PolymorpheusOutlet,
         TuiButton,
-        // eslint-disable-next-line @taiga-ui/experience-next/short-tui-imports
+
         TuiDataGridDirective,
         TuiDropdown,
         TuiMapperPipe,

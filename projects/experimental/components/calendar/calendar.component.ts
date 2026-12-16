@@ -47,7 +47,7 @@ import {TuiDatePicker} from './date-picker';
         TuiElasticContainer,
         TuiLink,
         TuiMapperPipe,
-        // eslint-disable-next-line @taiga-ui/experience-next/short-tui-imports
+
         TuiMonthComponent,
         TuiSlides,
     ],
