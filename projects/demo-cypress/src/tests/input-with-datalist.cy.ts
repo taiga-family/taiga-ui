@@ -2,6 +2,7 @@ import {AsyncPipe} from '@angular/common';
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {TuiDataList, TuiInput, TuiRoot} from '@taiga-ui/core';
+import {TUI_DROPDOWN_LOCATORS, TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [AsyncPipe, ReactiveFormsModule, TuiDataList, TuiInput, TuiRoot],
@@ -31,26 +32,26 @@ describe('Input + Datalist', () => {
         beforeEach(() => {
             cy.mount(TestInputWithDatalist, {componentProperties: {filler: 'HH:MM'}});
 
-            cy.get('tui-textfield input').as('textfield');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find('input').as('textfield');
         });
 
         it('Type 12 => no dropdown', () => {
             cy.get('@textfield').type('12');
 
-            cy.get('tui-dropdown').should('not.exist');
+            cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('not.exist');
         });
 
         it('Type 123 => dropdown appears', () => {
             cy.get('@textfield').type('123');
 
-            cy.get('tui-dropdown').should('be.visible');
+            cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('be.visible');
         });
 
         it('Type 123 => Press Backspace => dropdown disappears', () => {
             cy.get('@textfield').type('123');
-            cy.get('tui-dropdown').should('be.visible');
+            cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('be.visible');
             cy.get('@textfield').type('{backspace}');
-            cy.get('tui-dropdown').should('not.exist');
+            cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('not.exist');
         });
     });
 });

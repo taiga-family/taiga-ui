@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component, input, model} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TuiInput, TuiRoot} from '@taiga-ui/core';
+import {TUI_INPUT_LOCATORS, TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [FormsModule, TuiInput, TuiRoot],
@@ -49,10 +50,11 @@ describe('Input', () => {
         it('renders and stays editable', () => {
             cy.mount(TextfieldWithoutFormsSandbox);
 
-            cy.get('tui-textfield input[tuiInput]')
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
+                .find(TUI_INPUT_LOCATORS.INPUT)
                 .type('abc')
                 .should('have.value', 'abc');
-            cy.get('tui-textfield').should('not.have.attr', 'data-mode');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.attr', 'data-mode');
         });
     });
 
@@ -67,8 +69,10 @@ describe('Input', () => {
                         },
                     });
 
-                    cy.get('tui-textfield input[tuiInput]').focus();
-                    cy.get('tui-textfield').compareSnapshot(
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
+                        .find(TUI_INPUT_LOCATORS.INPUT)
+                        .focus();
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot(
                         `[filler]-initial-value_${initialValue.replaceAll(':', '-')}`,
                     );
                 });
@@ -79,14 +83,18 @@ describe('Input', () => {
             beforeEach(() => {
                 cy.mount(TestTextfield, {componentProperties: {filler: 'HH:MM'}});
 
-                cy.get('tui-textfield input[tuiInput]').focus();
+                cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
+                    .find(TUI_INPUT_LOCATORS.INPUT)
+                    .focus();
             });
 
             ['2', '23', '23:', '23:5', '23:59'].forEach((value) => {
                 it(value, () => {
-                    cy.get('tui-textfield input[tuiInput]').type(value);
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
+                        .find(TUI_INPUT_LOCATORS.INPUT)
+                        .type(value);
 
-                    cy.get('tui-textfield').compareSnapshot(
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot(
                         `[filler]-user-types_${value.replaceAll(':', '-')}`,
                     );
                 });
@@ -105,22 +113,25 @@ describe('Input', () => {
         });
 
         it('shows content for untouched field without focus', () => {
-            cy.get('tui-textfield').compareSnapshot('[content]-pristine-unfocused');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot(
+                '[content]-pristine-unfocused',
+            );
         });
 
         it('hides content and show value on focus', () => {
-            cy.get('tui-textfield input[tuiInput]').focus();
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find(TUI_INPUT_LOCATORS.INPUT).focus();
 
-            cy.get('tui-textfield').compareSnapshot('[content]-focused');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot('[content]-focused');
         });
 
         it('shows content again after blur', () => {
-            cy.get('tui-textfield input[tuiInput]')
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
+                .find(TUI_INPUT_LOCATORS.INPUT)
                 .focus()
                 .wait(300) // to ensure that all possible operations are finished
                 .blur();
 
-            cy.get('tui-textfield').compareSnapshot('[content]-after-blur');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot('[content]-after-blur');
         });
     });
 
@@ -136,12 +147,15 @@ describe('Input', () => {
         });
 
         it('long placeholder', () => {
-            cy.get('tui-textfield input[tuiInput]')
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
+                .find(TUI_INPUT_LOCATORS.INPUT)
                 .focus()
                 .wait(300) // to ensure that all possible operations are finished
                 .blur();
 
-            cy.get('tui-textfield').compareSnapshot('[placeholder]-long-placeholder');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot(
+                '[placeholder]-long-placeholder',
+            );
         });
     });
 });

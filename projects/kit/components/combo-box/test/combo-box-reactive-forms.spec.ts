@@ -4,6 +4,7 @@ import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {By} from '@angular/platform-browser';
 import {provideTaiga, TuiRoot} from '@taiga-ui/core';
 import {TuiComboBox} from '@taiga-ui/kit';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 describe('TuiComboBoxDirective with reactive forms', () => {
     @Component({
@@ -55,7 +56,9 @@ describe('TuiComboBoxDirective with reactive forms', () => {
     });
 
     it('preserves initial values in non-strict mode', () => {
-        const inputs = fixture.debugElement.queryAll(By.css('input[tuiComboBox]'));
+        const inputs = fixture.debugElement.queryAll(
+            By.css(TUI_TEXTFIELD_LOCATORS.INPUT),
+        );
 
         expect(fixture.componentInstance.control.value).toBe('https://example.com');
         expect((inputs[0]?.nativeElement as HTMLInputElement).value).toBe(
@@ -66,7 +69,10 @@ describe('TuiComboBoxDirective with reactive forms', () => {
     });
 
     it('does not propagate free text in strict mode', () => {
-        const inputs = fixture.debugElement.queryAll(By.css('input[tuiComboBox]'));
+        const inputs = fixture.debugElement.queryAll(
+            By.css(TUI_TEXTFIELD_LOCATORS.INPUT),
+        );
+
         const input = inputs[2]?.nativeElement as HTMLInputElement;
 
         input.value = 'Unknown';
@@ -77,7 +83,7 @@ describe('TuiComboBoxDirective with reactive forms', () => {
     });
 
     it('preserves values updated programmatically', () => {
-        const input = fixture.debugElement.query(By.css('input[tuiComboBox]'))
+        const input = fixture.debugElement.query(By.css(TUI_TEXTFIELD_LOCATORS.INPUT))
             .nativeElement as HTMLInputElement;
 
         fixture.componentInstance.control.setValue('Programmatic');
@@ -88,7 +94,7 @@ describe('TuiComboBoxDirective with reactive forms', () => {
     });
 
     it('clears the form control when the user clears the input', () => {
-        const input = fixture.debugElement.query(By.css('input[tuiComboBox]'))
+        const input = fixture.debugElement.query(By.css(TUI_TEXTFIELD_LOCATORS.INPUT))
             .nativeElement as HTMLInputElement;
 
         input.value = '';
@@ -99,7 +105,7 @@ describe('TuiComboBoxDirective with reactive forms', () => {
     });
 
     it('updates the form control when typing', () => {
-        const input = fixture.debugElement.query(By.css('input[tuiComboBox]'))
+        const input = fixture.debugElement.query(By.css(TUI_TEXTFIELD_LOCATORS.INPUT))
             .nativeElement as HTMLInputElement;
 
         input.value = 'Updated';

@@ -2,6 +2,10 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TuiRoot, TuiTextfield} from '@taiga-ui/core';
 import {TuiInputNumber} from '@taiga-ui/kit';
+import {
+    TUI_INPUT_NUMBER_LOCATORS,
+    TUI_TEXTFIELD_LOCATORS,
+} from '@taiga-ui/testing/locators';
 
 describe('InputNumber | Form control is patched with empty string', () => {
     @Component({
@@ -42,7 +46,7 @@ describe('InputNumber | Form control is patched with empty string', () => {
 
     beforeEach(() => {
         cy.mount(Test);
-        cy.get('[tuiInputNumber]').as('textfield');
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT).as('textfield');
         cy.get('@textfield').type('123');
     });
 
@@ -50,7 +54,7 @@ describe('InputNumber | Form control is patched with empty string', () => {
         cy.get('#42').click();
 
         cy.get('@textfield').should('have.value', '42');
-        cy.get('tui-textfield').compareSnapshot({
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot({
             name: 'input-number-write-value-42',
             cypressScreenshotOptions: {padding: 8},
         });
@@ -60,7 +64,7 @@ describe('InputNumber | Form control is patched with empty string', () => {
         cy.get('#null').click();
 
         cy.get('@textfield').should('have.value', '');
-        cy.get('tui-textfield').compareSnapshot({
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot({
             name: 'input-number-write-value-empty-string',
             cypressScreenshotOptions: {padding: 8},
         });
@@ -71,7 +75,7 @@ describe('InputNumber | Form control is patched with empty string', () => {
         cy.get('#42').click();
 
         cy.get('@textfield').should('have.value', '42');
-        cy.get('tui-textfield').compareSnapshot({
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot({
             name: 'input-number-write-value-42-after-empty',
             cypressScreenshotOptions: {padding: 8},
         });

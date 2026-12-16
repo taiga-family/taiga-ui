@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {TuiRoot, TuiTextfield} from '@taiga-ui/core';
 import {TuiChevron, TuiSelect} from '@taiga-ui/kit';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [
@@ -55,7 +56,7 @@ describe('Select', () => {
     it('show selected value after disabled', () => {
         cy.mount(Sandbox).wait(1_000);
 
-        cy.get('tui-textfield input').should('be.disabled');
-        cy.get('tui-textfield').compareSnapshot('tui-textfield-disabled');
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find('input').should('be.disabled');
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot('tui-textfield-disabled');
     });
 });

@@ -1,5 +1,6 @@
 import {PerformanceCollector, type TuiDocumentationPagePO} from '@demo-playwright/utils';
 import {type Locator, type Page} from '@playwright/test';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 export interface DropdownCtx {
     example: ReturnType<TuiDocumentationPagePO['getExample']>;
@@ -33,7 +34,11 @@ export function createDropdownCtx(
     example: ReturnType<TuiDocumentationPagePO['getExample']>,
 ): DropdownCtx {
     const dropdownTrigger = example.locator('[tuiDropdown]').first();
-    const filterInput = example.locator('tui-textfield input').first();
+    const filterInput = example
+        .locator(TUI_TEXTFIELD_LOCATORS.HOST)
+        .locator('input')
+        .first();
+
     const exampleHost = example.first();
 
     return {example, dropdownTrigger, filterInput, exampleHost};

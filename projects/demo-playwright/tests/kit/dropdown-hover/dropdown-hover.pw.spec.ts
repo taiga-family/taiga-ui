@@ -25,7 +25,7 @@ test.describe('DropdownHover', () => {
 
             test('opens dropdown after hover and hide after click', async ({page}) => {
                 const button = example.locator('button', {hasText: 'Hoverable'});
-                const dropdown = page.locator('tui-dropdown');
+                const dropdown = page.locator(TUI_DROPDOWN_LOCATORS.HOST);
 
                 await button.hover();
                 await page.waitForTimeout(300);
@@ -37,7 +37,7 @@ test.describe('DropdownHover', () => {
 
             test('opens dropdown after hover and instantly click', async ({page}) => {
                 const button = example.locator('button', {hasText: 'Hoverable'});
-                const dropdown = page.locator('tui-dropdown');
+                const dropdown = page.locator(TUI_DROPDOWN_LOCATORS.HOST);
 
                 await button.evaluate((el) => {
                     el.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));

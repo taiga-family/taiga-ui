@@ -3,6 +3,7 @@ import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {TuiDay} from '@taiga-ui/cdk';
 import {TuiRoot} from '@taiga-ui/core';
 import {TuiInputDate} from '@taiga-ui/kit';
+import {TUI_INPUT_DATE_LOCATORS} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 
 describe('InputDate | control.setValue is used inside effect', () => {
@@ -62,7 +63,7 @@ describe('InputDate | control.setValue is used inside effect', () => {
 
     beforeEach(() => {
         cy.mount(SandBox, {componentProperties: {count: createOutputSpy('count')}});
-        cy.get('[tuiInputDate]').as('textfield');
+        cy.get(TUI_INPUT_DATE_LOCATORS.INPUT).as('textfield');
         cy.get('@textfield').should('have.value', '02.01.2000');
         cy.get('@count').should('have.been.calledOnce');
     });

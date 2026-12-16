@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {TuiButton, TuiDialog, TuiRoot, TuiTextfield} from '@taiga-ui/core';
 import {TuiDataListWrapper, TuiSelect} from '@taiga-ui/kit';
+import {TUI_DATA_LIST_LOCATORS, TUI_SELECT_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [
@@ -94,10 +95,10 @@ describe('Nested root', () => {
         cy.get('body').compareSnapshot('tui-nested-root__2');
         cy.get('body').click(0, 0);
 
-        cy.get('[tuiSelect]').eq(1).click();
+        cy.get(TUI_SELECT_LOCATORS.INPUT).eq(1).click();
         cy.get('body').compareSnapshot('tui-nested-root__3');
 
-        cy.get('tui-data-list button').eq(1).click();
+        cy.get(TUI_DATA_LIST_LOCATORS.HOST).find('button').eq(1).click();
         cy.get('body').compareSnapshot('tui-nested-root__4');
     });
 });

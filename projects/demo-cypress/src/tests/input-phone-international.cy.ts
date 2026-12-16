@@ -18,6 +18,13 @@ import {
     TuiInputPhoneInternational,
     tuiInputPhoneInternationalOptionsProvider,
 } from '@taiga-ui/kit';
+import {
+    TUI_DATA_LIST_LOCATORS,
+    TUI_DROPDOWN_LOCATORS,
+    TUI_INPUT_LOCATORS,
+    TUI_INPUT_PHONE_INTERNATIONAL_LOCATORS,
+    TUI_TEXTFIELD_LOCATORS,
+} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 
 @Component({
@@ -84,28 +91,39 @@ describe('InputPhoneInternational', () => {
 
         it('closes on second country selector click without moving focus from search', () => {
             cy.get('@select').click();
-            cy.get('tui-dropdown').should('be.visible');
-            cy.get('tui-dropdown input[tuiInput]').should('be.focused');
+            cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('be.visible');
+            cy.get(TUI_DROPDOWN_LOCATORS.HOST)
+                .find(TUI_INPUT_LOCATORS.INPUT)
+                .should('be.focused');
 
             cy.get('@select').trigger('pointerdown');
-            cy.get('tui-dropdown input[tuiInput]').should('be.focused');
+            cy.get(TUI_DROPDOWN_LOCATORS.HOST)
+                .find(TUI_INPUT_LOCATORS.INPUT)
+                .should('be.focused');
 
             cy.get('@select').click();
-            cy.get('tui-dropdown').should('not.exist');
+            cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('not.exist');
         });
 
         it('closes on second country selector click without moving focus from option', () => {
             cy.get('@select').click();
-            cy.get('tui-dropdown input[tuiInput]')
+            cy.get(TUI_DROPDOWN_LOCATORS.HOST)
+                .find(TUI_INPUT_LOCATORS.INPUT)
                 .should('be.focused')
                 .type('{downArrow}');
-            cy.get('tui-dropdown [tuiOption]').first().should('be.focused');
+            cy.get(TUI_DROPDOWN_LOCATORS.HOST)
+                .find(TUI_DATA_LIST_LOCATORS.OPTION)
+                .first()
+                .should('be.focused');
 
             cy.get('@select').trigger('pointerdown');
-            cy.get('tui-dropdown [tuiOption]').first().should('be.focused');
+            cy.get(TUI_DROPDOWN_LOCATORS.HOST)
+                .find(TUI_DATA_LIST_LOCATORS.OPTION)
+                .first()
+                .should('be.focused');
 
             cy.get('@select').click();
-            cy.get('tui-dropdown').should('not.exist');
+            cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('not.exist');
         });
     });
 
@@ -291,7 +309,7 @@ describe('InputPhoneInternational', () => {
                 cy.wait(1);
 
                 cy.get('@input').should('have.value', '+7 777 777-7777');
-                cy.get('tui-textfield').compareSnapshot({
+                cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot({
                     name: 'phone-18n-formatted-value',
                     cypressScreenshotOptions: {padding: 8},
                 });
@@ -349,7 +367,11 @@ describe('InputPhoneInternational', () => {
 
                 cy.get('@input').focus().blur();
 
-                cy.get('tui-textfield').should('have.attr', 'data-mode', 'invalid');
+                cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                    'have.attr',
+                    'data-mode',
+                    'invalid',
+                );
 
                 cy.get('@input').should('have.attr', 'aria-invalid', 'false');
 
@@ -366,7 +388,7 @@ describe('InputPhoneInternational', () => {
                     expect(ngControl.status).to.equal('VALID');
                 });
 
-                cy.get('tui-textfield').compareSnapshot({
+                cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot({
                     name: 'phone-manual-invalid',
                     cypressScreenshotOptions: {padding: 8},
                 });
@@ -378,9 +400,13 @@ describe('InputPhoneInternational', () => {
 
             initAliases();
 
-            cy.get('tui-textfield').should('have.attr', 'data-mode', 'invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should(
+                'have.attr',
+                'data-mode',
+                'invalid',
+            );
 
-            cy.get('tui-textfield').compareSnapshot({
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot({
                 name: 'phone-manual-invalid-untouched',
                 cypressScreenshotOptions: {padding: 8},
             });
@@ -389,10 +415,16 @@ describe('InputPhoneInternational', () => {
 });
 
 function initAliases(): void {
-    cy.get('tui-textfield input[tuiInputPhoneInternational]').as('input');
-    cy.get('tui-textfield button[tuiChevron]').as('select');
+    cy.get(TUI_TEXTFIELD_LOCATORS.HOST)
+        .find(TUI_INPUT_PHONE_INTERNATIONAL_LOCATORS.INPUT)
+        .as('input');
+    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find('button[tuiChevron]').as('select');
 }
 
 function selectCountry(countryName: string): void {
-    cy.get('tui-dropdown tui-data-list [tuiOption]').contains(countryName).click();
+    cy.get(TUI_DROPDOWN_LOCATORS.HOST)
+        .find(TUI_DATA_LIST_LOCATORS.HOST)
+        .find(TUI_DATA_LIST_LOCATORS.OPTION)
+        .contains(countryName)
+        .click();
 }

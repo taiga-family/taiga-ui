@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TuiDataList, TuiDropdown, TuiOption, TuiRoot, TuiTextfield} from '@taiga-ui/core';
 import {TuiDataListWrapper, TuiSelect} from '@taiga-ui/kit';
+import {TUI_SELECT_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [
@@ -66,8 +67,8 @@ describe('DropdownContext', () => {
     it('keeps nested select dropdown width after context menu is opened', () => {
         cy.mount(Test);
 
-        cy.get('[tuiSelect]').click();
-        cy.get('[tuiSelect]').rightclick(40, 40);
+        cy.get(TUI_SELECT_LOCATORS.INPUT).click();
+        cy.get(TUI_SELECT_LOCATORS.INPUT).rightclick(40, 40);
 
         cy.compareSnapshot('dropdown-context-nested-select');
     });

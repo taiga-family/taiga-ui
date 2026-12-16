@@ -5,6 +5,7 @@ import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
 import {form, FormField, minError, validate} from '@angular/forms/signals';
 import {TuiRoot} from '@taiga-ui/core';
 import {TuiInputRange} from '@taiga-ui/kit';
+import {TUI_INPUT_RANGE_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [FormField, TuiInputRange, TuiRoot],
@@ -52,7 +53,7 @@ export class Sandbox {
 }
 
 function snapshot(name: string): void {
-    cy.get('tui-input-range').compareSnapshot({
+    cy.get(TUI_INPUT_RANGE_LOCATORS.HOST).compareSnapshot({
         name: `tuiInputRange-${name}`,
         cypressScreenshotOptions: {padding: 8},
     });
@@ -62,7 +63,7 @@ describe('tuiInputRange + signal forms', () => {
     beforeEach(() => {
         cy.viewport(400, 200);
         cy.mount(Sandbox);
-        cy.get('tui-input-range tui-textfield').as('textfield');
+        cy.get(`${TUI_INPUT_RANGE_LOCATORS.HOST} tui-textfield`).as('textfield');
     });
 
     it('invalid but untouched => no invalid decoration', () => {

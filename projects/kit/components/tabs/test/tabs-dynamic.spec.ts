@@ -11,6 +11,7 @@ import {provideRouter, RouterLink, RouterLinkActive} from '@angular/router';
 import {RouterTestingHarness} from '@angular/router/testing';
 import {provideTaiga} from '@taiga-ui/core';
 import {TuiTabs, TuiTabsDirective} from '@taiga-ui/kit';
+import {TUI_TABS_LOCATORS} from '@taiga-ui/testing/locators';
 
 describe('Tabs | dynamic tabs', () => {
     @Component({template: ''})
@@ -62,7 +63,7 @@ describe('Tabs | dynamic tabs', () => {
 
     function getTabs(fixture: ComponentFixture<unknown>): HTMLElement[] {
         return fixture.debugElement
-            .queryAll(By.css('[tuiTab]'))
+            .queryAll(By.css(TUI_TABS_LOCATORS.TAB))
             .map((tab: DebugElement) => tab.nativeElement as HTMLElement);
     }
 

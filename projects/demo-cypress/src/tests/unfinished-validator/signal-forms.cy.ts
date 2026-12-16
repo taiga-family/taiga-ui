@@ -8,6 +8,7 @@ import {form, FormField} from '@angular/forms/signals';
 import {TuiDay} from '@taiga-ui/cdk';
 import {TuiError, TuiRoot, tuiValidationErrorsProvider} from '@taiga-ui/core';
 import {TuiInputDate, TuiUnfinishedValidator} from '@taiga-ui/kit';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 describe('tuiUnfinishedValidator + signal forms', () => {
     const UNFINISHED_MESSAGE = 'Fill in the date or leave the field empty';
@@ -122,7 +123,7 @@ describe('tuiUnfinishedValidator + signal forms', () => {
 
                     cy.get('#invalid').should('have.text', 'true');
                     cy.get('@input').should('have.attr', 'aria-invalid', 'true');
-                    cy.get('tui-textfield').should('have.class', 'tui-invalid');
+                    cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
                 });
 
                 it('shows the message of the validator', () => {

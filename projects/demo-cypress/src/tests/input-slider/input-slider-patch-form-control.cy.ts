@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component, input} from '@angular/core';
 import {FormControl, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {TuiRoot, TuiTextfield} from '@taiga-ui/core';
 import {tuiInputNumberOptionsProvider, TuiInputSlider} from '@taiga-ui/kit';
+import {TUI_INPUT_SLIDER_LOCATORS, TUI_SLIDER_LOCATORS} from '@taiga-ui/testing/locators';
 
 describe('InputSlider | Patch form control value', () => {
     @Component({
@@ -60,13 +61,13 @@ describe('InputSlider | Patch form control value', () => {
     (['ngModel', 'formControl'] as const).forEach((formApproach) => {
         it(formApproach, () => {
             cy.mount(SandBox, {componentProperties: {formApproach}});
-            cy.get('[tuiInputSlider]').should('have.value', '0');
-            cy.get('[tuiSlider]').should('have.value', '0');
+            cy.get(TUI_INPUT_SLIDER_LOCATORS.INPUT).should('have.value', '0');
+            cy.get(TUI_SLIDER_LOCATORS.HOST).should('have.value', '0');
 
             cy.get('#patch').click();
 
-            cy.get('[tuiInputSlider]').should('have.value', '0.50');
-            cy.get('[tuiSlider]').should('have.value', 0.5);
+            cy.get(TUI_INPUT_SLIDER_LOCATORS.INPUT).should('have.value', '0.50');
+            cy.get(TUI_SLIDER_LOCATORS.HOST).should('have.value', 0.5);
 
             cy.compareSnapshot(`input-slider-patch-control-value-${formApproach}`);
         });

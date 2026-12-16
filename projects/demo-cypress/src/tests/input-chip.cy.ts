@@ -10,6 +10,7 @@ import {
     TuiTextfield,
 } from '@taiga-ui/core';
 import {TuiChevron, TuiInputChip, TuiMultiSelect, TuiSwitch} from '@taiga-ui/kit';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 interface User {
     readonly name: string;
@@ -115,7 +116,7 @@ describe('InputChip', () => {
     beforeEach(() => cy.mount(TestInputDate));
 
     it('verify dropdown functionality with interactive checkbox', () => {
-        cy.get('tui-textfield').click();
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).click();
 
         cy.compareSnapshot('input-chip-multi-select');
     });

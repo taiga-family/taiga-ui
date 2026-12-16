@@ -1,6 +1,7 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
 import {expect, type Locator, type Page, test} from '@playwright/test';
+import {TUI_HINT_LOCATORS} from '@taiga-ui/testing/locators';
 
 type BoundingBox = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
 
@@ -44,7 +45,7 @@ test.describe('LineChart', () => {
             );
 
             const {demo} = new TuiDocumentationPagePO(page);
-            const hint = page.locator('tui-hint');
+            const hint = page.locator(TUI_HINT_LOCATORS.HOST);
 
             await demo.locator('tui-line-chart .t-column').nth(3).hover();
             await expect(hint).toBeVisible();

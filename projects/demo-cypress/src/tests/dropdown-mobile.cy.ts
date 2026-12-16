@@ -24,6 +24,10 @@ import {
     TuiSelect,
 } from '@taiga-ui/kit';
 import {TuiFloatingContainer} from '@taiga-ui/layout';
+import {
+    TUI_DATA_LIST_LOCATORS,
+    TUI_INPUT_CHIP_LOCATORS,
+} from '@taiga-ui/testing/locators';
 
 // Note: webpack compilation error
 // Do not change to @demo/utils
@@ -176,7 +180,7 @@ describe('DropdownMobile', () => {
         it('Closes and selects value', () => {
             cy.get('input[tuiSelect]').focus();
             cy.get('input[tuiSelect]').click();
-            cy.get('[tuiOption]').first().click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.compareSnapshot('sheet-view-closed');
         });
@@ -184,23 +188,23 @@ describe('DropdownMobile', () => {
 
     describe('Type view', () => {
         it('Opens properly inside dialog', () => {
-            cy.get('input[tuiInputChip]').click();
+            cy.get(TUI_INPUT_CHIP_LOCATORS.INPUT).click();
 
             cy.compareSnapshot('type-view-opened');
         });
 
         it('Filters items as you type', () => {
-            cy.get('input[tuiInputChip]').click();
-            cy.get('input[tuiInputChip]').type('Alex');
+            cy.get(TUI_INPUT_CHIP_LOCATORS.INPUT).click();
+            cy.get(TUI_INPUT_CHIP_LOCATORS.INPUT).type('Alex');
 
             cy.compareSnapshot('type-view-filtered');
         });
 
         it('Closes with selected values', () => {
-            cy.get('input[tuiInputChip]').click();
-            cy.get('input[tuiInputChip]').type('Alex');
+            cy.get(TUI_INPUT_CHIP_LOCATORS.INPUT).click();
+            cy.get(TUI_INPUT_CHIP_LOCATORS.INPUT).type('Alex');
 
-            cy.get('[tuiOption]').first().click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
             cy.get('button[tuiButton]').click();
 
             cy.compareSnapshot('type-view-closed');

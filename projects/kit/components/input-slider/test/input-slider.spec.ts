@@ -8,6 +8,7 @@ import {type ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/tes
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {provideTaiga, type TuiKeySteps} from '@taiga-ui/core';
 import {TuiInputSlider} from '@taiga-ui/kit';
+import {TUI_INPUT_SLIDER_LOCATORS, TUI_SLIDER_LOCATORS} from '@taiga-ui/testing/locators';
 
 describe('InputSlider with event coalescing', () => {
     @Component({
@@ -52,8 +53,8 @@ describe('InputSlider with event coalescing', () => {
         fixture = TestBed.createComponent(Test);
         fixture.detectChanges();
         await fixture.whenStable();
-        textfield = fixture.nativeElement.querySelector('[tuiInputSlider]');
-        slider = fixture.nativeElement.querySelector('[tuiSlider]');
+        textfield = fixture.nativeElement.querySelector(TUI_INPUT_SLIDER_LOCATORS.INPUT);
+        slider = fixture.nativeElement.querySelector(TUI_SLIDER_LOCATORS.HOST);
     });
 
     it('updates the control once without waiting for change detection', () => {

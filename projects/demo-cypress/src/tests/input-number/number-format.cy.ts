@@ -7,6 +7,7 @@ import {
     TuiTextfield,
 } from '@taiga-ui/core';
 import {TuiInputNumber} from '@taiga-ui/kit';
+import {TUI_INPUT_NUMBER_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [FormsModule, TuiInputNumber, TuiNumberFormat, TuiRoot, TuiTextfield],
@@ -33,7 +34,7 @@ describe('InputNumber with [tuiNumberFormat]', () => {
     it('[precision]=Infinity', () => {
         cy.mount(Test, {componentProperties: {numberFormat: {precision: Infinity}}});
 
-        cy.get('[tuiInputNumber]')
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
             .type(',123456789012345')
             .should('have.value', '0.123456789012345')
             .should('have.prop', 'selectionStart', '0.123456789012345'.length)

@@ -14,6 +14,7 @@ import {
     TuiDayRange,
 } from '@taiga-ui/cdk';
 import {type TuiMarkerHandler} from '@taiga-ui/core';
+import {TUI_CALENDAR_SHEET_LOCATORS} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 import {of} from 'rxjs';
 
@@ -113,9 +114,7 @@ describe('Mobile calendar', () => {
                 componentProperties: {confirm: createOutputSpy('onConfirmSpy')},
             });
 
-            cy.get(
-                '[automation-id="tui-primitive-calendar-mobile__cell"].t-cell_today',
-            ).click();
+            cy.get(`${TUI_CALENDAR_SHEET_LOCATORS.CELL}.t-cell_today`).click();
             cy.get('[automation-id="tui-mobile-calendar__confirm"]').click();
             cy.get('@onConfirmSpy').should('be.calledWith', today);
         });
@@ -128,9 +127,7 @@ describe('Mobile calendar', () => {
                 },
             });
 
-            cy.get(
-                '[automation-id="tui-primitive-calendar-mobile__cell"].t-cell_today',
-            ).click();
+            cy.get(`${TUI_CALENDAR_SHEET_LOCATORS.CELL}.t-cell_today`).click();
             cy.get('[automation-id="tui-mobile-calendar__confirm"]').click();
             cy.get('@onConfirmSpy').should(
                 'be.calledWith',
@@ -148,9 +145,7 @@ describe('Mobile calendar', () => {
                     cy.wait(500).then(() => {
                         component.calendar().setYear(1950);
 
-                        cy.get(
-                            '[automation-id="tui-primitive-calendar-mobile__cell"]:visible',
-                        )
+                        cy.get(`${TUI_CALENDAR_SHEET_LOCATORS.CELL}:visible`)
                             .eq(0)
                             .click();
 

@@ -32,9 +32,12 @@ export default [
         files: [
             'projects/demo/src/pages/components/icon/examples/4/index.ts',
             'projects/demo/src/pages/markup/breakpoints/index.ts',
-            '**/*.pw.spec.ts',
+            '**/*.spec.ts',
             '**/*.po.ts',
             '**/*.eo.ts',
+            '**/*.mixin.ts',
+            '**/*.cy.ts',
+            'projects/demo-playwright/tests/performance/dropdown/utils.ts',
         ],
     },
     {

@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component, model} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TuiRoot, TuiTextfield} from '@taiga-ui/core';
 import {TuiInputNumber} from '@taiga-ui/kit';
+import {TUI_INPUT_NUMBER_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [FormsModule, TuiInputNumber, TuiRoot, TuiTextfield],
@@ -45,7 +46,7 @@ describe('InputNumber with [attr.maxlength]', () => {
         });
 
         it('Enter 12345 => 123 (value is NOT replaced by max value)', () => {
-            cy.get('[tuiInputNumber]')
+            cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
                 .type('12345')
                 .should('have.value', '123')
                 .should('have.prop', 'selectionStart', 3)
@@ -53,7 +54,7 @@ describe('InputNumber with [attr.maxlength]', () => {
         });
 
         it('Enter 777 => 333 (max limit still works)', () => {
-            cy.get('[tuiInputNumber]')
+            cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
                 .type('777')
                 .should('have.value', '333')
                 .should('have.prop', 'selectionStart', 3)
@@ -69,9 +70,9 @@ describe('InputNumber with [attr.maxlength]', () => {
             },
         });
 
-        cy.get('[tuiInputNumber]').type('12345').should('have.value', '123');
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT).type('12345').should('have.value', '123');
         cy.get('button').contains('Increase limits').click();
-        cy.get('[tuiInputNumber]')
+        cy.get(TUI_INPUT_NUMBER_LOCATORS.INPUT)
             .type('456')
             .should('have.value', '1 234')
             .clear()

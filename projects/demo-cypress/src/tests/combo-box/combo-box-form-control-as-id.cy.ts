@@ -12,6 +12,7 @@ import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {type TuiStringHandler, type TuiStringMatcher} from '@taiga-ui/cdk';
 import {TuiDataList, TuiRoot} from '@taiga-ui/core';
 import {TuiChevron, TuiComboBox} from '@taiga-ui/kit';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 
 interface Item {
@@ -106,18 +107,18 @@ describe('ComboBox + form control contains IDs of items from datalist', () => {
 
             it('textfield initially empty during items loading', () => {
                 cy.smartTick(100, {fixture});
-                cy.get('[tuiComboBox]').should('have.value', '');
+                cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).should('have.value', '');
                 cy.smartTick(900, {fixture});
-                cy.get('[tuiComboBox]').should('have.value', '');
+                cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).should('have.value', '');
                 cy.smartTick(1_000, {fixture});
-                cy.get('[tuiComboBox]').should('have.value', '');
+                cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).should('have.value', '');
             });
 
             it('textfield are filled with value when items are loaded', () => {
                 cy.smartTick(1_000, {fixture});
-                cy.get('[tuiComboBox]').should('have.value', '');
+                cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).should('have.value', '');
                 cy.smartTick(2_000, {fixture});
-                cy.get('[tuiComboBox]').should('have.value', 'Eric Idle');
+                cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).should('have.value', 'Eric Idle');
             });
         });
 
@@ -136,26 +137,26 @@ describe('ComboBox + form control contains IDs of items from datalist', () => {
             });
 
             it('user enters item ID', () => {
-                cy.get('[tuiComboBox]').type('42');
+                cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('42');
 
                 cy.smartTick(1_000, {fixture});
-                cy.get('[tuiComboBox]').should('have.value', '42');
+                cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).should('have.value', '42');
                 cy.get('@valueChanges').should('not.have.been.called');
 
                 cy.smartTick(2_000, {fixture});
-                cy.get('[tuiComboBox]').should('have.value', 'John Cleese');
+                cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).should('have.value', 'John Cleese');
                 cy.get('@valueChanges').should('have.been.calledOnceWith', 42);
             });
 
             it('user enters item name', () => {
-                cy.get('[tuiComboBox]').type('tErRy JoNeS');
+                cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('tErRy JoNeS');
 
                 cy.smartTick(1_000, {fixture});
-                cy.get('[tuiComboBox]').should('have.value', 'tErRy JoNeS');
+                cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).should('have.value', 'tErRy JoNeS');
                 cy.get('@valueChanges').should('not.have.been.called');
 
                 cy.smartTick(2_000, {fixture});
-                cy.get('[tuiComboBox]').should('have.value', 'Terry Jones');
+                cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).should('have.value', 'Terry Jones');
                 cy.get('@valueChanges').should('have.been.calledOnceWith', 777);
             });
         });

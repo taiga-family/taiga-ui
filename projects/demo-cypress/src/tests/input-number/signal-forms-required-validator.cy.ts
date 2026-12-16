@@ -6,6 +6,7 @@ import {FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
 import {form, FormField, required} from '@angular/forms/signals';
 import {TuiRoot} from '@taiga-ui/core';
 import {TuiInputNumber} from '@taiga-ui/kit';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 describe('tuiInputNumber[step] + required validator', () => {
     @Component({
@@ -70,7 +71,7 @@ describe('tuiInputNumber[step] + required validator', () => {
     ];
 
     function snapshot(description: string): void {
-        cy.get('tui-textfield').compareSnapshot({
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).compareSnapshot({
             name: `InputNumberStep-required-${description}`,
             cypressScreenshotOptions: {padding: 8},
         });
@@ -87,7 +88,7 @@ describe('tuiInputNumber[step] + required validator', () => {
             it('invalid but untouched => nothing is marked as invalid', () => {
                 cy.get('#touched').should('have.text', 'false');
 
-                cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+                cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
                 cy.get('@input').should('have.attr', 'aria-invalid', 'false');
                 cy.get('@input').should('not.have.attr', 'data-mode', 'invalid');
 
@@ -98,7 +99,7 @@ describe('tuiInputNumber[step] + required validator', () => {
                 cy.get('@input').focus().blur();
 
                 cy.get('#touched').should('have.text', 'true');
-                cy.get('tui-textfield').should('have.class', 'tui-invalid');
+                cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
                 cy.get('@input').should('have.attr', 'aria-invalid', 'true');
 
                 snapshot(`touched-invalid-${component.name}`);

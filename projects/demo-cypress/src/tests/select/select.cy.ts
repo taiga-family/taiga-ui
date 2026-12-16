@@ -4,6 +4,11 @@ import {type TuiContext, type TuiStringHandler} from '@taiga-ui/cdk';
 import {TuiRoot, TuiTextfield} from '@taiga-ui/core';
 import {TuiChevron, TuiDataListWrapper, TuiSelect} from '@taiga-ui/kit';
 import {type PolymorpheusContent} from '@taiga-ui/polymorpheus';
+import {
+    TUI_DATA_LIST_LOCATORS,
+    TUI_SELECT_LOCATORS,
+    TUI_TEXTFIELD_LOCATORS,
+} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 
 interface User {
@@ -77,14 +82,14 @@ describe('Select', () => {
         });
 
         it('form control has initial value => initial option has check mark', () => {
-            cy.get('[tuiSelect]').click().should('have.value', 'User0');
+            cy.get(TUI_SELECT_LOCATORS.INPUT).click().should('have.value', 'User0');
 
-            cy.get('[tuiOption]')
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION)
                 .contains('User0')
                 .find('input[type="checkbox"]')
                 .should('be.checked');
 
-            cy.get('[tuiOption]')
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION)
                 .contains('User2')
                 .find('input[type="checkbox"]')
                 .should('not.exist');
@@ -93,16 +98,16 @@ describe('Select', () => {
         });
 
         it('select new option from datalist => new option has check mark', () => {
-            cy.get('[tuiSelect]').click();
-            cy.get('[tuiOption]').last().click();
-            cy.get('[tuiSelect]').click();
+            cy.get(TUI_SELECT_LOCATORS.INPUT).click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).last().click();
+            cy.get(TUI_SELECT_LOCATORS.INPUT).click();
 
-            cy.get('[tuiOption]')
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION)
                 .contains('User0')
                 .find('input[type="checkbox"]')
                 .should('not.exist');
 
-            cy.get('[tuiOption]')
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION)
                 .last()
                 .find('input[type="checkbox"]')
                 .should('be.checked');
@@ -119,8 +124,8 @@ describe('Select', () => {
         });
 
         it('emits (itemClick) on the first option click ', () => {
-            cy.get('[tuiSelect]').click();
-            cy.get('[tuiOption]').first().click();
+            cy.get(TUI_SELECT_LOCATORS.INPUT).click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).first().click();
 
             cy.get('@itemClick').should('have.been.calledWith', {
                 name: 'User0',
@@ -129,8 +134,8 @@ describe('Select', () => {
         });
 
         it('emits (itemClick) on the last option click ', () => {
-            cy.get('[tuiSelect]').click();
-            cy.get('[tuiOption]').last().click();
+            cy.get(TUI_SELECT_LOCATORS.INPUT).click();
+            cy.get(TUI_DATA_LIST_LOCATORS.OPTION).last().click();
 
             cy.get('@itemClick').should('have.been.calledWith', {
                 name: 'User4',
@@ -147,8 +152,14 @@ describe('Select', () => {
             },
         });
 
-        cy.get('tui-textfield:has([tuiSelect])').should('contain.text', 'User0');
+        cy.get(`${TUI_TEXTFIELD_LOCATORS.HOST}:has(${TUI_SELECT_LOCATORS.INPUT})`).should(
+            'contain.text',
+            'User0',
+        );
         cy.get('#patch').click();
-        cy.get('tui-textfield:has([tuiSelect])').should('contain.text', 'User4');
+        cy.get(`${TUI_TEXTFIELD_LOCATORS.HOST}:has(${TUI_SELECT_LOCATORS.INPUT})`).should(
+            'contain.text',
+            'User4',
+        );
     });
 });

@@ -12,6 +12,7 @@ import {
 } from '@angular/forms/signals';
 import {TuiRoot} from '@taiga-ui/core';
 import {TuiInputNumber} from '@taiga-ui/kit';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [FormField, TuiInputNumber, TuiRoot],
@@ -118,7 +119,7 @@ describe('tuiInputNumber + signal forms', () => {
         it('invalid but untouched => no invalid decoration', () => {
             cy.get('#invalid').should('have.text', 'true');
 
-            cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
             cy.get('@input').should('have.attr', 'aria-invalid', 'false');
         });
 
@@ -126,7 +127,7 @@ describe('tuiInputNumber + signal forms', () => {
             cy.get('@input').focus().blur();
 
             cy.get('#touched').should('have.text', 'true');
-            cy.get('tui-textfield').should('have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
             cy.get('@input').should('have.attr', 'aria-invalid', 'true');
         });
 
@@ -134,7 +135,7 @@ describe('tuiInputNumber + signal forms', () => {
             cy.get('#mark-touched').click();
 
             cy.get('#touched').should('have.text', 'true');
-            cy.get('tui-textfield').should('have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
             cy.get('@input').should('have.attr', 'aria-invalid', 'true');
         });
     });
@@ -143,12 +144,12 @@ describe('tuiInputNumber + signal forms', () => {
         cy.get('@input').type('42').blur();
 
         cy.get('#invalid').should('have.text', 'false');
-        cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
 
         cy.get('#strict').click();
 
         cy.get('#invalid').should('have.text', 'true');
-        cy.get('tui-textfield').should('have.class', 'tui-invalid');
+        cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
         cy.get('@input').should('have.attr', 'aria-invalid', 'true');
     });
 

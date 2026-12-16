@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {TuiDropdown, TuiRoot} from '@taiga-ui/core';
+import {TUI_DROPDOWN_LOCATORS} from '@taiga-ui/testing/locators';
 
 describe('TuiDropdown', () => {
     @Component({
@@ -29,6 +30,6 @@ describe('TuiDropdown', () => {
     it('stays open for a zero-sized host', () => {
         cy.mount(Test);
 
-        cy.get('tui-dropdown').should('be.visible');
+        cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('be.visible');
     });
 });

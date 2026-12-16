@@ -2,6 +2,11 @@ import {ChangeDetectionStrategy, Component, output} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {TuiFilterByInputPipe, TuiRoot} from '@taiga-ui/core';
 import {TuiChevron, TuiComboBox, TuiDataListWrapper} from '@taiga-ui/kit';
+import {
+    TUI_DATA_LIST_LOCATORS,
+    TUI_DROPDOWN_LOCATORS,
+    TUI_TEXTFIELD_LOCATORS,
+} from '@taiga-ui/testing/locators';
 import {createOutputSpy} from 'cypress/angular';
 
 const ITEMS = [
@@ -57,42 +62,42 @@ describe('ComboBox + DataListWrapper with groups (2d array items)', () => {
     });
 
     it('all items are visible if dropdown open for empty textfield', () => {
-        cy.get('[tuiComboBox]').click().should('have.value', '');
-        cy.get('tui-dropdown').should('be.visible');
-        cy.get('[tuiOption]').should('have.length', ITEMS.flat().length);
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).click().should('have.value', '');
+        cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('be.visible');
+        cy.get(TUI_DATA_LIST_LOCATORS.OPTION).should('have.length', ITEMS.flat().length);
 
         ITEMS.flat().forEach((item) => {
-            cy.get('tui-data-list').contains(item);
+            cy.get(TUI_DATA_LIST_LOCATORS.HOST).contains(item);
         });
     });
 
     it('filter works for both groups', () => {
-        cy.get('[tuiComboBox]').type('cHiCkE');
-        cy.get('tui-dropdown').should('be.visible');
-        cy.get('[tuiOption]').should('have.length', 4);
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('cHiCkE');
+        cy.get(TUI_DROPDOWN_LOCATORS.HOST).should('be.visible');
+        cy.get(TUI_DATA_LIST_LOCATORS.OPTION).should('have.length', 4);
 
-        cy.get('tui-data-list').should('contain', 'Apple and Chicken');
-        cy.get('tui-data-list').should('contain', 'Chicken');
-        cy.get('tui-data-list').should('contain', 'Chicken and Rice');
-        cy.get('tui-data-list').should('contain', 'Chicken Noodle');
+        cy.get(TUI_DATA_LIST_LOCATORS.HOST).should('contain', 'Apple and Chicken');
+        cy.get(TUI_DATA_LIST_LOCATORS.HOST).should('contain', 'Chicken');
+        cy.get(TUI_DATA_LIST_LOCATORS.HOST).should('contain', 'Chicken and Rice');
+        cy.get(TUI_DATA_LIST_LOCATORS.HOST).should('contain', 'Chicken Noodle');
 
         // Filtered
-        cy.get('tui-data-list').should('not.contain', 'Caesar');
-        cy.get('tui-data-list').should('not.contain', 'Greek');
-        cy.get('tui-data-list').should('not.contain', 'Broccoli Cheddar');
+        cy.get(TUI_DATA_LIST_LOCATORS.HOST).should('not.contain', 'Caesar');
+        cy.get(TUI_DATA_LIST_LOCATORS.HOST).should('not.contain', 'Greek');
+        cy.get(TUI_DATA_LIST_LOCATORS.HOST).should('not.contain', 'Broccoli Cheddar');
     });
 
     it('reset filter for both groups on exact match', () => {
-        cy.get('[tuiComboBox]').type('cHiCkE');
-        cy.get('[tuiOption]').should('have.length', 4);
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('cHiCkE');
+        cy.get(TUI_DATA_LIST_LOCATORS.OPTION).should('have.length', 4);
 
-        cy.get('[tuiComboBox]').type('n').should('have.value', 'Chicken');
-        cy.get('[tuiOption]').should('have.length', ITEMS.flat().length);
+        cy.get(TUI_TEXTFIELD_LOCATORS.INPUT).type('n').should('have.value', 'Chicken');
+        cy.get(TUI_DATA_LIST_LOCATORS.OPTION).should('have.length', ITEMS.flat().length);
 
         cy.get('@valueChanges').should('have.been.calledOnceWith', 'Chicken');
 
         ITEMS.flat().forEach((item) => {
-            cy.get('tui-data-list').contains(item);
+            cy.get(TUI_DATA_LIST_LOCATORS.HOST).contains(item);
         });
     });
 });

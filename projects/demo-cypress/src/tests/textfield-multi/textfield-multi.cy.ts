@@ -3,6 +3,7 @@ import {FormsModule} from '@angular/forms';
 import {TuiTextfield} from '@taiga-ui/core';
 import {TuiInputChip} from '@taiga-ui/kit';
 import {TuiCard} from '@taiga-ui/layout';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [FormsModule, TuiCard, TuiInputChip, TuiTextfield],
@@ -96,13 +97,13 @@ describe('Textfield Multi', () => {
     beforeEach(() => cy.mount(Sandbox));
 
     it('should render correctly with sizes M and L with label and chip', () => {
-        cy.get('tui-textfield[multi][tuiTextfieldSize="l"]').compareSnapshot(
-            'textfield-multi-size-l',
-        );
+        cy.get(
+            `${TUI_TEXTFIELD_LOCATORS.HOST}[multi][tuiTextfieldSize="l"]`,
+        ).compareSnapshot('textfield-multi-size-l');
 
-        cy.get('tui-textfield[multi][tuiTextfieldSize="m"]').compareSnapshot(
-            'textfield-multi-size-m',
-        );
+        cy.get(
+            `${TUI_TEXTFIELD_LOCATORS.HOST}[multi][tuiTextfieldSize="m"]`,
+        ).compareSnapshot('textfield-multi-size-m');
     });
 
     it('should render correctly in card-large', () => {

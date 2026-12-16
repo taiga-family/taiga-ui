@@ -5,6 +5,10 @@ import {TuiDropdownSheet, type TuiSheetDialogOptions} from '@taiga-ui/addon-mobi
 import {TuiPortals, TuiPortalService, tuiProvide, TuiVCR} from '@taiga-ui/cdk';
 import {TuiDropdown, TuiPopupService, TuiRoot} from '@taiga-ui/core';
 import {TuiChevron, TuiDataListWrapper, TuiSelect} from '@taiga-ui/kit';
+import {
+    TUI_DATA_LIST_LOCATORS,
+    TUI_SHEET_DIALOG_LOCATORS,
+} from '@taiga-ui/testing/locators';
 
 @Component({
     imports: [
@@ -136,7 +140,9 @@ describe('DropdownSheet', () => {
                 });
 
                 cy.get('input').click();
-                cy.get('tui-sheet-dialog header').should('have.text', 'Select platform');
+                cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST)
+                    .find('header')
+                    .should('have.text', 'Select platform');
             });
         });
     });
@@ -145,15 +151,15 @@ describe('DropdownSheet', () => {
         cy.mount(Sandbox, {providers: [{provide: WA_IS_MOBILE, useValue: true}]});
 
         cy.get('input').click();
-        cy.get('tui-sheet-dialog')
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST)
             .should('be.visible')
             .should('have.class', '_closeable');
 
-        cy.get('tui-sheet-dialog').trigger('touchstart');
-        cy.get('tui-sheet-dialog').scrollTo('top');
-        cy.get('tui-sheet-dialog').trigger('touchend');
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).trigger('touchstart');
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).scrollTo('top');
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).trigger('touchend');
 
-        cy.get('tui-sheet-dialog').should('not.exist');
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).should('not.exist');
     });
 
     it('keeps sheet open when closable is false', () => {
@@ -163,17 +169,17 @@ describe('DropdownSheet', () => {
         });
 
         cy.get('input').click();
-        cy.get('tui-sheet-dialog')
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST)
             .should('be.visible')
             .should('not.have.class', '_closeable');
 
-        cy.get('tui-sheet-dialog').trigger('touchstart');
-        cy.get('tui-sheet-dialog').scrollTo('bottom');
-        cy.get('tui-sheet-dialog').scrollTo('top');
-        cy.get('tui-sheet-dialog').trigger('touchend');
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).trigger('touchstart');
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).scrollTo('bottom');
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).scrollTo('top');
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).trigger('touchend');
 
-        cy.get('tui-sheet-dialog').should('be.visible');
-        cy.get('[tuiOption]').should('have.length', 20);
+        cy.get(TUI_SHEET_DIALOG_LOCATORS.HOST).should('be.visible');
+        cy.get(TUI_DATA_LIST_LOCATORS.OPTION).should('have.length', 20);
     });
 
     it('works inside a custom portal host', () => {

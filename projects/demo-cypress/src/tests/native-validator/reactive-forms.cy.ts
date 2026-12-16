@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
 import {TuiError, TuiInput, TuiRoot} from '@taiga-ui/core';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 // https://docs.cypress.io/app/faq#Can-I-check-that-a-forms-HTML-form-validation-is-shown-when-an-input-is-invalid
 function expectValidationMessage(message: string): void {
@@ -42,12 +43,12 @@ describe('TuiNativeValidator + reactive forms', () => {
 
         beforeEach(() => {
             cy.mount(Sandbox);
-            cy.get('tui-textfield input').as('input');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find('input').as('input');
         });
 
         it('Invalid but untouched => native validity is untouched as well', () => {
             cy.get('@input').should('have.attr', 'aria-invalid', 'false');
-            cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
             expectValidationMessage('');
         });
 
@@ -55,18 +56,18 @@ describe('TuiNativeValidator + reactive forms', () => {
             cy.get('@input').focus().blur();
 
             cy.get('@input').should('have.attr', 'aria-invalid', 'true');
-            cy.get('tui-textfield').should('have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
             expectValidationMessage('Invalid');
         });
 
         it('Fixed value => everything rolls back', () => {
             cy.get('@input').focus().blur();
-            cy.get('tui-textfield').should('have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
 
             cy.get('@input').type('123');
 
             cy.get('@input').should('have.attr', 'aria-invalid', 'false');
-            cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
             expectValidationMessage('');
         });
 
@@ -83,12 +84,12 @@ describe('TuiNativeValidator + reactive forms', () => {
 
         it('Disabled control is never invalid', () => {
             cy.get('@input').focus().blur();
-            cy.get('tui-textfield').should('have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('have.class', 'tui-invalid');
 
             cy.get('#disable').click();
 
             cy.get('@input').should('have.attr', 'aria-invalid', 'false');
-            cy.get('tui-textfield').should('not.have.class', 'tui-invalid');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).should('not.have.class', 'tui-invalid');
         });
     });
 

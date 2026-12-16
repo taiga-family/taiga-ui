@@ -1,3 +1,4 @@
+import {TUI_CALENDAR_LOCATORS} from '@taiga-ui/testing/locators';
 import {TuiComponentHarness} from '@taiga-ui/testing/utils';
 
 import {TuiCalendarSheetHarness} from './calendar-sheet.harness';
@@ -5,7 +6,7 @@ import {TuiCalendarSpinHarness} from './calendar-spin.harness';
 import {TuiCalendarYearHarness} from './calendar-year.harness';
 
 export class TuiCalendarHarness extends TuiComponentHarness {
-    public static hostSelector = 'tui-calendar';
+    public static hostSelector = TUI_CALENDAR_LOCATORS.HOST;
 
     private readonly getCalendarYearHarness =
         this.locatorForOptional(TuiCalendarYearHarness);

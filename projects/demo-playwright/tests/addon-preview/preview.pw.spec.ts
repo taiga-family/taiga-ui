@@ -1,6 +1,7 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
 import {expect, test} from '@playwright/test';
+import {TUI_HINT_LOCATORS} from '@taiga-ui/testing/locators';
 
 test.describe('Preview', () => {
     test.describe('Examples', () => {
@@ -22,7 +23,7 @@ test.describe('Preview', () => {
             await expect(preview).toBeAttached();
 
             const content = preview.locator('.t-wrapper');
-            const zoomHint = page.locator('tui-hint').filter({hasText: '%'});
+            const zoomHint = page.locator(TUI_HINT_LOCATORS.HOST).filter({hasText: '%'});
             const getScale = async (): Promise<number> => {
                 const [, scale] =
                     /scale\(([\d.]+)\)/.exec(

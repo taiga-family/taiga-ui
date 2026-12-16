@@ -183,7 +183,7 @@ test.describe('TuiHint', () => {
             await expect.soft(page).toHaveScreenshot('09-hint-on-mobile.png');
 
             await example.click();
-            await expect(page.locator('tui-hint')).not.toBeAttached();
+            await expect(page.locator(TUI_HINT_LOCATORS.HOST)).not.toBeAttached();
             await expect.soft(page).toHaveScreenshot('10-hint-on-mobile.png');
         });
 
@@ -193,7 +193,7 @@ test.describe('TuiHint', () => {
             await tuiGoto(page, DemoRoute.Hint);
 
             const example = new TuiDocumentationPagePO(page).getExample('#basic');
-            const hint = page.locator('tui-hint');
+            const hint = page.locator(TUI_HINT_LOCATORS.HOST);
 
             await example.scrollIntoViewIfNeeded();
             await example.locator('[tuiAvatar]').click();
@@ -209,7 +209,7 @@ test.describe('TuiHint', () => {
 
             const example = new TuiDocumentationPagePO(page).getExample('#basic');
             const avatar = example.locator('[tuiAvatar]');
-            const hint = page.locator('tui-hint');
+            const hint = page.locator(TUI_HINT_LOCATORS.HOST);
 
             await example.scrollIntoViewIfNeeded();
             await avatar.click();
@@ -227,7 +227,7 @@ test.describe('TuiHint', () => {
 
             const example = new TuiDocumentationPagePO(page).getExample('#basic');
             const tooltip = example.locator('[tuiTooltip]').first();
-            const hint = page.locator('tui-hint');
+            const hint = page.locator(TUI_HINT_LOCATORS.HOST);
 
             await example.scrollIntoViewIfNeeded();
             await tooltip.click();
@@ -256,11 +256,11 @@ test.describe('TuiHint', () => {
         await tuiGoto(page, DemoRoute.Pulse);
 
         await page.getByRole('button', {name: 'Start tutorial'}).click();
-        await expect(page.locator('tui-hint')).toBeVisible();
+        await expect(page.locator(TUI_HINT_LOCATORS.HOST)).toBeVisible();
 
         await page.getByRole('button', {name: 'Next'}).click();
         await expect(
-            page.locator('tui-hint').getByRole('heading', {
+            page.locator(TUI_HINT_LOCATORS.HOST).getByRole('heading', {
                 name: 'You can have images! Or any content really',
             }),
         ).toBeVisible();

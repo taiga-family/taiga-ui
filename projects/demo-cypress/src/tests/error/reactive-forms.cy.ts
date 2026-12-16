@@ -7,6 +7,7 @@ import {
     TuiRoot,
     tuiValidationErrorsProvider,
 } from '@taiga-ui/core';
+import {TUI_TEXTFIELD_LOCATORS} from '@taiga-ui/testing/locators';
 
 /**
  * `maxlength` is deliberately missing from the provided messages
@@ -74,7 +75,7 @@ describe('tui-error + reactive forms', () => {
     describe('Error visibility', () => {
         beforeEach(() => {
             cy.mount(Sandbox);
-            cy.get('tui-textfield input').as('input');
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find('input').as('input');
         });
 
         it('Invalid but untouched => nothing is shown', () => {
@@ -143,7 +144,7 @@ describe('tui-error + reactive forms', () => {
         it('Without `order` the first error of the control wins', () => {
             cy.mount(Sandbox);
 
-            cy.get('tui-textfield input').type('ab').blur();
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find('input').type('ab').blur();
 
             cy.get('tui-error')
                 .should('be.visible')
@@ -153,7 +154,7 @@ describe('tui-error + reactive forms', () => {
         it('`order` moves `pattern` above `minlength`', () => {
             cy.mount(Sandbox, {componentProperties: {order: ['pattern']}});
 
-            cy.get('tui-textfield input').type('ab').blur();
+            cy.get(TUI_TEXTFIELD_LOCATORS.HOST).find('input').type('ab').blur();
 
             cy.get('tui-error').should('be.visible').and('contain.text', 'Digits only');
         });
