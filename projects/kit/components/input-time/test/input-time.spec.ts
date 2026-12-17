@@ -21,7 +21,7 @@ describe('TuiInputTimeDirective', () => {
         changeDetection: ChangeDetectionStrategy.OnPush,
     })
     class Test {
-        public readonly accept = [0, 30].map((minute) => new TuiTime(14, minute));
+        public accept = [0, 30].map((minute) => new TuiTime(14, minute));
         public control = new FormControl<TuiTime | null>(null);
         public readonly input = viewChild.required(TuiInputTimeDirective);
         public readonly field = viewChild.required(TuiTextfieldComponent);
@@ -58,6 +58,20 @@ describe('TuiInputTimeDirective', () => {
         field().value.set('');
         fixture.detectChanges();
         expect(control.valid).toBe(true);
+    });
+
+    it('normalizes overflowing minutes without an accept list', () => {
+        TestBed.configureTestingModule({providers: [provideTaiga()]});
+        const fixture = TestBed.createComponent(Test);
+        const host = fixture.componentInstance;
+
+        host.accept = [];
+        fixture.detectChanges();
+        host.field().value.set('12:60');
+        fixture.detectChanges();
+
+        expect(host.control.value).toEqual(new TuiTime(13, 0));
+        expect(host.field().value()).toBe('13:00');
     });
 
     it('normalizes textfield changes once and leaves silent form writes alone', () => {

@@ -140,7 +140,7 @@ export class TuiInputTimeDirective
         this.control?.control?.updateValueAndValidity({emitEvent: false});
         this.onChange(newValue);
 
-        if (newValue && newValue !== time) {
+        if (newValue) {
             this.input.value.set(this.stringify(newValue));
         }
     }
