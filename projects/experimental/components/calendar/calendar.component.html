@@ -118,16 +118,17 @@
 
             @case ('year') {
                 <tui-carousel
-                    [max]="yearMax()"
-                    [min]="yearMin()"
+                    [index]="getDecade(month())"
+                    [max]="getDecade(max())"
+                    [min]="getDecade(min())"
                 >
                     <tui-data-grid
-                        *tuiItem="let offset"
+                        *tuiItem="let decade"
                         class="t-grid"
-                        [attr.inert]="offset === carousel()?.index() ? null : ''"
+                        [attr.inert]="decade === carousel()?.index() ? null : ''"
                         [content]="contentYear()"
                         [disabledItemHandler]="disabledYear()"
-                        [items]="month().year + offset * 12 - 6 | tuiMapper: getItems"
+                        [items]="decade | tuiMapper: getYears"
                         [value]="years()"
                         (pick)="onYear($event)"
                     />

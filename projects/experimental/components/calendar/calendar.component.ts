@@ -123,18 +123,8 @@ export class TuiCalendarComponent<
     });
 
     protected readonly title = computed(
-        (first = this.month().year + (this.carousel()?.index() || 0) * 12 - 6) =>
-            this.view() === 'year'
-                ? `${first}-${first + 11}`
-                : this.month().formattedYear,
-    );
-
-    protected readonly yearMin = computed(() =>
-        Math.ceil((this.min().year - this.month().year - 5) / 12),
-    );
-
-    protected readonly yearMax = computed(() =>
-        Math.floor((this.max().year - this.month().year + 6) / 12),
+        (first = (this.carousel()?.index() ?? this.getDecade(this.month())) * 10) =>
+            this.view() === 'year' ? `${first}-${first + 9}` : this.month().formattedYear,
     );
 
     protected readonly disabledMonth = computed<TuiBooleanHandler<TuiMonth>>(
@@ -166,8 +156,12 @@ export class TuiCalendarComponent<
     protected readonly getMonths = (start: number, length: number): readonly TuiMonth[] =>
         Array.from({length}, (_, index) => this.getMonth(start + index));
 
-    protected getItems(initial: number): readonly number[] {
-        return Array.from({length: 12}, (_, index) => initial + index);
+    protected getDecade({year}: TuiMonth): number {
+        return Math.floor(year / 10);
+    }
+
+    protected getYears(decade: number): readonly number[] {
+        return Array.from({length: 12}, (_, index) => decade * 10 + index - 1);
     }
 
     protected override updateMonth(day?: TuiDay | null): void {

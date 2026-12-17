@@ -96,6 +96,41 @@ describe('Calendar', () => {
         },
     );
 
+    it('shows a decade with one adjacent year on each side', () => {
+        const fixture = TestBed.createComponent(TuiCalendarComponent);
+        const calendar: HTMLElement = fixture.nativeElement;
+        const years = (): NodeListOf<HTMLButtonElement> =>
+            calendar.querySelectorAll('tui-data-grid:not([inert]) button');
+
+        fixture.componentRef.setInput('min', new TuiDay(2020, 0, 1));
+        fixture.componentRef.setInput('max', new TuiDay(2030, 11, 31));
+        fixture.componentRef.setInput('month', new TuiMonth(2029, 0));
+        fixture.componentRef.setInput('view', 'year');
+        fixture.detectChanges();
+
+        const [prev, next] = calendar.querySelectorAll<HTMLButtonElement>('.t-chevron');
+
+        expect(getTitles(calendar)).toEqual(['2020-2029']);
+        expect(Array.from(years(), (button) => Number(button.textContent))).toEqual(
+            Array.from({length: 12}, (_, index) => 2019 + index),
+        );
+        expect(years()[0]?.disabled).toBe(true);
+        expect(prev?.disabled).toBe(true);
+        expect(next?.disabled).toBe(false);
+
+        years()[11]?.click();
+        fixture.detectChanges();
+        expect(getTitles(calendar)).toEqual(['2030']);
+
+        getButtons(calendar)[0]?.click();
+        fixture.detectChanges();
+        expect(getTitles(calendar)).toEqual(['2030-2039']);
+        expect(years()[0]?.textContent?.trim()).toBe('2029');
+        expect(years()[11]?.disabled).toBe(true);
+        expect(prev?.disabled).toBe(false);
+        expect(next?.disabled).toBe(true);
+    });
+
     it('keeps the third slot through the year picker and clears it after the pick', () => {
         const fixture = TestBed.createComponent(TuiCalendarComponent);
         const calendar: HTMLElement = fixture.nativeElement;
