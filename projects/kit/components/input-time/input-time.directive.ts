@@ -1,4 +1,4 @@
-import {computed, Directive, inject, input, untracked} from '@angular/core';
+import {computed, Directive, effect, inject, input, untracked} from '@angular/core';
 import {MaskitoDirective} from '@maskito/angular';
 import {type MaskitoOptions} from '@maskito/core';
 import {
@@ -64,7 +64,6 @@ export class TuiInputTimeDirective
     private readonly options = inject(TUI_INPUT_TIME_OPTIONS);
     private readonly format = inject(TUI_TIME_FORMAT);
     private readonly timeFiller = tuiInjectTimeFiller(computed(() => this.timeMode()));
-
     private readonly params = computed<Required<MaskitoTimeParams>>(() => ({
         ...this.options,
         ...this.format(),
@@ -76,7 +75,7 @@ export class TuiInputTimeDirective
     }));
 
     protected readonly icon = tuiIconEnd(this.options.icon);
-
+    protected readonly mask = tuiMaskito(computed(() => this.computeMask(this.params())));
     protected readonly dropdownEnabled = tuiDropdownEnabled(
         computed(() => !this.native && this.interactive()),
     );
@@ -88,13 +87,18 @@ export class TuiInputTimeDirective
         {},
     );
 
-    protected readonly mask = tuiMaskito(computed(() => this.computeMask(this.params())));
+    protected readonly inputEffect = effect(() => {
+        const value = this.input.value();
+
+        if (!value || value !== untracked(() => this.stringify(this.value()))) {
+            untracked(() => this.onInput(value));
+        }
+    });
 
     public readonly accept = input<readonly TuiTime[]>([]);
     public readonly timeMode = input<MaskitoTimeMode>(this.options.mode, {alias: 'mode'});
     public readonly prefix = input('');
     public readonly postfix = input('');
-
     public readonly native =
         !!inject(TuiWithNativePicker, {optional: true}) && inject(WA_IS_MOBILE);
 
@@ -128,7 +132,6 @@ export class TuiInputTimeDirective
             .replace(this.postfix(), '');
 
         const time = this.isComplete(value) ? this.parse(value) : null;
-
         const newValue =
             this.accept().length && time
                 ? this.findNearestTime(time, this.accept())
@@ -153,7 +156,6 @@ export class TuiInputTimeDirective
 
         if (value && !this.value()) {
             const time = this.parse(value);
-
             const newValue = this.accept().length
                 ? this.findNearestTime(time, this.accept())
                 : time;
@@ -170,16 +172,15 @@ export class TuiInputTimeDirective
     private computeMask(params: Required<MaskitoTimeParams>): MaskitoOptions {
         const options = maskitoTime(params);
         const {mode, prefix, postfix, dayPeriod} = params;
-        const timeLength = maskitoStringifyTime(0, {
+        const {length} = maskitoStringifyTime(0, {
             ...params,
             // TODO(v6): delete `replace()`
             mode: mode.replace(' AA', '') as MaskitoTimeMode,
             dayPeriod: ['', ''],
-        }).length;
+        });
 
         const inputModeSwitchPlugin = maskitoSelectionChangeHandler((element) => {
-            element.inputMode =
-                element.selectionStart! >= timeLength ? 'text' : 'numeric';
+            element.inputMode = element.selectionStart! >= length ? 'text' : 'numeric';
         });
 
         const caretGuardPlugin = maskitoCaretGuard((value) => [

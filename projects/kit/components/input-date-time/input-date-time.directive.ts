@@ -166,7 +166,6 @@ export class TuiInputDateTimeDirective
     }
 
     protected override onValueChange(value: string): void {
-        this.input.value.set(value);
         this.control?.control?.updateValueAndValidity({emitEvent: false});
 
         const [date = '', time = ''] = value.split(this.options.dateTimeSeparator);

@@ -44,12 +44,12 @@ export class TuiInputDateContent {
     protected readonly value = computed(() => this.host.value()?.toJSON());
 
     protected onInput(value: string): void {
-        if (!value) {
-            return this.host.onChange(null);
-        }
-
         const [year = 0, month = 0, day = 0] = value.split('-').map(Number);
 
-        this.host.onChange(new TuiDay(year, month - 1, day));
+        if (value) {
+            this.host.onChange(new TuiDay(year, month - 1, day));
+        } else {
+            this.host.onChange(null);
+        }
     }
 }
