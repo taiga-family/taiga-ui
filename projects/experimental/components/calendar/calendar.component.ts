@@ -117,10 +117,6 @@ export class TuiCalendarComponent<
             this.view() === 'year' ? `${first}-${first + 9}` : this.month().formattedYear,
     );
 
-    protected readonly disabledMonth = computed<TuiBooleanHandler<TuiMonth>>(
-        () => (month) => month.monthBefore(this.min()) || month.monthAfter(this.max()),
-    );
-
     protected readonly disabledYear = computed(
         () => (year: number) => year < this.min().year || year > this.max().year,
     );
@@ -142,6 +138,9 @@ export class TuiCalendarComponent<
     public readonly contentMonth = input<PolymorpheusContent<TuiContext<TuiMonth>>>();
     public readonly contentYear = input<PolymorpheusContent<TuiContext<number>>>();
     public readonly showAdjacent = input(this.options.showAdjacent);
+    public readonly disabledMonth = signal<TuiBooleanHandler<TuiMonth>>(
+        (month) => month.monthBefore(this.min()) || month.monthAfter(this.max()),
+    );
 
     protected readonly getMonths = (start: number, length: number): readonly TuiMonth[] =>
         Array.from({length}, (_, index) => this.getMonth(start + index));
