@@ -203,9 +203,9 @@
         pointer-events: none;
     }
 
-    &:has(:disabled:not(.t-filler, button, option, [tuiChip]))::before,
-    &:has(:disabled:not(.t-filler, button, option, [tuiChip]))::after,
-    &:has(:disabled:not(.t-filler, button, option, [tuiChip])) > .t-template {
+    &:has(:disabled:not(.t-filler, button, option, [tuiChip], tui-loader :disabled))::before,
+    &:has(:disabled:not(.t-filler, button, option, [tuiChip], tui-loader :disabled))::after,
+    &:has(:disabled:not(.t-filler, button, option, [tuiChip], tui-loader :disabled)) > .t-template {
         opacity: var(--tui-disabled-opacity);
     }
 
