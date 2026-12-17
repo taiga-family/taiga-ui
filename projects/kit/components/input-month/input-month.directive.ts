@@ -5,8 +5,8 @@ import {type TuiMonth} from '@taiga-ui/cdk/date-time';
 import {tuiSetSignal} from '@taiga-ui/cdk/utils/miscellaneous';
 import {TuiInputDirective, TuiWithInput} from '@taiga-ui/core/components/input';
 import {
-    tuiInjectAuxiliary,
     TuiSelectLike,
+    tuiSyncAuxiliary,
     TuiWithNativePicker,
 } from '@taiga-ui/core/components/textfield';
 import {tuiIconEnd} from '@taiga-ui/core/directives/icons';
@@ -53,24 +53,13 @@ export class TuiInputMonthDirective extends TuiControl<TuiMonth | null> {
         this.input.value.set(formatted);
     });
 
-    protected readonly calendarIn = effect(() => {
-        const calendar = this.calendar();
-
-        calendar && tuiSetSignal(calendar.value, this.value());
-    });
-
-    protected readonly calendarOut = effect((onCleanup) => {
-        const subscription = this.calendar()?.monthClick.subscribe((month) => {
+    public readonly calendar = tuiSyncAuxiliary(TuiCalendarMonth, (calendar, listen) => {
+        tuiSetSignal(calendar.value, this.value());
+        listen(calendar.monthClick, (month) => {
             this.onChange(month);
             this.open.set(false);
         });
-
-        onCleanup(() => subscription?.unsubscribe());
     });
-
-    public readonly calendar = tuiInjectAuxiliary<TuiCalendarMonth>(
-        (x) => x instanceof TuiCalendarMonth,
-    );
 
     public readonly native =
         !!inject(TuiWithNativePicker, {optional: true}) && inject(WA_IS_MOBILE);

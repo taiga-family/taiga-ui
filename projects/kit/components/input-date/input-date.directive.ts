@@ -26,10 +26,7 @@ import {tuiSetSignal} from '@taiga-ui/cdk/utils/miscellaneous';
 import {AbstractTuiCalendar} from '@taiga-ui/core/components/calendar';
 import {tuiAsOptionContent} from '@taiga-ui/core/components/data-list';
 import {TuiInputDirective, TuiWithInput} from '@taiga-ui/core/components/input';
-import {
-    tuiInjectAuxiliary,
-    TuiWithNativePicker,
-} from '@taiga-ui/core/components/textfield';
+import {tuiSyncAuxiliary, TuiWithNativePicker} from '@taiga-ui/core/components/textfield';
 import {tuiIconEnd} from '@taiga-ui/core/directives/icons';
 import {
     type TuiItemsHandlers,
@@ -62,10 +59,6 @@ export abstract class TuiInputDateBase<
 > extends TuiControl<T | null> {
     public abstract readonly max: Signal<TuiDay>;
     public abstract readonly min: Signal<TuiDay>;
-
-    private readonly calendar = tuiInjectAuxiliary<AbstractTuiCalendar>(
-        (x) => x instanceof AbstractTuiCalendar,
-    );
 
     protected readonly options =
         inject<Omit<TuiInputDateOptions, 'valueTransformer'>>(TUI_INPUT_DATE_OPTIONS);
@@ -105,33 +98,27 @@ export abstract class TuiInputDateBase<
         this.input.value.set(value);
     });
 
-    protected readonly calendarIn = effect(() => {
-        const calendar = this.calendar();
-
-        if (calendar) {
+    protected readonly calendar = tuiSyncAuxiliary<AbstractTuiCalendar>(
+        AbstractTuiCalendar,
+        (calendar, listen) => {
             this.processCalendar(calendar);
             this.el.inputMode = 'none';
-        }
-    });
+            listen(calendar.value, (value) => {
+                const changed = value !== this.toCalendarValue(this.value());
+                const same = value instanceof TuiDayRange && value.from === value.to;
 
-    protected readonly calendarOut = effect((onCleanup) => {
-        const sub = this.calendar()?.value.subscribe((value) => {
-            const changed = value !== this.toCalendarValue(this.value());
-            const same = value instanceof TuiDayRange && value.from === value.to;
+                if (!changed || same) {
+                    return;
+                }
 
-            if (!changed || same) {
-                return;
-            }
-
-            if (value) {
-                this.setDate(value);
-            } else {
-                this.onChange(null);
-            }
-        });
-
-        onCleanup(() => sub?.unsubscribe());
-    });
+                if (value) {
+                    this.setDate(value);
+                } else {
+                    this.onChange(null);
+                }
+            });
+        },
+    );
 
     public readonly native =
         !!inject(TuiWithNativePicker, {optional: true}) && this.mobile;
