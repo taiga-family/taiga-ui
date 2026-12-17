@@ -157,7 +157,7 @@
         "jest-preset-angular": "14.6.2",
         "knip": "5.88.1",
         "less": "4.9.1",
-        "libphonenumber-js": "1.13.17",
+        "libphonenumber-js": "1.13.18",
         "ng-morph": "5.0.2",
         "ng-packagr": "19.2.2",
         "ngx-highlightjs": "14.0.1",
