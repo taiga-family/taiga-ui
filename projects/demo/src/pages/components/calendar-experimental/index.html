@@ -74,6 +74,7 @@
                 [disabledItemHandler]="disabledItemHandler"
                 [max]="max"
                 [min]="min"
+                [months]="monthCount"
                 [showAdjacent]="showAdjacent"
                 [showWeek]="showWeek"
                 [style.inline-size.rem]="20"
@@ -90,6 +91,15 @@
                 [(value)]="month"
             >
                 current month
+            </tr>
+            <tr
+                name="[months]"
+                tuiDocAPIItem
+                type="1 | 2 | 3"
+                [items]="monthCounts"
+                [(value)]="monthCount"
+            >
+                number of months displayed in day view
             </tr>
             <tr
                 name="[(view)]"

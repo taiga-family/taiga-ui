@@ -29,6 +29,8 @@ export default class Example {
     ] as const;
 
     protected month = this.months[0];
+    protected readonly monthCounts = [1, 2, 3] as const;
+    protected monthCount: 1 | 2 | 3 = 1;
     protected readonly views = ['day', 'month', 'year'] as const;
     protected view = this.views[0];
     protected showAdjacent = this.options.showAdjacent;
