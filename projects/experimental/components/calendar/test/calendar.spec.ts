@@ -12,6 +12,9 @@ describe('Calendar', () => {
     const getTitles = (calendar: HTMLElement): string[] =>
         Array.from(getButtons(calendar), (button) => button.textContent ?? '');
 
+    const getGridButtons = (calendar: HTMLElement): NodeListOf<HTMLButtonElement> =>
+        calendar.querySelectorAll('tui-data-grid:not([inert]) button');
+
     const showMonth = (grid: DebugElement): void => {
         grid.nativeElement.dispatchEvent(new Event('animationstart'));
         grid.triggerEventHandler('waIntersectionObservee', [
@@ -83,9 +86,7 @@ describe('Calendar', () => {
             getButtons(calendar)[slot]?.click();
             fixture.detectChanges();
 
-            const items =
-                calendar.querySelectorAll<HTMLButtonElement>('tui-data-grid button');
-
+            const items = getGridButtons(calendar);
             const title = items[pick]?.textContent?.trim();
 
             items[pick]?.click();
@@ -96,11 +97,43 @@ describe('Calendar', () => {
         },
     );
 
+    it('pages the month picker by year and highlights the range on both pages', () => {
+        const fixture = TestBed.createComponent(TuiCalendarComponent);
+        const calendar: HTMLElement = fixture.nativeElement;
+        const december = new TuiDay(2025, 11, 1);
+
+        fixture.componentRef.setInput('min', december);
+        fixture.componentRef.setInput('max', december.append({month: 2}));
+        fixture.componentRef.setInput(
+            'value',
+            new TuiDayRange(december, december.append({month: 1})),
+        );
+        fixture.componentRef.setInput('view', 'month');
+        fixture.detectChanges();
+
+        const [prev, next] = calendar.querySelectorAll<HTMLButtonElement>('.t-chevron');
+
+        expect(prev?.disabled).toBe(true);
+        expect(getGridButtons(calendar)[11]?.matches('.t-item_active')).toBe(true);
+        fixture.debugElement
+            .query(By.css('tui-carousel'))
+            .triggerEventHandler('indexChange', 2026);
+        fixture.detectChanges();
+
+        expect(getTitles(calendar)).toEqual(['2026']);
+        expect(prev?.disabled).toBe(false);
+        expect(next?.disabled).toBe(true);
+        expect(getGridButtons(calendar)[0]?.matches('.t-item_active')).toBe(true);
+        expect(getGridButtons(calendar)[2]?.disabled).toBe(true);
+
+        getGridButtons(calendar)[1]?.click();
+        fixture.detectChanges();
+        expect(getTitles(calendar)).toEqual(['February 2026']);
+    });
+
     it('shows a decade with one adjacent year on each side', () => {
         const fixture = TestBed.createComponent(TuiCalendarComponent);
         const calendar: HTMLElement = fixture.nativeElement;
-        const years = (): NodeListOf<HTMLButtonElement> =>
-            calendar.querySelectorAll('tui-data-grid:not([inert]) button');
 
         fixture.componentRef.setInput('min', new TuiDay(2020, 0, 1));
         fixture.componentRef.setInput('max', new TuiDay(2030, 11, 31));
@@ -111,22 +144,22 @@ describe('Calendar', () => {
         const [prev, next] = calendar.querySelectorAll<HTMLButtonElement>('.t-chevron');
 
         expect(getTitles(calendar)).toEqual(['2020-2029']);
-        expect(Array.from(years(), (button) => Number(button.textContent))).toEqual(
-            Array.from({length: 12}, (_, index) => 2019 + index),
-        );
-        expect(years()[0]?.disabled).toBe(true);
+        expect(
+            Array.from(getGridButtons(calendar), (button) => Number(button.textContent)),
+        ).toEqual(Array.from({length: 12}, (_, index) => 2019 + index));
+        expect(getGridButtons(calendar)[0]?.disabled).toBe(true);
         expect(prev?.disabled).toBe(true);
         expect(next?.disabled).toBe(false);
 
-        years()[11]?.click();
+        getGridButtons(calendar)[11]?.click();
         fixture.detectChanges();
         expect(getTitles(calendar)).toEqual(['2030']);
 
         getButtons(calendar)[0]?.click();
         fixture.detectChanges();
         expect(getTitles(calendar)).toEqual(['2030-2039']);
-        expect(years()[0]?.textContent?.trim()).toBe('2029');
-        expect(years()[11]?.disabled).toBe(true);
+        expect(getGridButtons(calendar)[0]?.textContent?.trim()).toBe('2029');
+        expect(getGridButtons(calendar)[11]?.disabled).toBe(true);
         expect(prev?.disabled).toBe(false);
         expect(next?.disabled).toBe(true);
     });
@@ -146,17 +179,13 @@ describe('Calendar', () => {
         getButtons(calendar)[0]?.click();
         fixture.detectChanges();
 
-        const years = calendar.querySelectorAll<HTMLButtonElement>(
-            'tui-data-grid:not([inert]) button',
-        );
-
-        Array.from(years)
+        Array.from(getGridButtons(calendar))
             .find((button) => button.textContent?.trim() === '2027')
             ?.click();
         fixture.detectChanges();
         expect(getTitles(calendar)).toEqual(['2027']);
 
-        calendar.querySelector<HTMLButtonElement>('tui-data-grid button')?.click();
+        getGridButtons(calendar)[0]?.click();
         fixture.detectChanges();
         expect(getTitles(calendar)).toEqual([
             'November 2026',
@@ -166,7 +195,7 @@ describe('Calendar', () => {
 
         fixture.componentRef.setInput('view', 'month');
         fixture.detectChanges();
-        calendar.querySelectorAll<HTMLButtonElement>('tui-data-grid button')[3]?.click();
+        getGridButtons(calendar)[3]?.click();
         fixture.detectChanges();
         expect(getTitles(calendar)).toEqual(['April 2027', 'May 2027', 'June 2027']);
     });
@@ -183,7 +212,7 @@ describe('Calendar', () => {
         fixture.componentInstance.view.set('month');
         fixture.detectChanges();
 
-        calendar.querySelectorAll<HTMLButtonElement>('tui-data-grid button')[6]?.click();
+        getGridButtons(calendar)[6]?.click();
         fixture.detectChanges();
         expect(getTitles(calendar)).toEqual(['May 2025', 'June 2025', 'July 2025']);
 
@@ -298,7 +327,7 @@ describe('Calendar', () => {
 
         titles[1]?.click();
         fixture.detectChanges();
-        calendar.querySelectorAll<HTMLButtonElement>('tui-data-grid button')[9]?.click();
+        getGridButtons(calendar)[9]?.click();
         fixture.detectChanges();
 
         expect(getTitles(calendar)).toEqual([

@@ -17,6 +17,7 @@ import {WaIntersectionObservee} from '@ng-web-apis/intersection-observer';
 import {WA_IS_MOBILE} from '@ng-web-apis/platform';
 import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {TuiDay, TuiDayRange, TuiMonth} from '@taiga-ui/cdk/date-time';
+import {TuiFilterPipe} from '@taiga-ui/cdk/pipes/filter';
 import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
 import {type TuiBooleanHandler, type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiProvide} from '@taiga-ui/cdk/utils/di';
@@ -52,6 +53,7 @@ import {TuiDatePicker} from './date-picker';
         TuiChevron,
         TuiDataGrid,
         TuiElasticContainer,
+        TuiFilterPipe,
         TuiLink,
         TuiMapperPipe,
         TuiMonthComponent,
@@ -103,18 +105,6 @@ export class TuiCalendarComponent<
             : Array.from(new Set(coerceArray<TuiDay>(value ?? []).map(({year}) => year))),
     );
 
-    protected readonly year = computed(() =>
-        Array.from({length: 12}, (_, index) => new TuiMonth(this.month().year, index)),
-    );
-
-    protected readonly selectedMonths = computed((value = this.value()) =>
-        this.year().filter((month) =>
-            value instanceof TuiDayRange
-                ? value.monthInRange(month)
-                : coerceArray<TuiDay>(value ?? []).some((day) => day.monthSame(month)),
-        ),
-    );
-
     protected readonly headers = linkedSignal(() => {
         const [first] = Object.keys(this.visible());
         const start = Number(first ?? this.getStart(this.getIndex(this.month())));
@@ -164,6 +154,15 @@ export class TuiCalendarComponent<
         return Array.from({length: 12}, (_, index) => decade * 10 + index - 1);
     }
 
+    protected isSelected(
+        month: TuiMonth,
+        value: TuiDay | TuiDayRange | readonly TuiDay[] | null,
+    ): boolean {
+        return value instanceof TuiDayRange
+            ? value.monthInRange(month)
+            : coerceArray<TuiDay>(value ?? []).some((day) => day.monthSame(month));
+    }
+
     protected override updateMonth(day?: TuiDay | null): void {
         const updated = day ?? new TuiDay(this.month().year, this.month().month, 1);
         const limited = updated.dayLimit(this.min(), this.max());
@@ -176,9 +175,7 @@ export class TuiCalendarComponent<
     }
 
     protected onSpin(step: number): void {
-        if (this.view() === 'month') {
-            this.month.update((month) => month.append({year: step}));
-        } else if (!this.multi()) {
+        if (!this.multi()) {
             this.carousel()?.[step > 0 ? 'next' : 'prev']();
         } else if (this.scroll()) {
             const el: HTMLElement = this.scroll()?.nativeElement;
@@ -249,10 +246,6 @@ export class TuiCalendarComponent<
     }
 
     private atLimit(limit: 'max' | 'min'): boolean {
-        if (this.view() === 'month') {
-            return this.month().year === this[limit]().year;
-        }
-
         return this.multi()
             ? this.isVisible(this[limit]())
             : this.carousel()?.index() === this.carousel()?.[limit]();

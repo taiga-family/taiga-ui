@@ -89,9 +89,8 @@
 }
 
 .t-months {
-    // The year picker is also a carousel, so only skip the fade alongside the month grid.
-    &:only-of-type:not(:only-child),
-    & + .t-grid {
+    &:not(:only-child),
+    & + tui-carousel {
         animation-duration: 0s;
     }
 }

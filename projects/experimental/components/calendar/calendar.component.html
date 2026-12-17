@@ -106,14 +106,26 @@
             }
 
             @case ('month') {
-                <tui-data-grid
-                    class="t-grid"
-                    [content]="contentMonth() ?? content()"
-                    [disabledItemHandler]="disabledMonth()"
-                    [items]="year()"
-                    [value]="selectedMonths()"
-                    (pick)="onMonth($event)"
-                />
+                <tui-carousel
+                    [index]="month().year"
+                    [max]="max().year"
+                    [min]="min().year"
+                    (indexChange)="onYear($event)"
+                >
+                    <ng-container *tuiItem="let year">
+                        @let items = year * 12 | tuiMapper: getMonths : 12;
+
+                        <tui-data-grid
+                            class="t-grid"
+                            [attr.inert]="year === carousel()?.index() ? null : ''"
+                            [content]="contentMonth() ?? content()"
+                            [disabledItemHandler]="disabledMonth()"
+                            [items]="items"
+                            [value]="items | tuiFilter: isSelected : value()"
+                            (pick)="onMonth($event)"
+                        />
+                    </ng-container>
+                </tui-carousel>
             }
 
             @case ('year') {
