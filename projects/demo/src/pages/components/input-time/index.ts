@@ -44,6 +44,7 @@ export default class PageComponent {
         'Transformer',
         'Native picker',
         'Native picker with suggestions',
+        'Experimental time picker',
     ];
 
     protected readonly modeVariants = [

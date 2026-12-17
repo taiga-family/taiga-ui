@@ -26,6 +26,7 @@ import {tuiAsOptionContent} from '@taiga-ui/core/components/data-list';
 import {TuiWithInput} from '@taiga-ui/core/components/input';
 import {
     tuiAsTextfieldAccessor,
+    tuiSyncAuxiliary,
     type TuiTextfieldAccessor,
 } from '@taiga-ui/core/components/textfield';
 import {
@@ -34,7 +35,10 @@ import {
 } from '@taiga-ui/core/directives/items-handlers';
 import {TuiDropdownAuto} from '@taiga-ui/core/portals/dropdown';
 import {TuiInputDateBase, tuiWithDateFiller} from '@taiga-ui/kit/components/input-date';
-import {tuiInjectTimeFiller} from '@taiga-ui/kit/components/input-time';
+import {
+    AbstractTuiTimePicker,
+    tuiInjectTimeFiller,
+} from '@taiga-ui/kit/components/input-time';
 import {TuiSelectOption} from '@taiga-ui/kit/components/select';
 import {TUI_TIME_FORMAT} from '@taiga-ui/kit/tokens';
 import {tuiMaskito} from '@taiga-ui/kit/utils';
@@ -74,6 +78,20 @@ export class TuiInputDateTimeDirective
     );
 
     protected override readonly valueEffect = effect(noop);
+    protected readonly timePicker = tuiSyncAuxiliary(
+        AbstractTuiTimePicker,
+        (picker, listen) => {
+            const time = this.value()?.[1];
+
+            tuiSetSignal(picker.mode, this.timeMode());
+            listen(picker.value, (value) => this.setTime(value));
+
+            if (time && time.valueOf() !== picker.value().valueOf()) {
+                picker.value.set(time);
+            }
+        },
+    );
+
     protected override readonly identity = tuiDirectiveBinding(
         TuiItemsHandlersDirective,
         'identityMatcher',
@@ -142,7 +160,7 @@ export class TuiInputDateTimeDirective
         const [date, time] = this.clampTime([newDate, this.value()?.[1] ?? null]);
 
         this.setValue([date, time]);
-        this.open.set(false);
+        this.open.update((open) => open && !!this.timePicker());
         setTimeout((index = DATE_FILLER_LENGTH + this.options.dateTimeSeparator.length) =>
             this.el.setSelectionRange(index, index),
         );
@@ -210,6 +228,21 @@ export class TuiInputDateTimeDirective
         this.control?.control?.updateValueAndValidity({emitEvent: false});
         this.onChange(newValue);
         this.input.value.set(this.stringify(newValue));
+    }
+
+    private setTime(time: TuiTime): void {
+        const [date = ''] = this.input.value().split(this.options.dateTimeSeparator);
+
+        if (date.length !== DATE_FILLER_LENGTH) {
+            return;
+        }
+
+        const day = this.value()?.[0] ?? TuiDay.normalizeParse(date, this.format().mode);
+        const next = this.clampTime([day, time]);
+
+        if (next[1]?.valueOf() !== this.value()?.[1]?.valueOf()) {
+            this.setValue(next);
+        }
     }
 
     private clampTime([date, time]: [TuiDay, TuiTime | null]): [TuiDay, TuiTime | null] {
