@@ -1,8 +1,9 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
+import {By} from '@angular/platform-browser';
 import {TuiDay, TuiTime} from '@taiga-ui/cdk';
-import {provideTaiga, TuiRoot, TuiTextfield} from '@taiga-ui/core';
+import {provideTaiga, TUI_TEXTFIELD_VALUE, TuiRoot, TuiTextfield} from '@taiga-ui/core';
 import {TuiInputDateTime} from '@taiga-ui/kit';
 
 describe('TuiInputDateTimeDirective midnight', () => {
@@ -41,6 +42,15 @@ describe('TuiInputDateTimeDirective midnight', () => {
         fixture.detectChanges();
         input = fixture.nativeElement.querySelector('input');
         control = fixture.componentInstance.control;
+    });
+
+    it('parses a date and time written through the textfield signal', () => {
+        const field = fixture.debugElement.query(By.css('tui-textfield'));
+
+        field.injector.get(TUI_TEXTFIELD_VALUE).set('15.11.2026, 00:00');
+        fixture.detectChanges();
+
+        expect(control.value).toEqual([day, midnight]);
     });
 
     it('updates the time when the same date with midnight is pasted', () => {

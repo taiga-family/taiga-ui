@@ -89,6 +89,14 @@ export abstract class TuiInputDateBase<
         {},
     );
 
+    protected readonly inputEffect = effect(() => {
+        const value = this.input.value();
+
+        if (!value || value !== untracked(() => this.stringify(this.value()))) {
+            untracked(() => this.onValueChange(value));
+        }
+    });
+
     protected readonly valueEffect = effect(() => {
         const value =
             this.stringify(this.value()) ||
