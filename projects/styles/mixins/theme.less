@@ -15,7 +15,8 @@
     .tui-theme-variables();
 
     &[dir='rtl'],
-    [dir='rtl'] & {
+    & [dir='rtl'],
+    [dir='rtl'] &:not([dir='ltr']) {
         .tui-theme-rtl();
     }
 

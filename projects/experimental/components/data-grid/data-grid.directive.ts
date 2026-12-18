@@ -1,6 +1,5 @@
 import {Directive} from '@angular/core';
-import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
-import {tuiInjectElement, tuiIsHTMLElement} from '@taiga-ui/cdk/utils/dom';
+import {tuiInjectElement, tuiIsHTMLElement, tuiIsRtl} from '@taiga-ui/cdk/utils/dom';
 
 @Directive({
     selector: '[tuiDataGrid]',
@@ -16,7 +15,7 @@ export class TuiDataGridDirective {
     private readonly el = tuiInjectElement();
 
     protected onHorizontal(direction: number): void {
-        const step = this.el.matches(TUI_RTL_SELECTOR) ? -direction : direction;
+        const step = tuiIsRtl(this.el) ? -direction : direction;
         const items = getItems(this.el);
         const index = items.findIndex((item) => item.matches(':focus'));
         const columns = getColumns(items);

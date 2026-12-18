@@ -1,5 +1,4 @@
 import {ChangeDetectionStrategy, Component, ElementRef, inject} from '@angular/core';
-import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {tuiGetElementOffset, tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
 import {TUI_ANCHOR_SUPPORT} from '@taiga-ui/core/tokens';
 
@@ -67,18 +66,9 @@ export class TuiScrollbar {
 
         const {offsetHeight, offsetWidth} = detail;
         const {offsetTop, offsetLeft} = tuiGetElementOffset(this.scrollRef, detail);
-        const {clientHeight, clientWidth} = this.scrollRef;
-        const scrollTop = offsetTop + offsetHeight / 2 - clientHeight / 2;
-        // `offsetLeft` is measured from the left edge of the host while the scroll
-        // position is measured from the start edge, which is the right edge in RTL.
-        // The target can sit left of the host edge (negative `offsetLeft`) when the
-        // content overflows, so the distance from the start edge is derived from
-        // `clientWidth`, not `scrollWidth`.
-        const center = offsetLeft + offsetWidth / 2;
-        const direction = this.scrollRef.matches(TUI_RTL_SELECTOR) ? -1 : 1;
-        const scrollLeft =
-            direction === -1 ? clientWidth / 2 - center : center - clientWidth / 2;
+        const scrollTop = offsetTop + offsetHeight / 2 - this.scrollRef.clientHeight / 2;
+        const scrollLeft = offsetLeft + offsetWidth / 2 - this.scrollRef.clientWidth / 2;
 
-        this.scrollRef.scrollTo?.(direction * scrollLeft, scrollTop);
+        this.scrollRef.scrollTo?.(scrollLeft, scrollTop);
     }
 }

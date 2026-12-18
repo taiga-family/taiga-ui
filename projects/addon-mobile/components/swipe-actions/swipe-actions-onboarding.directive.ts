@@ -26,7 +26,7 @@ class Styles {}
     host: {
         'data-tui-version': TUI_VERSION,
         '[class._onboarding]': 'onboarding()',
-        '(animationend)': 'onboarding.set($event.animationName !== "tuiOnboardingExit")',
+        '(animationend.self)': 'onboarding.set(false)',
     },
 })
 export class TuiSwipeActionsOnboarding {

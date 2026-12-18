@@ -87,16 +87,15 @@
 }
 
 .t-icon {
+    @left: ~'max(0%, var(--t-cut) * var(--tui-inline) * -1)';
+    @right: ~'max(0%, var(--t-cut) * var(--tui-inline))';
+
     .transition(background);
 
     font-size: inherit;
     margin-block-start: -1em;
     background: inherit;
-    clip-path: inset(0 var(--t-cut) 0 0);
-
-    :host-context([dir='rtl']) & {
-        clip-path: inset(0 0 0 var(--t-cut));
-    }
+    clip-path: inset(0 @right 0 @left);
 
     ::ng-deep > * {
         font-size: 1rem;
@@ -108,11 +107,7 @@
         inset-inline-start: 0;
         margin: 0;
         background: inherit !important;
-        clip-path: inset(0 0 0 var(--t-cut));
-
-        :host-context([dir='rtl']) & {
-            clip-path: inset(0 var(--t-cut) 0 0);
-        }
+        clip-path: inset(0 @left 0 @right);
     }
 }
 
