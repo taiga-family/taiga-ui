@@ -21,6 +21,8 @@
  * Block, SheetDialog
  */
 [tuiFloatingContainer]:where(*&) {
+    @room: ~'max(0px, 100vw - 100% - 2rem)';
+
     .transition(inset-block-end);
 
     position: sticky;
@@ -29,7 +31,8 @@
     inset-block-end: ~'max(0px, calc(100 * var(--tui-viewport-svh) - var(--tui-viewport-height) - var(--tui-viewport-y)))';
     inset-block-end: ~'max(0px, calc(100svh - var(--tui-viewport-height) - var(--tui-viewport-y)))';
     margin-block-start: 1rem;
-    padding-block-end: ~'max(1rem, env(safe-area-inset-bottom))';
+    padding: 0 ~'max(0px, env(safe-area-inset-right) - @{room})' ~'max(1rem, env(safe-area-inset-bottom))'
+        ~'max(0px, env(safe-area-inset-left) - @{room})';
     text-align: center;
     font: var(--tui-typography-ui-s);
     color: var(--tui-text-secondary);

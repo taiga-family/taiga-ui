@@ -1,6 +1,12 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
-import {expect, test} from '@playwright/test';
+import {expect, type Locator, test} from '@playwright/test';
+import {
+    TUI_DROPDOWN_MOBILE_LOCATORS,
+    TUI_TEXTFIELD_LOCATORS,
+} from '@taiga-ui/testing/locators';
+
+import {TUI_PLAYWRIGHT_MOBILE} from '../../playwright.options';
 
 test.describe('FloatingContainer', () => {
     test('stretches secondary action nested in tui-expand to full width', async ({
@@ -54,4 +60,143 @@ test.describe('FloatingContainer', () => {
             .soft(example.locator('[tuiFloatingContainer]'))
             .toHaveScreenshot('02-floating-container-max-width-mobile.png');
     });
+
+    test.describe('with side safe area', () => {
+        const devices = [
+            {
+                name: 'iPhone Duo folded',
+                viewport: {width: 466, height: 678},
+                insets: {right: 84, bottom: 34},
+            },
+            {
+                name: 'iPhone Duo folded landscape',
+                viewport: {width: 678, height: 466},
+                insets: {left: 84, bottom: 34},
+            },
+            {
+                name: 'iPhone Duo unfolded landscape',
+                viewport: {width: 951, height: 669},
+                insets: {right: 84, bottom: 34},
+            },
+            {
+                name: 'iPhone 17 landscape',
+                viewport: {width: 874, height: 402},
+                insets: {left: 62, right: 62, bottom: 20},
+            },
+        ] as const;
+
+        const [folded] = devices;
+
+        test.beforeEach(({browserName}) => {
+            test.skip(
+                browserName !== 'chromium',
+                'Safe area emulation requires Chromium',
+            );
+        });
+
+        test.describe('in DropdownMobile', () => {
+            test.use(TUI_PLAYWRIGHT_MOBILE);
+
+            test('keeps actions of full width container out of the safe area', async ({
+                page,
+            }) => {
+                const cdp = await page.context().newCDPSession(page);
+                const footer = page
+                    .locator(TUI_DROPDOWN_MOBILE_LOCATORS.HOST)
+                    .locator('[tuiFloatingContainer]');
+
+                await tuiGoto(page, DemoRoute.Dropdown);
+                await new TuiDocumentationPagePO(page)
+                    .getExample('#mobile')
+                    .locator(`${TUI_TEXTFIELD_LOCATORS.HOST}[multi]`)
+                    .click();
+
+                for (const {name, viewport, insets} of devices) {
+                    await page.setViewportSize(viewport);
+                    await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: {}});
+
+                    const gaps = await getSafeAreaGaps(footer, {});
+
+                    await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets});
+                    await expect
+                        .poll(async () => getSafeAreaGaps(footer, insets), {
+                            message: name,
+                        })
+                        .toEqual(gaps);
+                }
+            });
+        });
+
+        test('does not add safe area on top of SheetDialog', async ({page}) => {
+            const cdp = await page.context().newCDPSession(page);
+            const footer = page.locator('tui-sheet-dialog [tuiFloatingContainer]');
+
+            await page.setViewportSize(folded.viewport);
+            await tuiGoto(page, DemoRoute.FloatingContainer);
+            await new TuiDocumentationPagePO(page)
+                .getExample('#sheet')
+                .getByRole('button', {name: 'Show'})
+                .click();
+
+            const gaps = await getSafeAreaGaps(footer, {});
+
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+                insets: folded.insets,
+            });
+            await expect
+                .poll(async () => getSafeAreaGaps(footer, folded.insets))
+                .toEqual(gaps);
+        });
+
+        test('keeps actions of narrow container in place', async ({page}) => {
+            const cdp = await page.context().newCDPSession(page);
+
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+                insets: folded.insets,
+            });
+            await page.setViewportSize(folded.viewport);
+            await tuiGoto(page, DemoRoute.FloatingContainer);
+
+            const footer = new TuiDocumentationPagePO(page)
+                .getExample('#compact')
+                .locator('[tuiFloatingContainer]');
+
+            const button = footer.getByRole('button', {name: 'Next'});
+
+            await footer.scrollIntoViewIfNeeded();
+
+            const right = await footer.evaluate(
+                (element) => element.getBoundingClientRect().right,
+            );
+
+            await expect
+                .poll(async () =>
+                    button.evaluate((element) => element.getBoundingClientRect().right),
+                )
+                .toBe(right);
+        });
+    });
 });
+
+async function getSafeAreaGaps(
+    footer: Locator,
+    {left = 0, right = 0}: {left?: number; right?: number},
+): Promise<number[]> {
+    return footer.evaluate(
+        (element, safeArea) => {
+            const {paddingLeft, paddingRight} = getComputedStyle(element);
+            const rect = element.getBoundingClientRect();
+
+            return [
+                Math.round(rect.left + Number.parseFloat(paddingLeft) - safeArea.left),
+                Math.round(
+                    innerWidth -
+                        safeArea.right -
+                        rect.right +
+                        Number.parseFloat(paddingRight),
+                ),
+            ];
+        },
+        {left, right},
+    );
+}
