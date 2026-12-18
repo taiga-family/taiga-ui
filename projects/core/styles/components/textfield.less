@@ -203,10 +203,12 @@
         pointer-events: none;
     }
 
-    &:has(:disabled:not(.t-filler, button, option, [tuiChip]))::before,
-    &:has(:disabled:not(.t-filler, button, option, [tuiChip]))::after,
-    &:has(:disabled:not(.t-filler, button, option, [tuiChip])) > .t-template {
-        opacity: var(--tui-disabled-opacity);
+    &:has(:disabled:not(.t-filler, button, option, [tuiChip], tui-loader :disabled)) {
+        &::before,
+        &::after,
+        & > .t-template {
+            opacity: var(--tui-disabled-opacity);
+        }
     }
 
     // TODO: Fallback until Safari 15.4
