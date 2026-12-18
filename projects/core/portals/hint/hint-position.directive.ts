@@ -83,7 +83,6 @@ export class TuiHintPosition extends TuiPositionAccessor {
     }
 
     public getPosition({width, height}: DOMRect): TuiPoint {
-        const direction = this.direction();
         const rect = this.accessor.getClientRect();
         const leftCenter = rect.left + rect.width / 2;
         const topCenter = rect.top + rect.height / 2;
@@ -91,17 +90,19 @@ export class TuiHintPosition extends TuiPositionAccessor {
         const {arrow} = this.offsets;
         const narrow = rect.width < arrow * 2 || this.centered();
         const short = rect.height < arrow * 2 || this.centered();
-        const start = narrow ? leftCenter - arrow : rect.left;
-        const end = narrow ? leftCenter - width + arrow : rect.right - width;
+        const alignLeft = narrow ? leftCenter - arrow : rect.left;
+        const alignRight = narrow ? leftCenter - width + arrow : rect.right - width;
+        const left = rect.left - width - this.offset();
+        const right = rect.right + this.offset();
         const top = short ? topCenter - arrow : rect.top;
         const bottom = short ? topCenter - height + arrow : rect.bottom - height;
 
         this.points['top-start'][TOP] = rect.top - height - this.offset();
-        this.points['top-start'][LEFT] = this.centered() ? end : start;
+        this.points['top-start'][LEFT] = rtl ? alignLeft : alignRight;
         this.points.top[TOP] = this.points['top-start'][TOP];
         this.points.top[LEFT] = leftCenter - width / 2;
         this.points['top-end'][TOP] = this.points['top-start'][TOP];
-        this.points['top-end'][LEFT] = this.centered() ? start : end;
+        this.points['top-end'][LEFT] = rtl ? alignRight : alignLeft;
 
         this.points['bottom-start'][TOP] = rect.bottom + this.offset();
         this.points['bottom-start'][LEFT] = this.points['top-start'][LEFT];
@@ -111,29 +112,26 @@ export class TuiHintPosition extends TuiPositionAccessor {
         this.points['bottom-end'][LEFT] = this.points['top-end'][LEFT];
 
         this.points['start-top'][TOP] = this.centered() ? bottom : top;
-        this.points['start-top'][LEFT] = rect.left - width - this.offset();
+        this.points['start-top'][LEFT] = rtl ? right : left;
         this.points.start[TOP] = topCenter - height / 2;
         this.points.start[LEFT] = this.points['start-top'][LEFT];
         this.points['start-bottom'][TOP] = this.centered() ? top : bottom;
         this.points['start-bottom'][LEFT] = this.points['start-top'][LEFT];
 
         this.points['end-top'][TOP] = this.points['start-top'][TOP];
-        this.points['end-top'][LEFT] = rect.right + this.offset();
+        this.points['end-top'][LEFT] = rtl ? left : right;
         this.points.end[TOP] = this.points.start[TOP];
         this.points.end[LEFT] = this.points['end-top'][LEFT];
         this.points['end-bottom'][TOP] = this.points['start-bottom'][TOP];
         this.points['end-bottom'][LEFT] = this.points['end-top'][LEFT];
 
-        const array = Array.isArray(direction) ? direction : [direction];
-        const priority = array.map((direction) => adjust(direction, rtl));
-
         const updated =
-            priority
+            coerceArray(this.direction())
                 .concat(TUI_HINT_DIRECTIONS)
                 .find((dir) => this.checkPosition(this.points[dir], width, height)) ||
             this.fallback;
 
-        this.directionChange.next(adjust(updated, rtl));
+        this.directionChange.next(updated);
 
         return this.points[updated];
     }
@@ -155,16 +153,6 @@ export class TuiHintPosition extends TuiPositionAccessor {
             left + width < viewport.right - GAP
         );
     }
-}
-
-function adjust(direction: TuiHintDirection, rtl: boolean): TuiHintDirection {
-    if (rtl && direction.includes('left')) {
-        return direction.replace('left', 'right') as TuiHintDirection;
-    }
-
-    return rtl && direction.includes('right')
-        ? (direction.replace('right', 'left') as TuiHintDirection)
-        : direction;
 }
 
 function getFallbacks(fallbacks: readonly TuiHintDirection[]): string {
