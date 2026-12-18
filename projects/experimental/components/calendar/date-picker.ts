@@ -1,5 +1,13 @@
 import {coerceArray} from '@angular/cdk/coercion';
-import {computed, Directive, effect, inject, input, untracked} from '@angular/core';
+import {
+    computed,
+    Directive,
+    effect,
+    inject,
+    input,
+    signal,
+    untracked,
+} from '@angular/core';
 import {TuiDay, TuiDayRange, TuiMonth} from '@taiga-ui/cdk/date-time';
 import {type TuiBooleanHandler, type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiArrayToggle} from '@taiga-ui/cdk/utils/miscellaneous';
@@ -28,10 +36,6 @@ export abstract class TuiDatePicker<
         PolymorpheusContent<TuiContext<TuiMonth>>
     >(() => (c) => this.i18n()[c.$implicit.month]);
 
-    protected readonly disabledMonth = computed<TuiBooleanHandler<TuiMonth>>(
-        () => (month) => month.monthBefore(this.min()) || month.monthAfter(this.max()),
-    );
-
     protected readonly disabledDay = computed(
         () => (day: TuiDay) =>
             day < this.min() || day > this.max() || this.disabledItemHandler()(day),
@@ -54,6 +58,9 @@ export abstract class TuiDatePicker<
     public readonly contentMonth = input<PolymorpheusContent<TuiContext<TuiMonth>>>();
     public readonly dayType = input(this.options.dayType);
     public readonly showWeek = input(this.options.showWeek);
+    public readonly disabledMonth = signal<TuiBooleanHandler<TuiMonth>>(
+        (month) => month.monthBefore(this.min()) || month.monthAfter(this.max()),
+    );
 
     protected readonly getMonths = (start: number, length: number): readonly TuiMonth[] =>
         Array.from({length}, (_, index) => this.getMonth(start + index));

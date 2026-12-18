@@ -114,6 +114,23 @@ describe('CalendarMobile', () => {
         expect(grid?.firstElementChild?.textContent?.trim()).toBe('January');
     });
 
+    it('updates the month grid when the disabled month handler changes', () => {
+        const fixture = TestBed.createComponent(TuiCalendarMobileComponent);
+        const calendar: HTMLElement = fixture.nativeElement;
+
+        fixture.componentRef.setInput('view', 'month');
+        fixture.detectChanges();
+
+        const months =
+            getCurrentHeader(calendar)?.nextElementSibling?.querySelectorAll('button');
+
+        expect(months?.[0]?.disabled).toBe(false);
+        fixture.componentInstance.disabledMonth.set(({month}) => month === 0);
+        fixture.detectChanges();
+        expect(months?.[0]?.disabled).toBe(true);
+        expect(months?.[1]?.disabled).toBe(false);
+    });
+
     it('highlights each selected month once across years in multi mode', () => {
         const fixture = TestBed.createComponent(TuiCalendarMobileComponent);
         const calendar: HTMLElement = fixture.nativeElement;

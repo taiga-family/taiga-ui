@@ -134,9 +134,6 @@ export class TuiCalendarComponent<
     public readonly view = model<'day' | 'month' | 'year'>('day');
     public readonly contentYear = input<PolymorpheusContent<TuiContext<number>>>();
     public readonly showAdjacent = input(this.options.showAdjacent);
-    public readonly disabledMonth = signal<TuiBooleanHandler<TuiMonth>>(
-        (month) => month.monthBefore(this.min()) || month.monthAfter(this.max()),
-    );
 
     protected getDecade({year}: TuiMonth): number {
         return Math.floor(year / 10);
