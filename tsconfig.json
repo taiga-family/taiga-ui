@@ -4,6 +4,12 @@
         "baseUrl": "./",
         "esModuleInterop": true,
         "experimentalDecorators": true,
+        "lib": [
+            "es2021",
+            "es2022.error",
+            "dom",
+            "dom.iterable"
+        ],
         "noUnusedLocals": false,
         "noUnusedParameters": false,
         "outDir": "./dist",

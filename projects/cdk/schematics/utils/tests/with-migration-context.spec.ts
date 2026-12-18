@@ -38,10 +38,15 @@ describe('withMigrationContext', () => {
     it('wraps a non-Error throwable into an Error carrying the context', () => {
         const notAnError: unknown = 'boom';
 
-        expect(() =>
+        const error = catchError(() =>
             withMigrationContext('step "x" failed', () => {
                 throw notAnError;
             }),
-        ).toThrow('step "x" failed\nboom');
+        );
+
+        expect(error).toMatchObject({
+            message: 'step "x" failed\nboom',
+            cause: notAnError,
+        });
     });
 });

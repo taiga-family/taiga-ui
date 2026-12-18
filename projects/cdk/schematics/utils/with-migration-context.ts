@@ -15,6 +15,6 @@ export function withMigrationContext<T>(context: string, task: () => T): T {
             throw error;
         }
 
-        throw new Error(`${context}\n${String(error)}`);
+        throw new Error(`${context}\n${String(error)}`, {cause: error});
     }
 }

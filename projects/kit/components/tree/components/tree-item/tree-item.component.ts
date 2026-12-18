@@ -32,7 +32,7 @@ import {TUI_TREE_CONTENT} from '../tree-item-content/tree-item-content.component
         {
             provide: TUI_TREE_LEVEL,
             deps: [[new SkipSelf(), TUI_TREE_LEVEL]],
-            useFactory: (level: number): number => ++level,
+            useFactory: (level: number): number => level + 1,
         },
     ],
     host: {
