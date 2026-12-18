@@ -5,6 +5,7 @@ import {
     inject,
     input,
     model,
+    signal,
 } from '@angular/core';
 import {TuiChartHint} from '@taiga-ui/addon-charts/components/chart-hint';
 import {type TuiContext} from '@taiga-ui/cdk/types';
@@ -51,9 +52,11 @@ const TRANSFORM = {
 })
 export class TuiPieChart {
     private readonly autoId = tuiGenerateId();
+    private hoveredItemIndex = -1;
 
     protected readonly hintOptions = inject(TuiChartHint, {optional: true});
     protected readonly getSum = computed(() => tuiSum(...this.value()));
+    protected readonly focusedItemIndex = signal(-1);
 
     protected readonly segments = computed<ReadonlyArray<[number, number]>>(() =>
         this.value()
@@ -100,6 +103,19 @@ export class TuiPieChart {
             : `scale(${TRANSFORM.xs})`;
 
         return index === this.activeItemIndex() ? transform : null;
+    }
+
+    protected onFocus(index: number): void {
+        this.focusedItemIndex.set(index);
+        this.activeItemIndex.set(index < 0 ? this.hoveredItemIndex : index);
+    }
+
+    protected onHover(index: number): void {
+        this.hoveredItemIndex = index;
+
+        if (this.focusedItemIndex() < 0) {
+            this.activeItemIndex.set(index);
+        }
     }
 
     private getDeg(value: number): number {
