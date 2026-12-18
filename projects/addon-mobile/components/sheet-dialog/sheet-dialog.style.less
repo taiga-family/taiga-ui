@@ -4,7 +4,7 @@
     @width: 40.8125rem;
     @left: env(safe-area-inset-left);
     @right: env(safe-area-inset-right);
-    @max-shift: ~'max(0px, (100vw - @{width} - @{left} - @{right}) / 2)';
+    @max-shift: ~'max(0px, (100% - @{width} - @{left} - @{right}) / 2)';
     @shift: ~'clamp(-1 * @{max-shift}, (@{right} - @{left}) / 2, @{max-shift})';
 
     .scrollbar-hidden();
