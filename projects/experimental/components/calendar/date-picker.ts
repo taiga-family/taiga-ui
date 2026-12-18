@@ -1,7 +1,7 @@
 import {coerceArray} from '@angular/cdk/coercion';
 import {computed, Directive, effect, inject, input, untracked} from '@angular/core';
 import {TuiDay, TuiDayRange, TuiMonth} from '@taiga-ui/cdk/date-time';
-import {type TuiContext} from '@taiga-ui/cdk/types';
+import {type TuiBooleanHandler, type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiArrayToggle} from '@taiga-ui/cdk/utils/miscellaneous';
 import {AbstractTuiCalendar} from '@taiga-ui/core/components/calendar';
 import {TUI_DROPDOWN_HOST} from '@taiga-ui/core/portals/dropdown';
@@ -24,6 +24,14 @@ export abstract class TuiDatePicker<
     protected readonly dropdown = inject(TUI_DROPDOWN_HOST, {optional: true});
     protected readonly texts = inject(TUI_SPIN_TEXTS);
     protected readonly i18n = inject(TUI_MONTHS);
+    protected readonly defaultMonthContent = computed<
+        PolymorpheusContent<TuiContext<TuiMonth>>
+    >(() => (c) => this.i18n()[c.$implicit.month]);
+
+    protected readonly disabledMonth = computed<TuiBooleanHandler<TuiMonth>>(
+        () => (month) => month.monthBefore(this.min()) || month.monthAfter(this.max()),
+    );
+
     protected readonly disabledDay = computed(
         () => (day: TuiDay) =>
             day < this.min() || day > this.max() || this.disabledItemHandler()(day),
@@ -43,11 +51,24 @@ export abstract class TuiDatePicker<
 
     public readonly mode = input<T>();
     public readonly contentDay = input<PolymorpheusContent<TuiContext<TuiDay>>>();
+    public readonly contentMonth = input<PolymorpheusContent<TuiContext<TuiMonth>>>();
     public readonly dayType = input(this.options.dayType);
     public readonly showWeek = input(this.options.showWeek);
 
+    protected readonly getMonths = (start: number, length: number): readonly TuiMonth[] =>
+        Array.from({length}, (_, index) => this.getMonth(start + index));
+
     protected getMonth(index: number): TuiMonth {
         return new TuiMonth(Math.floor(index / 12), index % 12);
+    }
+
+    protected isSelected(
+        month: TuiMonth,
+        value: TuiDay | TuiDayRange | readonly TuiDay[] | null,
+    ): boolean {
+        return value instanceof TuiDayRange
+            ? value.monthInRange(month)
+            : coerceArray<TuiDay>(value ?? []).some((day) => day.monthSame(month));
     }
 
     protected updateMonth(day?: TuiDay | null): void {
