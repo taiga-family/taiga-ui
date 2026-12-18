@@ -27,6 +27,24 @@ describe('TuiDropdownDirective', () => {
                         Element content
                     </button>
                 </div>
+                <div
+                    tuiDropdown="Automatic dropdown"
+                    tuiDropdownAuto
+                    [tuiDropdownEnabled]="enabled"
+                >
+                    <button
+                        automation-id="tui-dropdown-directive__trigger"
+                        type="button"
+                    >
+                        Open
+                    </button>
+                    <button
+                        automation-id="tui-dropdown-directive__other"
+                        type="button"
+                    >
+                        Other
+                    </button>
+                </div>
                 <ng-template
                     #dropdown="polymorpheus"
                     polymorpheus
@@ -42,6 +60,7 @@ describe('TuiDropdownDirective', () => {
         changeDetection: ChangeDetectionStrategy.Default,
     })
     class Test {
+        public enabled = true;
         public open = false;
     }
 
@@ -76,6 +95,25 @@ describe('TuiDropdownDirective', () => {
         fixture.detectChanges();
 
         expect(getDropdown()?.nativeElement.textContent?.trim()).toBe('Droppy down');
+    });
+
+    it('closes an existing automatic dropdown on focus loss after opening is disabled', () => {
+        const trigger = pageObject.getByAutomationId('tui-dropdown-directive__trigger')!;
+        const other = pageObject.getByAutomationId('tui-dropdown-directive__other')!;
+        const dropdown = (): HTMLElement | null =>
+            fixture.nativeElement.querySelector('tui-dropdown');
+
+        trigger.nativeElement.click();
+        fixture.detectChanges();
+        expect(dropdown()).not.toBeNull();
+
+        testComponent.enabled = false;
+        fixture.detectChanges();
+        expect(dropdown()).not.toBeNull();
+
+        other.nativeElement.dispatchEvent(new FocusEvent('focusin', {bubbles: true}));
+        fixture.detectChanges();
+        expect(dropdown()).toBeNull();
     });
 
     function getDropdown(): ElementRef<HTMLDivElement> | null {
