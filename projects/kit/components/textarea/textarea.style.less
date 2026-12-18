@@ -5,38 +5,42 @@
 
 tui-textarea-content:where(*&) {
     order: 1;
-    inline-size: calc(100% - var(--t-start) - var(--t-end) - var(--t-side));
-    padding-inline-start: var(--t-start);
-    padding-inline-end: calc(var(--t-end) + var(--t-side) + var(--t-space));
+    inline-size: calc(100% - (var(--t-start) + var(--t-end) + var(--t-side)) / var(--t-input-scale));
+    padding-inline-start: calc(var(--t-start) / var(--t-input-scale));
+    padding-inline-end: calc((var(--t-end) + var(--t-side) + var(--t-space)) / var(--t-input-scale));
     overflow: auto;
     pointer-events: none;
     scrollbar-width: thin;
     visibility: hidden;
     box-sizing: content-box;
 
+    // Zoom keeps scroll offsets in textarea units while the mirror sizes the field in layout.
+    font-size: calc(100% / var(--t-input-scale));
+    zoom: var(--t-input-scale);
+
     tui-textfield._with-label[data-size='m'] & {
-        margin-block-start: calc(-1.25 * var(--tui-font-offset) - 1.375rem);
-        padding-block-end: 0.3125rem;
+        margin-block-start: calc((-1.25 * var(--tui-font-offset) - 1.375rem) / var(--t-input-scale));
+        padding-block-end: calc(0.3125rem / var(--t-input-scale));
     }
 
     tui-textfield._with-label[data-size='l'] & {
-        margin-block-start: calc(-1.25 * var(--tui-font-offset) - 1.75rem);
-        padding-block-end: 0.5rem;
+        margin-block-start: calc((-1.25 * var(--tui-font-offset) - 1.75rem) / var(--t-input-scale));
+        padding-block-end: calc(0.5rem / var(--t-input-scale));
     }
 
     tui-textfield[data-size='s'] & {
-        margin-block-start: -1.625rem;
-        padding-block-end: 0.5rem;
+        margin-block-start: calc(-1.625rem / var(--t-input-scale));
+        padding-block-end: calc(0.5rem / var(--t-input-scale));
     }
 
     tui-textfield[data-size='m'] & {
-        margin-block-start: -2rem;
-        padding-block-end: 0.875rem;
+        margin-block-start: calc(-2rem / var(--t-input-scale));
+        padding-block-end: calc(0.875rem / var(--t-input-scale));
     }
 
     tui-textfield[data-size='l'] & {
-        margin-block-start: -2.5rem;
-        padding-block-end: 1rem;
+        margin-block-start: calc(-2.5rem / var(--t-input-scale));
+        padding-block-end: calc(1rem / var(--t-input-scale));
     }
 
     .t-scroll {
@@ -75,42 +79,36 @@ tui-textarea-content:where(*&) {
 }
 
 tui-textfield._with-label[data-size='m'] textarea[tuiTextarea]:where(*&) {
-    border-block-start-width: @top-m-label;
+    border-block-start-width: calc(@top-m-label / var(--t-input-scale));
     padding-block: 0;
 }
 
 tui-textfield._with-label[data-size='l'] textarea[tuiTextarea]:where(*&) {
-    border-block-start-width: @top-l-label;
+    border-block-start-width: calc(@top-l-label / var(--t-input-scale));
     padding-block: 0;
 }
 
 tui-textfield[data-size='s'] textarea[tuiTextarea]:where(*&) {
-    padding-block: 0.5rem 0.25rem;
+    padding-block: calc(0.5rem / var(--t-input-scale)) calc(0.25rem / var(--t-input-scale));
 }
 
 tui-textfield[data-size='m'] textarea[tuiTextarea]:where(*&) {
-    padding-block: 0.875rem 0.25rem;
+    padding-block: calc(0.875rem / var(--t-input-scale)) calc(0.25rem / var(--t-input-scale));
 }
 
 tui-textfield[data-size='l'] textarea[tuiTextarea]:where(*&) {
-    padding-block: 1.125rem 0.375rem;
+    padding-block: calc(1.125rem / var(--t-input-scale)) calc(0.375rem / var(--t-input-scale));
 }
 
 tui-textfield:has(.t-ghost > * > span) textarea[tuiTextarea]:where(*&) {
     overscroll-behavior: none;
 }
 
-// TODO: Enable iOS scaling hack for textarea and drop these
-textarea[tuiTextarea]:where(*&),
-textarea[tuiTextarea] ~ .t-filler:where(*&) {
-    --t-input-scale: 1;
-}
-
 textarea[tuiTextarea][tuiTextarea]:where(*&) {
-    block-size: 100%;
+    block-size: calc(100% / var(--t-input-scale));
     white-space: pre-wrap;
     overflow: auto;
     word-break: break-word;
     border: 0 solid transparent;
-    clip-path: inset(0.125rem);
+    clip-path: inset(calc(0.125rem / var(--t-input-scale)));
 }
