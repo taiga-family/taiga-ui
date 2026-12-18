@@ -49,6 +49,7 @@ export default class Example {
         'Mobile',
         'Limits',
         'Datalist',
+        'New calendar and time picker',
     ];
 
     protected readonly dates = [

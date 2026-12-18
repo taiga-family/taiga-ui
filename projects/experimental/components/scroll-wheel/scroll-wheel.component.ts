@@ -21,9 +21,6 @@ import {TuiScrollWheelItem} from './scroll-wheel-item.component';
 
 const OFFSET = 5_000_000;
 
-/**
- * @deprecated: work in progress, do not use!
- */
 @Component({
     selector: 'tui-scroll-wheel',
     template: '<ng-content /><ng-container #vcr />',

@@ -4,9 +4,6 @@
     }
     <tui-scroll-wheel
         #scroll
-        tuiFade="vertical"
-        tuiFadeOffset="0.75rem"
-        tuiFadeSize="2rem"
         waIntersectionThreshold="0.5"
         class="t-wheel"
         [buffer]="60"
@@ -14,10 +11,12 @@
         (scrollend)="snapTo($any($event.target).children.item(64))"
     >
         <ng-template let-index>
+            @let selected = index === scroll.index() + 3;
             <span
+                #item
                 class="t-item"
-                [attr.aria-hidden]="index === scroll.index() + 3 ? null : 'true'"
-                (click)="scrollTo($any($event.target))"
+                [attr.aria-hidden]="selected ? null : 'true'"
+                (click)="selected ? commit() : scrollTo(item)"
             >
                 {{ stringify(index + wheel.offset, wheel.token) }}
             </span>

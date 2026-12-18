@@ -5,42 +5,37 @@ import {
     effect,
     type ElementRef,
     inject,
-    input,
     linkedSignal,
-    model,
     untracked,
     viewChild,
     viewChildren,
 } from '@angular/core';
-import {type MaskitoTimeMode} from '@maskito/kit';
 import {WaIntersectionObserver} from '@ng-web-apis/intersection-observer';
 import {TuiTime} from '@taiga-ui/cdk/date-time';
+import {tuiAsAuxiliary} from '@taiga-ui/core/tokens';
 import {TuiScrollWheel} from '@taiga-ui/experimental/components/scroll-wheel';
-import {TUI_INPUT_TIME_OPTIONS} from '@taiga-ui/kit/components/input-time';
-import {TuiFade} from '@taiga-ui/kit/directives/fade';
+import {AbstractTuiTimePicker} from '@taiga-ui/kit/components/input-time';
 import {TUI_TIME_FORMAT} from '@taiga-ui/kit/tokens';
 
 const SEGMENT_SIZES: Readonly<Record<string, number>> = {MM: 60, SS: 60, MSS: 1000};
 
 @Component({
     selector: 'tui-time-picker',
-    imports: [TuiFade, TuiScrollWheel, WaIntersectionObserver],
+    imports: [TuiScrollWheel, WaIntersectionObserver],
     templateUrl: './time-picker.template.html',
     styleUrl: './time-picker.style.less',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [tuiAsAuxiliary(TuiTimePicker)],
 })
-export class TuiTimePicker {
+export class TuiTimePicker extends AbstractTuiTimePicker {
     private readonly period = viewChild<ElementRef<HTMLElement>>('period');
     private readonly scrolls = viewChildren(TuiScrollWheel);
-
-    public readonly mode = input<MaskitoTimeMode>(inject(TUI_INPUT_TIME_OPTIONS).mode);
-    public readonly value = model(new TuiTime(0, 0));
 
     protected readonly format = inject(TUI_TIME_FORMAT);
     protected readonly meridiem = computed(() => this.format().dayPeriod.some(Boolean));
     protected readonly wheels = linkedSignal<
         ReadonlyArray<{token: string; value: number}>,
-        ReadonlyArray<{token: string; value: number; offset: number}>
+        ReadonlyArray<{token: string; offset: number}>
     >({
         source: ({hours, minutes, seconds, ms} = this.value()) =>
             [
@@ -50,14 +45,14 @@ export class TuiTimePicker {
                 {token: 'MSS', value: ms},
             ].filter(({token}) => this.mode().split(/[:. ]/).includes(token)),
         computation: (segments, previous) =>
-            segments.map((segment) => {
+            segments.map(({token, value}) => {
                 const wheels = previous?.value ?? [];
-                const position = wheels.findIndex(({token}) => token === segment.token);
+                const position = wheels.findIndex((wheel) => wheel.token === token);
                 const current = wheels[position];
                 const index = untracked(() => this.scrolls()[position]?.index() ?? 0);
-                const offset = segment.value - index - 3;
+                const offset = value - index - 3;
 
-                return current?.value === segment.value ? current : {...segment, offset};
+                return current?.offset === offset ? current : {token, offset};
             }),
     });
 
@@ -88,6 +83,12 @@ export class TuiTimePicker {
         if (value.valueOf() !== this.value().valueOf()) {
             this.value.set(value);
         }
+    }
+
+    protected commit(): void {
+        const {hours, minutes, seconds, ms} = this.value();
+
+        this.value.set(new TuiTime(hours, minutes, seconds, ms));
     }
 
     protected toggle(aa: 'AM' | 'PM', behavior: ScrollBehavior = 'auto'): void {

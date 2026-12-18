@@ -3,6 +3,7 @@
 :host {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     text-indent: -0.25ch;
     color: var(--tui-text-primary);
@@ -14,6 +15,11 @@
     transform: translateZ(0);
     scroll-behavior: var(--tui-scroll-behavior);
     outline: none;
+    mask-image: linear-gradient(
+        transparent 0.75rem,
+        black 2.75rem calc(100% - 2.75rem),
+        transparent calc(100% - 0.75rem)
+    );
 
     .t-overlay {
         inset-block-start: var(--t-offset, 0);

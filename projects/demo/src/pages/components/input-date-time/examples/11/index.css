@@ -1,0 +1,9 @@
+section {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+tui-time-picker {
+    padding: 0 1rem;
+}
