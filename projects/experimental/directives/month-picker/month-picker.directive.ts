@@ -16,11 +16,8 @@ import {AbstractTuiMonthPicker} from '@taiga-ui/kit/components/calendar-month';
 export class TuiMonthPicker extends AbstractTuiMonthPicker {
     protected readonly dropdown = inject(TuiDropdownOpen, {optional: true});
     protected readonly calendar = inject(TuiCalendarComponent);
-    protected readonly sync = effect(() => {
+    protected readonly syncValue = effect(() => {
         const value = this.value();
-
-        tuiSetSignal(this.calendar.min, toDay(this.min()));
-        tuiSetSignal(this.calendar.max, toDay(this.max()));
 
         if (value !== untracked(this.calendar.value)) {
             this.calendar.value.set(
@@ -29,6 +26,11 @@ export class TuiMonthPicker extends AbstractTuiMonthPicker {
                     : value && toDay(value),
             );
         }
+    });
+
+    protected readonly syncBounds = effect(() => {
+        tuiSetSignal(this.calendar.min, toDay(this.min()));
+        tuiSetSignal(this.calendar.max, toDay(this.max()));
     });
 
     constructor() {
