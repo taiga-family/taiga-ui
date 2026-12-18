@@ -1,6 +1,5 @@
-import {Directive, effect, inject} from '@angular/core';
+import {Directive, effect, inject, untracked} from '@angular/core';
 import {TuiDay, TuiDayRange, type TuiMonth, TuiMonthRange} from '@taiga-ui/cdk/date-time';
-import {tuiSetSignal} from '@taiga-ui/cdk/utils/miscellaneous';
 import {TuiDropdownOpen} from '@taiga-ui/core/portals/dropdown';
 import {tuiAsAuxiliary} from '@taiga-ui/core/tokens';
 import {TuiCalendarComponent} from '@taiga-ui/experimental/components/calendar';
@@ -19,13 +18,13 @@ export class TuiMonthPicker extends AbstractTuiMonthPicker {
     protected readonly sync = effect(() => {
         const value = this.value();
 
-        tuiSetSignal(this.calendar.min, toDay(this.min()));
-        tuiSetSignal(this.calendar.max, toDay(this.max()));
-        this.calendar.value.set(
-            value instanceof TuiMonthRange
-                ? new TuiDayRange(toDay(value.from), toDay(value.to))
-                : value && toDay(value),
-        );
+        if (value !== untracked(this.calendar.value)) {
+            this.calendar.value.set(
+                value instanceof TuiMonthRange
+                    ? new TuiDayRange(toDay(value.from), toDay(value.to))
+                    : value && toDay(value),
+            );
+        }
     });
 
     constructor() {

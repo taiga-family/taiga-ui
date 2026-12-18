@@ -5,6 +5,7 @@ import {
     TUI_FALSE_HANDLER,
     type TuiBooleanHandler,
     TuiDay,
+    TuiDayRange,
     TuiMonth,
     TuiMonthRange,
 } from '@taiga-ui/cdk';
@@ -97,6 +98,44 @@ describe('Month picker', () => {
         expect(items().item(4).disabled).toBe(true);
         expect(items().item(6).disabled).toBe(false);
         expect(items().item(7).disabled).toBe(true);
+    });
+
+    it('displays a bound range and emits a month without a textfield', () => {
+        @Component({
+            imports: [TuiCalendar, TuiMonthPicker, TuiRoot],
+            template: `
+                <tui-root>
+                    <tui-calendar
+                        new
+                        tuiMonthPicker
+                        [value]="value"
+                        (monthClick)="selected = $event"
+                        (valueChange)="changed = true"
+                    />
+                </tui-root>
+            `,
+            changeDetection: ChangeDetectionStrategy.OnPush,
+        })
+        class Standalone {
+            public readonly value = new TuiDayRange(
+                new TuiDay(2025, 2, 15),
+                new TuiDay(2025, 4, 15),
+            );
+
+            public selected: TuiMonth | null = null;
+            public changed = false;
+        }
+
+        const standalone = TestBed.createComponent(Standalone);
+
+        host = standalone.nativeElement;
+        standalone.detectChanges();
+        expect(items().item(3).classList).toContain('t-item_active');
+        expect(standalone.componentInstance.changed).toBe(false);
+
+        items().item(7).click();
+        standalone.detectChanges();
+        expect(standalone.componentInstance.selected).toEqual(new TuiMonth(2025, 7));
     });
 
     it('navigates years without committing and closes on a month pick', () => {
