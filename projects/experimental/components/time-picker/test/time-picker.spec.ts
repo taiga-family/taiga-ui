@@ -15,6 +15,9 @@ import {TuiInputDateTime, TuiInputTime, tuiTimeFormatProvider} from '@taiga-ui/k
 
 describe('TuiTimePicker', () => {
     const scrollTo = HTMLElement.prototype.scrollTo;
+    const selectedItem = By.css(
+        'tui-scroll-wheel span:not([aria-hidden], [aria-hidden] *)',
+    );
 
     beforeAll(() => {
         HTMLElement.prototype.scrollTo = jest.fn();
@@ -37,6 +40,13 @@ describe('TuiTimePicker', () => {
         fixture.detectChanges();
         expect(fixture.componentInstance.value()).toBe(time);
         expect(fixture.debugElement.queryAll(By.css('tui-scroll-wheel'))).toHaveLength(3);
+
+        const changes = jest.fn();
+
+        fixture.componentInstance.value.subscribe(changes);
+        fixture.debugElement.query(selectedItem).nativeElement.click();
+        expect(changes).toHaveBeenCalledWith(time);
+        expect(changes).toHaveBeenCalledTimes(1);
     });
 
     describe('InputTime', () => {
@@ -64,6 +74,27 @@ describe('TuiTimePicker', () => {
             public accept: readonly TuiTime[] = [];
             public mode: MaskitoTimeMode = 'HH:MM';
         }
+
+        it('commits midnight once when clicking the selected hour in an empty input', () => {
+            const fixture = TestBed.createComponent(Test);
+            const {control, field} = fixture.componentInstance;
+            const changes = jest.fn();
+
+            control.valueChanges.subscribe(changes);
+            fixture.detectChanges();
+            expect(control.value).toBeNull();
+
+            const selected = fixture.debugElement.query(selectedItem);
+
+            selected.nativeElement.click();
+            fixture.detectChanges();
+            expect(control.value).toEqual(new TuiTime(0, 0));
+            expect(field().value()).toBe('00:00');
+
+            selected.nativeElement.click();
+            fixture.detectChanges();
+            expect(changes).toHaveBeenCalledTimes(1);
+        });
 
         it('sets an empty input once per wheel change and follows silent form writes', () => {
             const fixture = TestBed.createComponent(Test);
@@ -165,6 +196,20 @@ describe('TuiTimePicker', () => {
             expect(control.value).toEqual([day, time]);
         });
 
+        it('confirms midnight by clicking the selected minute after choosing a date', () => {
+            const fixture = TestBed.createComponent(Test);
+            const {calendar, control} = fixture.componentInstance;
+
+            fixture.detectChanges();
+            calendar().value.set(day);
+            fixture.detectChanges();
+            expect(control.value).toEqual([day, null]);
+
+            fixture.debugElement.queryAll(selectedItem)[1]?.nativeElement.click();
+            fixture.detectChanges();
+            expect(control.value).toEqual([day, new TuiTime(0, 0)]);
+        });
+
         it('closes the dropdown after selecting a date without a time picker', () => {
             const fixture = TestBed.createComponent(Test);
             const host = fixture.componentInstance;
@@ -254,9 +299,7 @@ describe('TuiTimePicker', () => {
 
             index.set(1);
             fixture.detectChanges();
-            const selected = hours.query(
-                By.css('span:not([aria-hidden], [aria-hidden] *)'),
-            );
+            const selected = hours.query(selectedItem);
 
             expect(host.picker().value()).toEqual(host.max[1]);
             expect(selected.nativeElement.textContent.trim()).toBe('17');

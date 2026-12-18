@@ -85,6 +85,12 @@ export class TuiTimePicker extends AbstractTuiTimePicker {
         }
     }
 
+    protected commit(): void {
+        const {hours, minutes, seconds, ms} = this.value();
+
+        this.value.set(new TuiTime(hours, minutes, seconds, ms));
+    }
+
     protected toggle(aa: 'AM' | 'PM', behavior: ScrollBehavior = 'auto'): void {
         this.period()?.nativeElement.scrollTo?.({top: aa === 'PM' ? 1000 : 0, behavior});
     }

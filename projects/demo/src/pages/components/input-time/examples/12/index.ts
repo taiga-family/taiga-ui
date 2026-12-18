@@ -3,10 +3,10 @@ import {FormsModule} from '@angular/forms';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiTime} from '@taiga-ui/cdk';
 import {TuiTimePicker} from '@taiga-ui/experimental';
-import {TuiInputTime} from '@taiga-ui/kit';
+import {TuiInputTime, TuiTimeFormat} from '@taiga-ui/kit';
 
 @Component({
-    imports: [FormsModule, TuiInputTime, TuiTimePicker],
+    imports: [FormsModule, TuiInputTime, TuiTimeFormat, TuiTimePicker],
     templateUrl: './index.html',
     changeDetection,
 })
