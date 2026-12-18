@@ -1,23 +1,14 @@
 import {
     ChangeDetectionStrategy,
     Component,
-    computed,
     inject,
-    input,
     linkedSignal,
     model,
     output,
     untracked,
 } from '@angular/core';
 import {TUI_FALSE_HANDLER} from '@taiga-ui/cdk/constants';
-import {
-    TUI_FIRST_DAY,
-    TUI_LAST_DAY,
-    TuiDay,
-    TuiMonth,
-    TuiMonthRange,
-    TuiYear,
-} from '@taiga-ui/cdk/date-time';
+import {TuiDay, TuiMonth, TuiMonthRange, TuiYear} from '@taiga-ui/cdk/date-time';
 import {TuiHovered} from '@taiga-ui/cdk/directives/hovered';
 import {type TuiBooleanHandler} from '@taiga-ui/cdk/types';
 import {tuiNullableSame} from '@taiga-ui/cdk/utils/miscellaneous';
@@ -28,7 +19,7 @@ import {TuiSpinButton} from '@taiga-ui/core/components/spin-button';
 import {tuiAsAuxiliary} from '@taiga-ui/core/tokens';
 import {TUI_CALENDAR_MONTHS} from '@taiga-ui/kit/tokens';
 
-import {TUI_CALENDAR_MONTH_OPTIONS} from './calendar-month.options';
+import {AbstractTuiMonthPicker} from './month-picker';
 
 const TODAY = TuiDay.currentLocal();
 
@@ -41,7 +32,7 @@ const TODAY = TuiDay.currentLocal();
     providers: [tuiAsAuxiliary(TuiCalendarMonth)],
     host: {'[class._picking]': 'isRangePicking()'},
 })
-export class TuiCalendarMonth {
+export class TuiCalendarMonth extends AbstractTuiMonthPicker {
     private hoveredItem: TuiMonth | null = null;
 
     protected isYearPickerShown = false;
@@ -54,59 +45,12 @@ export class TuiCalendarMonth {
     protected readonly yearDisabledItemHandler: TuiBooleanHandler<number> =
         TUI_FALSE_HANDLER;
 
-    protected readonly isRangePicking = computed(
-        (x = this.value()) =>
-            (!this.options.rangeMode && x instanceof TuiMonthRange && x.isSingleMonth) || // TODO(v5): remove this condition
-            (this.options.rangeMode && x instanceof TuiMonth),
+    protected readonly activeYear = linkedSignal<TuiYear>(
+        () => this.year() ?? untracked(this.first) ?? TODAY,
     );
-
-    protected readonly handler = computed(() =>
-        this.calculateDisabledItemHandlerWithMinMax(
-            this.disabledItemHandler(),
-            this.value(),
-            this.isRangePicking(),
-            this.min(),
-            this.max(),
-            this.minLength(),
-            this.maxLength(),
-        ),
-    );
-
-    protected readonly activeYear = linkedSignal<TuiYear>(() => {
-        const year = this.year();
-
-        if (year) {
-            return year;
-        }
-
-        const value = untracked(this.value);
-
-        if (value instanceof TuiMonth) {
-            return value;
-        }
-
-        return value instanceof TuiMonthRange ? value.from : TODAY;
-    });
-
-    public readonly value = input<TuiMonth | TuiMonthRange | null>(null);
-    public readonly minLength = input<number | null>(null);
-    public readonly maxLength = input<number | null>(null);
-
-    public readonly disabledItemHandler =
-        input<TuiBooleanHandler<TuiMonth>>(TUI_FALSE_HANDLER);
-
-    public readonly min = input(TUI_FIRST_DAY, {
-        transform: (x: TuiMonth | null) => x ?? TUI_FIRST_DAY,
-    });
-
-    public readonly max = input(TUI_LAST_DAY, {
-        transform: (x: TuiMonth | null) => x ?? TUI_LAST_DAY,
-    });
 
     public readonly year = model<TuiYear>();
-    public readonly monthClick = output<TuiMonth>();
     public readonly hoveredItemChange = output<TuiMonth | null>();
-    public readonly options = inject(TUI_CALENDAR_MONTH_OPTIONS);
 
     public onNextYear(): void {
         this.updateActiveYear(this.activeYear().append({year: 1}));
@@ -182,42 +126,6 @@ export class TuiCalendarMonth {
 
     protected onItemHovered(hovered: boolean, item: TuiMonth): void {
         this.updateHoveredItem(hovered ? item : null);
-    }
-
-    // eslint-disable-next-line @typescript-eslint/max-params,max-params
-    private calculateDisabledItemHandlerWithMinMax(
-        disabledItemHandler: TuiBooleanHandler<TuiMonth>,
-        value: TuiMonth | TuiMonthRange | null,
-        isRangePicking: boolean,
-        min: TuiMonth,
-        max: TuiMonth,
-        minLength: number | null,
-        maxLength: number | null,
-    ): TuiBooleanHandler<TuiMonth> {
-        return (item) => {
-            const selectedMonth = value instanceof TuiMonthRange ? value.from : value;
-
-            const delta =
-                isRangePicking && selectedMonth
-                    ? Math.abs(
-                          item.year * 12 +
-                              item.month -
-                              selectedMonth.year * 12 -
-                              selectedMonth.month,
-                      )
-                    : 0;
-
-            const tooLong = delta && maxLength && delta > maxLength;
-            const tooShort = delta && minLength && delta < minLength;
-
-            return (
-                tooLong ||
-                tooShort ||
-                item.monthBefore(min) ||
-                item.monthAfter(max) ||
-                disabledItemHandler(item)
-            );
-        };
     }
 
     private updateHoveredItem(month: TuiMonth | null): void {

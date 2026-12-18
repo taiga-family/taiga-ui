@@ -15,7 +15,7 @@ import {
     TuiDropdownOpen,
 } from '@taiga-ui/core/portals/dropdown';
 import {TUI_MONTHS} from '@taiga-ui/core/tokens';
-import {TuiCalendarMonth} from '@taiga-ui/kit/components/calendar-month';
+import {AbstractTuiMonthPicker} from '@taiga-ui/kit/components/calendar-month';
 
 import {TUI_INPUT_MONTH_RANGE_OPTIONS} from './input-month-range.options';
 
@@ -55,7 +55,7 @@ export class TuiInputMonthRangeDirective extends TuiControl<TuiMonthRange | null
     });
 
     protected readonly calendar = tuiSyncAuxiliary(
-        TuiCalendarMonth,
+        AbstractTuiMonthPicker,
         (calendar, listen) => {
             calendar.options.rangeMode = true;
             tuiSetSignal(calendar.value, this.intermediate() ?? this.value());

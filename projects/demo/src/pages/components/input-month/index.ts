@@ -47,6 +47,7 @@ export default class PageComponent {
         'Selected value customization',
         'Native picker',
         'Range mode',
+        'Experimental calendar',
     ];
 
     protected readonly monthVariants = [

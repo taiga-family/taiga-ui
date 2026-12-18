@@ -16,7 +16,7 @@ import {
     TuiDropdownOpen,
 } from '@taiga-ui/core/portals/dropdown';
 import {TUI_MONTHS} from '@taiga-ui/core/tokens';
-import {TuiCalendarMonth} from '@taiga-ui/kit/components/calendar-month';
+import {AbstractTuiMonthPicker} from '@taiga-ui/kit/components/calendar-month';
 
 import {TUI_INPUT_MONTH_OPTIONS} from './input-month.options';
 
@@ -38,14 +38,12 @@ export class TuiInputMonthDirective extends TuiControl<TuiMonth | null> {
     private readonly open = inject(TuiDropdownOpen).open;
 
     protected readonly icon = tuiIconEnd(inject(TUI_INPUT_MONTH_OPTIONS).icon);
-
     protected readonly dropdownEnabled = tuiDropdownEnabled(
         computed(() => !this.native && this.interactive()),
     );
 
     protected readonly valueEffect = effect(() => {
         const value = this.value();
-
         const formatted = value
             ? `${this.months()[value.month] ?? ''} ${value.formattedYear}`
             : '';
@@ -53,13 +51,16 @@ export class TuiInputMonthDirective extends TuiControl<TuiMonth | null> {
         this.input.value.set(formatted);
     });
 
-    public readonly calendar = tuiSyncAuxiliary(TuiCalendarMonth, (calendar, listen) => {
-        tuiSetSignal(calendar.value, this.value());
-        listen(calendar.monthClick, (month) => {
-            this.onChange(month);
-            this.open.set(false);
-        });
-    });
+    public readonly calendar = tuiSyncAuxiliary(
+        AbstractTuiMonthPicker,
+        (calendar, listen) => {
+            tuiSetSignal(calendar.value, this.value());
+            listen(calendar.monthClick, (month) => {
+                this.onChange(month);
+                this.open.set(false);
+            });
+        },
+    );
 
     public readonly native =
         !!inject(TuiWithNativePicker, {optional: true}) && inject(WA_IS_MOBILE);

@@ -308,6 +308,44 @@ describe('InputMonth', () => {
             });
         });
 
+        describe('Experimental calendar', () => {
+            let range: Locator;
+            let calendar: Locator;
+
+            const month = (name: string): Locator =>
+                calendar
+                    .locator('tui-data-grid:not([inert])')
+                    .getByRole('button', {name, disabled: false});
+
+            beforeEach(async ({page}) => {
+                range = new TuiDocumentationPagePO(page)
+                    .getExample('#experimental-calendar')
+                    .locator('input[tuiInputMonthRange]');
+                calendar = page.locator('tui-dropdown tui-calendar');
+
+                await range.click();
+            });
+
+            test('selects a month range across years', async () => {
+                await month('November').click();
+                await calendar.getByRole('button', {name: 'Next'}).click();
+                await month('February').click();
+
+                await expect(range).toHaveValue('November 2020 – February 2021');
+                await expect(calendar).not.toBeAttached();
+            });
+
+            test('keeps the range open when switching from keyboard to mouse', async () => {
+                await calendar.getByRole('button', {name: 'Next'}).click();
+                await month('February').press('Enter');
+                await expect(month('February')).toBeFocused();
+                await calendar.getByRole('button', {name: 'Previous'}).click();
+                await month('November').click();
+
+                await expect(range).toHaveValue('November 2020 – February 2021');
+            });
+        });
+
         describe('Native picker', () => {
             test.use(TUI_PLAYWRIGHT_MOBILE);
 
