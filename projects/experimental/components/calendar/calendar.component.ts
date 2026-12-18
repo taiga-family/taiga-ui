@@ -19,7 +19,7 @@ import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {TuiDay, TuiDayRange, TuiMonth} from '@taiga-ui/cdk/date-time';
 import {TuiFilterPipe} from '@taiga-ui/cdk/pipes/filter';
 import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
-import {type TuiBooleanHandler, type TuiContext} from '@taiga-ui/cdk/types';
+import {type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiProvide} from '@taiga-ui/cdk/utils/di';
 import {tuiIsHTMLElement} from '@taiga-ui/cdk/utils/dom';
 import {tuiClamp} from '@taiga-ui/cdk/utils/math';
@@ -92,9 +92,6 @@ export class TuiCalendarComponent<
     protected readonly size = computed(() => Math.max(...Object.values(this.visible())));
     protected readonly rtl = TUI_RTL_SELECTOR;
     protected readonly carousel = viewChild(TuiCarouselComponent);
-    protected readonly content = computed<PolymorpheusContent<TuiContext<TuiMonth>>>(
-        () => (c) => this.i18n()[c.$implicit.month],
-    );
 
     protected readonly years = computed((value = this.value()) =>
         value instanceof TuiDayRange
@@ -135,15 +132,8 @@ export class TuiCalendarComponent<
 
     public readonly months = input<1 | 2 | 3>(1);
     public readonly view = model<'day' | 'month' | 'year'>('day');
-    public readonly contentMonth = input<PolymorpheusContent<TuiContext<TuiMonth>>>();
     public readonly contentYear = input<PolymorpheusContent<TuiContext<number>>>();
     public readonly showAdjacent = input(this.options.showAdjacent);
-    public readonly disabledMonth = signal<TuiBooleanHandler<TuiMonth>>(
-        (month) => month.monthBefore(this.min()) || month.monthAfter(this.max()),
-    );
-
-    protected readonly getMonths = (start: number, length: number): readonly TuiMonth[] =>
-        Array.from({length}, (_, index) => this.getMonth(start + index));
 
     protected getDecade({year}: TuiMonth): number {
         return Math.floor(year / 10);
@@ -151,15 +141,6 @@ export class TuiCalendarComponent<
 
     protected getYears(decade: number): readonly number[] {
         return Array.from({length: 12}, (_, index) => decade * 10 + index - 1);
-    }
-
-    protected isSelected(
-        month: TuiMonth,
-        value: TuiDay | TuiDayRange | readonly TuiDay[] | null,
-    ): boolean {
-        return value instanceof TuiDayRange
-            ? value.monthInRange(month)
-            : coerceArray<TuiDay>(value ?? []).some((day) => day.monthSame(month));
     }
 
     protected override updateMonth(day?: TuiDay | null): void {

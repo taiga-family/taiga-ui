@@ -118,7 +118,7 @@
                         <tui-data-grid
                             class="t-grid"
                             [attr.inert]="year === carousel()?.index() ? null : ''"
-                            [content]="contentMonth() ?? content()"
+                            [content]="contentMonth() ?? defaultMonthContent()"
                             [disabledItemHandler]="disabledMonth()"
                             [items]="items"
                             [value]="items | tuiFilter: isSelected : value()"
