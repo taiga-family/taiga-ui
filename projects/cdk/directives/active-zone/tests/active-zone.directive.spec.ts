@@ -121,6 +121,27 @@ describe('TuiActiveZone', () => {
         expect(getZoneInfo('#child-info')).toBe('Child zone: false');
     });
 
+    it('leaves the zone when a negative tabindex button loses focus to the viewport', () => {
+        const button = el.querySelector<HTMLButtonElement>('#button-inside-zone');
+
+        button?.setAttribute('tabindex', '-2');
+        button?.focus();
+
+        expect(getZoneInfo('#parent-info')).toBe('Parent zone: true');
+
+        // Simulate blur to the viewport without jsdom's extra focusin event.
+        const activeElement = jest
+            .spyOn(document, 'activeElement', 'get')
+            .mockReturnValue(document.body);
+
+        try {
+            button?.dispatchEvent(new FocusEvent('focusout', {bubbles: true}));
+            expect(getZoneInfo('#parent-info')).toBe('Parent zone: false');
+        } finally {
+            activeElement.mockRestore();
+        }
+    });
+
     it('mark parent and child zone when focus on input inside zone', () => {
         el.querySelector<HTMLInputElement>('#input-inside-zone')?.focus();
 
