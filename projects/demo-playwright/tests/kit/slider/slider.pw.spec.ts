@@ -7,6 +7,23 @@ import {TUI_HINT_LOCATORS} from '@taiga-ui/testing/locators';
 test.describe('Slider', () => {
     test.use({viewport: {width: 500, height: 500}});
 
+    test('aligns the thumb label at maximum in RTL', async ({page}) => {
+        await tuiGoto(page, DemoRoute.Slider);
+
+        const example = new TuiDocumentationPagePO(page).getExample('#complex');
+        const slider = example.getByRole('slider');
+        const label = example.locator('[tuiSliderThumbLabel] .t-ghost');
+
+        await example.evaluate((el) => el.setAttribute('dir', 'rtl'));
+        await slider.press('End');
+
+        const left = await slider.evaluate((el) => el.getBoundingClientRect().left);
+
+        await expect
+            .poll(async () => label.evaluate((el) => el.getBoundingClientRect().left))
+            .toBeCloseTo(left, 0);
+    });
+
     test.describe('correctly displays values with float percentage progress', () => {
         [4, 7, 13, 24, 39, 78].forEach((value) => {
             test(`value = ${value}`, async ({page}) => {

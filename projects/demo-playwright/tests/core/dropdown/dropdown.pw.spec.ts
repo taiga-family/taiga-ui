@@ -268,6 +268,26 @@ test.describe('Dropdown', () => {
     });
 
     test.describe('legacy positioning without CSS anchor support', () => {
+        test('aligns to the left in LTR inside RTL', async ({page}) => {
+            await tuiGoto(page, DemoRoute.Dropdown, {anchorPositioning: false});
+            const example = new TuiDocumentationPagePO(page).getExample('#basic');
+            const button = example.locator('button');
+            const dropdown = page.locator(TUI_DROPDOWN_LOCATORS.HOST);
+
+            await example.evaluate((el) => {
+                el.parentElement?.setAttribute('dir', 'rtl');
+                el.setAttribute('dir', 'ltr');
+            });
+            await button.click();
+            await expect(dropdown).not.toHaveClass(/_anchored/);
+
+            const {x} = (await button.boundingBox())!;
+
+            await expect
+                .poll(async () => (await dropdown.boundingBox())!.x)
+                .toBeCloseTo(x, 0);
+        });
+
         test('base', async ({page}) => {
             await tuiGoto(page, DemoRoute.Dropdown, {anchorPositioning: false});
             const example = new TuiDocumentationPagePO(page).getExample('#basic');

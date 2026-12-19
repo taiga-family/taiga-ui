@@ -5,6 +5,24 @@ import {expect, test} from '@playwright/test';
 test.describe('Stepper', () => {
     test.use({viewport: {width: 350, height: 170}});
 
+    test('scrolls the active step into view in LTR inside RTL', async ({page}) => {
+        await tuiGoto(page, DemoRoute.Stepper);
+
+        const example = new TuiDocumentationPagePO(page).getExample('#basic');
+        const stepper = example.locator('tui-stepper');
+        const last = stepper.locator('[tuiStep]').last();
+
+        await page.locator('#basic').evaluate((el) => el.setAttribute('dir', 'rtl'));
+        await example.evaluate((el) => el.setAttribute('dir', 'ltr'));
+        await stepper.scrollIntoViewIfNeeded();
+        await expect(stepper).toHaveCSS('direction', 'ltr');
+        await expect(last).not.toBeInViewport();
+
+        // A regular Playwright click would scroll the step into view first.
+        await last.dispatchEvent('click');
+        await expect(last).toBeInViewport({ratio: 0.99});
+    });
+
     test('horizontal orientation', async ({page}) => {
         await tuiGoto(page, `${DemoRoute.Stepper}/API?orientation=horizontal`);
 

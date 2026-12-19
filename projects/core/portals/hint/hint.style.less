@@ -70,13 +70,8 @@
         }
 
         [tuiIconButton][data-appearance='icon'][data-size='xs'] {
-            float: right;
+            float: var(--tui-inline-end);
             margin-inline-end: -0.25rem;
-
-            // Safari 15+
-            @supports (float: inline-end) {
-                float: inline-end;
-            }
         }
 
         img {
