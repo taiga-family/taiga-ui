@@ -1,6 +1,11 @@
 &[data-appearance~='taiga'] {
-    max-inline-size: calc(100vw - 5rem);
-    margin: 2.5rem;
+    @left: ~'max(2.5rem, env(safe-area-inset-left))';
+    @right: ~'max(2.5rem, env(safe-area-inset-right))';
+    @max-shift: ~'max(0px, (100vw - 100% - @{left} - @{right}) / 2)';
+
+    max-inline-size: ~'calc(100vw - @{left} - @{right})';
+    margin: 2.5rem @right 2.5rem @left;
+    translate: ~'clamp(-1 * @{max-shift}, (@{right} - @{left}) / 2, @{max-shift})';
     padding: 1.75rem;
     border-radius: 1.5rem;
 
