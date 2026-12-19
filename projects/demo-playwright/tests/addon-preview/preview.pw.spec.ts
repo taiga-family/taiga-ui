@@ -1,6 +1,6 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
-import {expect, test} from '@playwright/test';
+import {expect, type Locator, test} from '@playwright/test';
 
 test.describe('Preview', () => {
     test.describe('Examples', () => {
@@ -76,5 +76,51 @@ test.describe('Preview', () => {
 
             await expect.soft(preview).toHaveScreenshot('02-preview-unavailable.png');
         });
+
+        test('Header stays out of side safe areas', async ({page, browserName}) => {
+            test.skip(browserName !== 'chromium', 'Safe area is emulated through CDP');
+
+            const cdp = await page.context().newCDPSession(page);
+            const header = page.locator('tui-preview > header');
+
+            await documentationPage
+                .getExample('#full-preview')
+                .getByRole('button')
+                .click();
+
+            for (const {viewport, insets} of [
+                {viewport: {width: 466, height: 678}, insets: {right: 84}},
+                {viewport: {width: 678, height: 466}, insets: {left: 84}},
+            ]) {
+                await page.setViewportSize(viewport);
+                await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets});
+                await expect
+                    .poll(async () => getSafeAreaGap(header, insets), {
+                        message: JSON.stringify(insets),
+                    })
+                    .toBeGreaterThanOrEqual(0);
+            }
+        });
     });
 });
+
+async function getSafeAreaGap(
+    element: Locator,
+    {left = 0, right = 0}: {left?: number; right?: number},
+): Promise<number> {
+    return element.evaluate(
+        (node, safeArea) => {
+            const {paddingLeft, paddingRight} = getComputedStyle(node);
+            const rect = node.getBoundingClientRect();
+
+            return Math.min(
+                rect.left + Number.parseFloat(paddingLeft) - safeArea.left,
+                innerWidth -
+                    safeArea.right -
+                    rect.right +
+                    Number.parseFloat(paddingRight),
+            );
+        },
+        {left, right},
+    );
+}
