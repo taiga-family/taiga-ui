@@ -1,5 +1,8 @@
 @import '@taiga-ui/styles/utils';
 
+@left: ~'calc(1.5rem + max(0px, env(safe-area-inset-left) - var(--t-left)))';
+@right: ~'calc(1.5rem + max(0px, env(safe-area-inset-right) - var(--t-right)))';
+
 :host {
     position: fixed;
     inset-block-start: ~'max(3rem, env(safe-area-inset-top))';
@@ -44,6 +47,8 @@
         border-start-start-radius: 0;
         inset-inline-start: 0;
 
+        --t-left: calc((1 - var(--tui-inline)) / 2 * (100vw - 100%));
+        --t-right: calc((1 + var(--tui-inline)) / 2 * (100vw - 100%));
         --tui-from: translateX(calc(-100% * var(--tui-inline)));
     }
 
@@ -51,6 +56,8 @@
         border-start-end-radius: 0;
         inset-inline-end: 0;
 
+        --t-left: calc((1 + var(--tui-inline)) / 2 * (100vw - 100%));
+        --t-right: calc((1 - var(--tui-inline)) / 2 * (100vw - 100%));
         --tui-from: translateX(calc(100% * var(--tui-inline)));
     }
 }
@@ -72,7 +79,7 @@
         display: flex;
         overflow: auto;
         gap: 0.75rem;
-        padding: 0.5rem 1.5rem;
+        padding: 0.5rem @right 0.5rem @left;
         box-shadow: inset 0 1px var(--tui-border-normal);
         background: var(--tui-background-elevation-1);
 
@@ -94,7 +101,7 @@
         inset-block-start: 0;
         flex-direction: column;
         gap: 0.75rem;
-        padding: 1.5rem 1.5rem 0.75rem;
+        padding: 1.5rem @right 0.75rem @left;
         box-shadow: inset 0 -1px var(--tui-border-normal);
         background: var(--tui-background-elevation-1);
 
@@ -131,5 +138,5 @@
 }
 
 .t-content {
-    padding: 1.25rem 1.5rem;
+    padding: 1.25rem @right 1.25rem @left;
 }
