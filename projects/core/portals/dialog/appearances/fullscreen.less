@@ -1,13 +1,15 @@
 @import '@taiga-ui/styles/utils';
 
 &[data-appearance~='fullscreen'][data-size] {
+    @left: ~'max(calc(50vw - var(--tui-width) / 2), calc(var(--tui-padding-inline) + env(safe-area-inset-left)))';
+    @right: ~'max(calc(50vw - var(--tui-width) / 2), calc(var(--tui-padding-inline) + env(safe-area-inset-right)))';
+
     display: flex;
     flex-direction: column;
     block-size: 100%;
     inline-size: 100%;
     max-inline-size: 100vw;
-    padding: env(safe-area-inset-top) ~'max(calc(50vw - var(--tui-width) / 2), var(--tui-padding-inline))'
-        ~'max(2rem, env(safe-area-inset-bottom))';
+    padding: env(safe-area-inset-top) @right ~'max(2rem, env(safe-area-inset-bottom))' @left;
     background: var(--tui-background-base);
     box-shadow: none;
 

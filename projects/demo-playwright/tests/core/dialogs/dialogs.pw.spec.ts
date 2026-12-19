@@ -1,6 +1,6 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
-import {expect, test} from '@playwright/test';
+import {expect, type Locator, test} from '@playwright/test';
 
 import {TUI_PLAYWRIGHT_MOBILE} from '../../../playwright.options';
 
@@ -92,6 +92,50 @@ test.describe('Dialog', () => {
             await example.locator('button').first().click();
             await expect.soft(page).toHaveScreenshot('07-dialog-1.png');
         });
+
+        test('Fullscreen keeps content out of side safe areas', async ({
+            page,
+            browserName,
+        }) => {
+            test.skip(browserName !== 'chromium', 'Safe area is emulated through CDP');
+
+            const cdp = await page.context().newCDPSession(page);
+            const content = [
+                page.locator('tui-dialog [tuiHeader]'),
+                page.locator('tui-dialog footer'),
+            ];
+
+            await tuiGoto(page, DemoRoute.Dialog);
+            await new TuiDocumentationPagePO(page)
+                .getExample('#fullscreen')
+                .getByRole('button', {name: 'Show fullscreen'})
+                .click();
+
+            for (const {viewport, insets} of [
+                {viewport: {width: 466, height: 678}, insets: {right: 84}},
+                {viewport: {width: 678, height: 466}, insets: {left: 84}},
+            ]) {
+                await page.setViewportSize(viewport);
+                await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: {}});
+
+                const gaps = await Promise.all(
+                    content.map(async (element) => getSafeAreaGaps(element, {})),
+                );
+
+                await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets});
+                await expect
+                    .poll(
+                        async () =>
+                            Promise.all(
+                                content.map(async (element) =>
+                                    getSafeAreaGaps(element, insets),
+                                ),
+                            ),
+                        {message: JSON.stringify(insets)},
+                    )
+                    .toEqual(gaps);
+            }
+        });
     });
 
     test('Inert', async ({page}) => {
@@ -108,3 +152,26 @@ test.describe('Dialog', () => {
         await expect(root).not.toHaveAttribute('inert');
     });
 });
+
+async function getSafeAreaGaps(
+    element: Locator,
+    {left = 0, right = 0}: {left?: number; right?: number},
+): Promise<number[]> {
+    return element.evaluate(
+        (node, safeArea) => {
+            const {paddingLeft, paddingRight} = getComputedStyle(node);
+            const rect = node.getBoundingClientRect();
+
+            return [
+                Math.round(rect.left + Number.parseFloat(paddingLeft) - safeArea.left),
+                Math.round(
+                    innerWidth -
+                        safeArea.right -
+                        rect.right +
+                        Number.parseFloat(paddingRight),
+                ),
+            ];
+        },
+        {left, right},
+    );
+}
