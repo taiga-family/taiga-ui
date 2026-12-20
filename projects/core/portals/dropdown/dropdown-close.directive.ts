@@ -48,13 +48,20 @@ export class TuiDropdownClose {
                 ? tuiTypedFromEvent(inject(DOCUMENT), 'keydown', {capture: true}).pipe(
                       filter(
                           ({key}) =>
-                              key === 'Escape' &&
-                              this.open.open() &&
-                              !this.ref()?.location.nativeElement?.nextElementSibling,
+                              key === 'Escape' && this.open.open() && this.isTopmost(),
                       ),
                       tuiStopPropagation(),
                   )
                 : EMPTY,
         ),
     );
+
+    private isTopmost(): boolean {
+        const dropdown: HTMLElement | undefined = this.ref()?.location.nativeElement;
+        const popups = dropdown?.parentElement?.querySelectorAll(
+            ':scope > :not(tui-anchor)',
+        );
+
+        return dropdown === popups?.[popups.length - 1];
+    }
 }

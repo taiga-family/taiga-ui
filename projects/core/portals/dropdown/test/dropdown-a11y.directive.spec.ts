@@ -1,7 +1,14 @@
 import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
-import {provideTaiga, TuiDataList, TuiDropdown, TuiInput, TuiRoot} from '@taiga-ui/core';
+import {
+    provideTaiga,
+    TuiDataList,
+    TuiDropdown,
+    TuiInput,
+    TuiPopupService,
+    TuiRoot,
+} from '@taiga-ui/core';
 
 describe('TuiDropdownA11y', () => {
     @Component({
@@ -70,6 +77,22 @@ describe('TuiDropdownA11y', () => {
         expect(host.hasAttribute('aria-expanded')).toBe(false);
         expect(host.hasAttribute('aria-controls')).toBe(false);
         expect(host.hasAttribute('aria-haspopup')).toBe(false);
+    });
+
+    it.each([
+        ['tui-anchor', false],
+        ['tui-modal', true],
+        ['div', true],
+    ] as const)('handles Escape when %s follows the dropdown', (tag, open) => {
+        const sibling = document.createElement(tag);
+
+        sibling.dataset.tuiAnchor = '--context';
+        fixture.componentInstance.open.set(true);
+        fixture.detectChanges();
+        TestBed.inject(TuiPopupService).add(sibling);
+        document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));
+
+        expect(fixture.componentInstance.open()).toBe(open);
     });
 
     it('has proper aria link between host and dropdown', () => {
