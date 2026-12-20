@@ -57,11 +57,9 @@ export class TuiDropdownClose {
     );
 
     private isTopmost(): boolean {
-        const dropdown: HTMLElement | undefined = this.ref()?.location.nativeElement;
-        const popups = dropdown?.parentElement?.querySelectorAll(
-            ':scope > :not(tui-anchor)',
-        );
+        const dropdown: Element | undefined = this.ref()?.location.nativeElement;
+        const siblings = Array.from(dropdown?.parentNode?.children ?? []);
 
-        return dropdown === popups?.[popups.length - 1];
+        return dropdown === siblings.filter((el) => el.localName !== 'tui-anchor').pop();
     }
 }

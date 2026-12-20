@@ -95,6 +95,22 @@ describe('TuiDropdownA11y', () => {
         expect(fixture.componentInstance.open()).toBe(open);
     });
 
+    it('closes on Escape directly inside a shadow root', () => {
+        fixture.componentInstance.open.set(true);
+        fixture.detectChanges();
+
+        const host: HTMLElement = fixture.nativeElement;
+        const root = host.attachShadow({mode: 'open'});
+
+        root.append(
+            host.querySelector('tui-dropdown')!,
+            document.createElement('tui-anchor'),
+        );
+        document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));
+
+        expect(fixture.componentInstance.open()).toBe(false);
+    });
+
     it('has proper aria link between host and dropdown', () => {
         const host = fixture.debugElement.query(By.css('#combobox')).nativeElement;
 
