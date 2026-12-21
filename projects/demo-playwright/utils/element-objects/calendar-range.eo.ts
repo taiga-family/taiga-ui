@@ -38,11 +38,17 @@ export class TuiCalendarRangeEO {
 
     public async itemHasCheckmark(index: number): Promise<boolean> {
         const items = await this.getItems();
+        const count =
+            (await items[index]
+                ?.locator('[automation-id="tui-calendar-range__checkmark"]')
+                .count()) ?? 0;
 
-        const itemCheckmark = await items[index]
-            ?.locator('[automation-id="tui-calendar-range__checkmark"]')
-            .count();
+        return count > 0;
+    }
 
-        return !!itemCheckmark;
+    public async getAriaChecked(index: number): Promise<string | null> {
+        const items = await this.getItems();
+
+        return (await items[index]?.getAttribute('aria-checked')) ?? null;
     }
 }
