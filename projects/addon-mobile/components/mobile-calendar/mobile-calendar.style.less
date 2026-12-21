@@ -35,6 +35,10 @@
     .t-calendar {
         translate: ~'clamp(-1 * @{max-shift}, (@{right} - @{left}) / 2, @{max-shift})';
     }
+
+    .t-calendar {
+        max-inline-size: calc(100vw - @left - @right);
+    }
 }
 
 .t-header {

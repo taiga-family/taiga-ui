@@ -122,6 +122,24 @@ test.describe('MobileCalendar', () => {
             }
         });
 
+        test('fits days between the safe areas with a large font', async ({page}) => {
+            const cdp = await page.context().newCDPSession(page);
+            const insets = {right: 84};
+
+            await page.setViewportSize({width: 466, height: 678});
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets});
+            await page.addStyleTag({content: 'html { font-size: 20px }'});
+
+            const calendar = await openFullscreen(page);
+            const week = calendar.locator('.t-week');
+            const days = calendar.locator('.t-calendar').first();
+
+            await expect.poll(async () => getSafeAreaOverlap(days, insets)).toBe(0);
+            await expect
+                .poll(async () => getHorizontalBounds(days))
+                .toEqual(await getHorizontalBounds(week));
+        });
+
         test('keeps days under the selected year when they fit', async ({page}) => {
             const calendar = await openFullscreen(page);
             const year = calendar.locator('.t-year[data-state="active"]');
