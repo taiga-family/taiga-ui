@@ -165,15 +165,19 @@ test.describe('FloatingContainer', () => {
 
             await footer.scrollIntoViewIfNeeded();
 
-            const right = await footer.evaluate(
-                (element) => element.getBoundingClientRect().right,
-            );
-
             await expect
-                .poll(async () =>
-                    button.evaluate((element) => element.getBoundingClientRect().right),
-                )
-                .toBe(right);
+                .poll(async () => {
+                    const [footerRight = 0, buttonRight = 0] = await Promise.all(
+                        [footer, button].map(async (element) =>
+                            element.evaluate(
+                                (node) => node.getBoundingClientRect().right,
+                            ),
+                        ),
+                    );
+
+                    return footerRight - buttonRight;
+                })
+                .toBe(0);
         });
     });
 });
