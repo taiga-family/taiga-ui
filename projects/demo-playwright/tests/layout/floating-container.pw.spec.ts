@@ -127,6 +127,36 @@ test.describe('FloatingContainer', () => {
             });
         });
 
+        test('keeps actions of full width page out of the safe area', async ({page}) => {
+            const cdp = await page.context().newCDPSession(page);
+            const footer = page.locator('#page [tuiFloatingContainer]');
+
+            await tuiGoto(page, DemoRoute.FloatingContainer);
+            await new TuiDocumentationPagePO(page)
+                .getExample('#compact')
+                .locator('[tuiFloatingContainer]')
+                .evaluate((element) => {
+                    const layout = document.createElement('div');
+
+                    layout.id = 'page';
+                    layout.style.cssText = 'position: fixed; inset: 0; padding: 0 1rem';
+                    layout.append(element);
+                    document.body.append(layout);
+                });
+
+            for (const {name, viewport, insets} of devices) {
+                await page.setViewportSize(viewport);
+                await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: {}});
+
+                const gaps = await getSafeAreaGaps(footer, {});
+
+                await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets});
+                await expect
+                    .poll(async () => getSafeAreaGaps(footer, insets), {message: name})
+                    .toEqual(gaps);
+            }
+        });
+
         test('does not add safe area on top of SheetDialog', async ({page}) => {
             const cdp = await page.context().newCDPSession(page);
             const footer = page.locator('tui-sheet-dialog [tuiFloatingContainer]');
