@@ -8,7 +8,7 @@ This is a work in progress The APIs might change in the future, use with caution
 ### Example
 
 ```html
-<tui-calendar new [disabledItemHandler]="disabledItemHandler" [max]="max" [min]="min" [showAdjacent]="showAdjacent" [showWeek]="showWeek" [style.inline-size.rem]="20" [(month)]="month" [(view)]="view" />
+<tui-calendar new [disabledItemHandler]="disabledItemHandler" [max]="max" [min]="min" [months]="monthCount" [showAdjacent]="showAdjacent" [showWeek]="showWeek" [style.inline-size.rem]="20" [(month)]="month" [(view)]="view" />
 ```
 
 ### API - Inputs
@@ -16,6 +16,7 @@ This is a work in progress The APIs might change in the future, use with caution
 | Property | Type | Description |
 |----------|-----|----------|
 | [(month)] | `TuiMonth` | current month |
+| [months] | `1 \| 2 \| 3` | number of months displayed in day view |
 | [(view)] | `'day' \| 'month' \| 'year'` | current view |
 | [(value)] | `T \| null` | a single day, array or a range |
 | [mode] | `'single' \| 'multi' \| 'range'` | type of value for picking |
@@ -310,7 +311,7 @@ You can display 1-3 months at the same time.
 
 **Template:**
 ```html
-<tui-calendar [disabledItemHandler]="disabledItemHandler" [max]="max" [min]="min" [months]="2" [(value)]="value" />
+<tui-calendar new [disabledItemHandler]="disabledItemHandler" [max]="max" [min]="min" [months]="2" [(value)]="value" />
 ```
 
 **TypeScript:**

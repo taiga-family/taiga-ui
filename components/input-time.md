@@ -507,6 +507,38 @@ export default class Example {
 }
 ```
 
+#### Experimental time picker
+
+Set `[tuiTimeFormat]` on `<tui-textfield>` to share the AM/PM format between the input and the picker.
+
+**Template:**
+```html
+<tui-textfield [tuiTimeFormat]="{dayPeriod: ['AM', 'PM']}">
+<label tuiLabel>Choose a time</label>
+<input tuiInputTime [(ngModel)]="value" />
+<tui-time-picker *tuiDropdown />
+</tui-textfield>
+```
+
+**TypeScript:**
+```ts
+import {Component} from '@angular/core';
+import {FormsModule} from '@angular/forms';
+import {changeDetection} from '@demo/emulate/change-detection';
+import {TuiTime} from '@taiga-ui/cdk';
+import {TuiTimePicker} from '@taiga-ui/experimental';
+import {TuiInputTime, TuiTimeFormat} from '@taiga-ui/kit';
+
+@Component({
+    imports: [FormsModule, TuiInputTime, TuiTimeFormat, TuiTimePicker],
+    templateUrl: './index.html',
+    changeDetection,
+})
+export default class Example {
+    protected value: TuiTime | null = new TuiTime(14, 30);
+}
+```
+
 Use
 `[tuiTimeFormat]="&#123;dayPeriod&#125;"`
 directive with a tuple of two locale-specific markers (e.g.

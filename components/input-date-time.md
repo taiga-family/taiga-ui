@@ -536,3 +536,49 @@ tui-data-list {
     box-shadow: -1px 0 var(--tui-border-normal);
 }
 ```
+
+#### Example 11
+
+Type a date with keyboard or use pointer device with pickers inside a dropdown
+
+**Template:**
+```html
+<tui-textfield>
+<label tuiLabel>Choose a date and time</label>
+<input ngModel tuiInputDateTime />
+<section *tuiDropdown>
+<tui-calendar new />
+<tui-time-picker />
+</section>
+</tui-textfield>
+```
+
+**TypeScript:**
+```ts
+import {Component} from '@angular/core';
+import {FormsModule} from '@angular/forms';
+import {changeDetection} from '@demo/emulate/change-detection';
+import {TuiCalendar, TuiTimePicker} from '@taiga-ui/experimental';
+import {TuiInputDateTime} from '@taiga-ui/kit';
+
+@Component({
+    imports: [FormsModule, TuiCalendar, TuiInputDateTime, TuiTimePicker],
+    templateUrl: './index.html',
+    styleUrl: './index.css',
+    changeDetection,
+})
+export default class Example {}
+```
+
+**CSS:**
+```css
+section {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+tui-time-picker {
+    padding: 0 1rem;
+}
+```

@@ -869,7 +869,7 @@
 ### calendar
 
 ```text
-  TuiCalendar, TuiCalendarComponent, TuiCalendarHeader, TuiCalendarMobileComponent, TuiCalendarMultiComponent
+  TuiCalendar, TuiCalendarComponent, TuiCalendarHeader, TuiCalendarMobileComponent
 ```
 ### data-grid
 
@@ -910,6 +910,12 @@
 
 ```text
   TuiTimePicker
+```
+**Directives:**
+### month-picker
+
+```text
+  TuiMonthPicker
 ```
 ---
 ## @taiga-ui/layout
@@ -8227,7 +8233,7 @@ This is a work in progress The APIs might change in the future, use with caution
 ### Example
 
 ```html
-<tui-calendar new [disabledItemHandler]="disabledItemHandler" [max]="max" [min]="min" [showAdjacent]="showAdjacent" [showWeek]="showWeek" [style.inline-size.rem]="20" [(month)]="month" [(view)]="view" />
+<tui-calendar new [disabledItemHandler]="disabledItemHandler" [max]="max" [min]="min" [months]="monthCount" [showAdjacent]="showAdjacent" [showWeek]="showWeek" [style.inline-size.rem]="20" [(month)]="month" [(view)]="view" />
 ```
 
 ### API - Inputs
@@ -8235,6 +8241,7 @@ This is a work in progress The APIs might change in the future, use with caution
 | Property | Type | Description |
 |----------|-----|----------|
 | [(month)] | `TuiMonth` | current month |
+| [months] | `1 \| 2 \| 3` | number of months displayed in day view |
 | [(view)] | `'day' \| 'month' \| 'year'` | current view |
 | [(value)] | `T \| null` | a single day, array or a range |
 | [mode] | `'single' \| 'multi' \| 'range'` | type of value for picking |
@@ -8529,7 +8536,7 @@ You can display 1-3 months at the same time.
 
 **Template:**
 ```html
-<tui-calendar [disabledItemHandler]="disabledItemHandler" [max]="max" [min]="min" [months]="2" [(value)]="value" />
+<tui-calendar new [disabledItemHandler]="disabledItemHandler" [max]="max" [min]="min" [months]="2" [(value)]="value" />
 ```
 
 **TypeScript:**
@@ -8701,6 +8708,8 @@ export default class Example {
     ] as const;
 
     protected month = this.months[0];
+    protected readonly monthCounts = [1, 2, 3] as const;
+    protected monthCount: 1 | 2 | 3 = 1;
     protected readonly views = ['day', 'month', 'year'] as const;
     protected view = this.views[0];
     protected showAdjacent = this.options.showAdjacent;
@@ -16753,85 +16762,85 @@ import {type TuiEmoji, TuiEmojiPicker} from '@taiga-ui/experimental';
 
 const ICONS = {
     Chevrons: [
-        'chevron-down',
-        'chevron-first',
-        'chevron-last',
-        'chevron-left',
-        'chevron-right',
-        'chevron-up',
-        'chevrons-down',
-        'chevrons-down-up',
-        'chevrons-left',
-        'chevrons-left-right',
-        'chevrons-left-right-ellipsis',
-        'chevrons-right',
-        'chevrons-right-left',
-        'chevrons-up',
-        'chevrons-up-down',
-        'circle-chevron-down',
-        'circle-chevron-left',
-        'circle-chevron-right',
-        'circle-chevron-up',
-        'square-chevron-down',
-        'square-chevron-left',
-        'square-chevron-right',
-        'square-chevron-up',
+        '@tui.chevron-down',
+        '@tui.chevron-first',
+        '@tui.chevron-last',
+        '@tui.chevron-left',
+        '@tui.chevron-right',
+        '@tui.chevron-up',
+        '@tui.chevrons-down',
+        '@tui.chevrons-down-up',
+        '@tui.chevrons-left',
+        '@tui.chevrons-left-right',
+        '@tui.chevrons-left-right-ellipsis',
+        '@tui.chevrons-right',
+        '@tui.chevrons-right-left',
+        '@tui.chevrons-up',
+        '@tui.chevrons-up-down',
+        '@tui.circle-chevron-down',
+        '@tui.circle-chevron-left',
+        '@tui.circle-chevron-right',
+        '@tui.circle-chevron-up',
+        '@tui.square-chevron-down',
+        '@tui.square-chevron-left',
+        '@tui.square-chevron-right',
+        '@tui.square-chevron-up',
     ],
     Arrows: [
-        'arrow-big-down',
-        'arrow-big-down-dash',
-        'arrow-big-left',
-        'arrow-big-left-dash',
-        'arrow-big-right',
-        'arrow-big-right-dash',
-        'arrow-big-up',
-        'arrow-big-up-dash',
-        'arrow-down',
-        'arrow-down-from-line',
-        'arrow-down-left',
-        'arrow-down-right',
-        'arrow-down-to-dot',
-        'arrow-down-to-line',
-        'arrow-down-up',
-        'arrow-left',
-        'arrow-left-from-line',
-        'arrow-left-right',
-        'arrow-left-to-line',
-        'arrow-right',
-        'arrow-right-from-line',
-        'arrow-right-left',
-        'arrow-right-to-line',
-        'arrow-up',
-        'arrow-up-down',
-        'arrow-up-from-dot',
-        'arrow-up-from-line',
-        'arrow-up-left',
-        'arrow-up-right',
-        'arrow-up-to-line',
-        'arrows-up-from-line',
-        'circle-arrow-down',
-        'circle-arrow-left',
-        'circle-arrow-out-down-left',
-        'circle-arrow-out-down-right',
-        'circle-arrow-out-up-left',
-        'circle-arrow-out-up-right',
-        'circle-arrow-right',
-        'circle-arrow-up',
-        'circle-fading-arrow-up',
-        'square-arrow-down',
-        'square-arrow-down-left',
-        'square-arrow-down-right',
-        'square-arrow-left',
-        'square-arrow-out-down-left',
-        'square-arrow-out-down-right',
-        'square-arrow-out-up-left',
-        'square-arrow-out-up-right',
-        'square-arrow-right',
-        'square-arrow-right-enter',
-        'square-arrow-right-exit',
-        'square-arrow-up',
-        'square-arrow-up-left',
-        'square-arrow-up-right',
+        '@tui.arrow-big-down',
+        '@tui.arrow-big-down-dash',
+        '@tui.arrow-big-left',
+        '@tui.arrow-big-left-dash',
+        '@tui.arrow-big-right',
+        '@tui.arrow-big-right-dash',
+        '@tui.arrow-big-up',
+        '@tui.arrow-big-up-dash',
+        '@tui.arrow-down',
+        '@tui.arrow-down-from-line',
+        '@tui.arrow-down-left',
+        '@tui.arrow-down-right',
+        '@tui.arrow-down-to-dot',
+        '@tui.arrow-down-to-line',
+        '@tui.arrow-down-up',
+        '@tui.arrow-left',
+        '@tui.arrow-left-from-line',
+        '@tui.arrow-left-right',
+        '@tui.arrow-left-to-line',
+        '@tui.arrow-right',
+        '@tui.arrow-right-from-line',
+        '@tui.arrow-right-left',
+        '@tui.arrow-right-to-line',
+        '@tui.arrow-up',
+        '@tui.arrow-up-down',
+        '@tui.arrow-up-from-dot',
+        '@tui.arrow-up-from-line',
+        '@tui.arrow-up-left',
+        '@tui.arrow-up-right',
+        '@tui.arrow-up-to-line',
+        '@tui.arrows-up-from-line',
+        '@tui.circle-arrow-down',
+        '@tui.circle-arrow-left',
+        '@tui.circle-arrow-out-down-left',
+        '@tui.circle-arrow-out-down-right',
+        '@tui.circle-arrow-out-up-left',
+        '@tui.circle-arrow-out-up-right',
+        '@tui.circle-arrow-right',
+        '@tui.circle-arrow-up',
+        '@tui.circle-fading-arrow-up',
+        '@tui.square-arrow-down',
+        '@tui.square-arrow-down-left',
+        '@tui.square-arrow-down-right',
+        '@tui.square-arrow-left',
+        '@tui.square-arrow-out-down-left',
+        '@tui.square-arrow-out-down-right',
+        '@tui.square-arrow-out-up-left',
+        '@tui.square-arrow-out-up-right',
+        '@tui.square-arrow-right',
+        '@tui.square-arrow-right-enter',
+        '@tui.square-arrow-right-exit',
+        '@tui.square-arrow-up',
+        '@tui.square-arrow-up-left',
+        '@tui.square-arrow-up-right',
     ],
 };
 
@@ -16847,8 +16856,8 @@ export default class Example {
     protected readonly emojis: TuiEmoji[] = Object.entries(ICONS).flatMap(
         ([group, icons]) =>
             icons.map((icon) => ({
-                unicode: `@tui.${icon}`,
-                label: icon.replaceAll('-', ' '),
+                unicode: icon,
+                label: icon.replace('@tui.', '').replaceAll('-', ' '),
                 group,
             })),
     );
@@ -21609,7 +21618,7 @@ export default class Page {
 
 ```html
 <ng-template>
-<tui-input-card-group [codeLength]="codeLength" [compact]="compact" [formControl]="formControl" [icon]="icon" [id]="id" [inputs]="inputs" [invalid]="control.invalid" [placeholder]="placeholder" [readonly]="control.readonly" [tuiDisabled]="control.disabled" />
+<tui-input-card-group [codeLength]="codeLength" [compact]="compact" [formControl]="formControl" [icon]="icon" [id]="id" [inputs]="inputs" [invalid]="control.invalid" [placeholder]="placeholder" [readonly]="control.readonly" [tuiDisabled]="control.disabled" [tuiTextfieldSize]="textfield.size" />
 </ng-template>
 ```
 
@@ -21950,6 +21959,44 @@ label {
 }
 ```
 
+#### Small size
+
+**Template:**
+```html
+<form tuiForm="s" [formGroup]="form" [style.min-inline-size]="'min-content'" >
+<fieldset>
+<legend tuiLabel>Card details</legend>
+<tui-input-card-group formControlName="card" />
+</fieldset>
+<label tuiLabel> Cardholder name <tui-textfield>
+<input autocomplete="cc-name" formControlName="cardholder" name="cc-name" placeholder="Jane Doe" tuiInput />
+</tui-textfield>
+</label>
+</form>
+```
+
+**TypeScript:**
+```ts
+import {Component} from '@angular/core';
+import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {changeDetection} from '@demo/emulate/change-detection';
+import {type TuiCard, TuiInputCardGroup} from '@taiga-ui/addon-commerce';
+import {TuiInput} from '@taiga-ui/core';
+import {TuiForm} from '@taiga-ui/layout';
+
+@Component({
+    imports: [ReactiveFormsModule, TuiForm, TuiInput, TuiInputCardGroup],
+    templateUrl: './index.html',
+    changeDetection,
+})
+export default class Example {
+    protected readonly form = new FormGroup({
+        card: new FormControl<TuiCard | null>(null),
+        cardholder: new FormControl(''),
+    });
+}
+```
+
 
 ### TypeScript
 
@@ -21957,6 +22004,7 @@ label {
 import {Component, inject} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {TuiDocControl} from '@demo/components/control';
+import {TuiDocTextfield} from '@demo/components/textfield';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
 import {
@@ -21967,6 +22015,7 @@ import {
     TuiThumbnailCard,
 } from '@taiga-ui/addon-commerce';
 import {tuiIsString} from '@taiga-ui/cdk';
+import {TuiTextfield} from '@taiga-ui/core';
 import {type PolymorpheusContent} from '@taiga-ui/polymorpheus';
 
 @Component({
@@ -21974,7 +22023,9 @@ import {type PolymorpheusContent} from '@taiga-ui/polymorpheus';
         ReactiveFormsModule,
         TuiDemo,
         TuiDocControl,
+        TuiDocTextfield,
         TuiInputCardGroup,
+        TuiTextfield,
         TuiThumbnailCard,
     ],
     templateUrl: './index.html',
@@ -21991,6 +22042,7 @@ export default class PageComponent {
         'Custom form state',
         'Custom labels',
         'Empty labels',
+        'Small size',
     ];
 
     protected readonly cards: Record<string, PolymorpheusContent | string> = {
@@ -24865,6 +24917,52 @@ tui-data-list {
 }
 ```
 
+#### Example 11
+
+Type a date with keyboard or use pointer device with pickers inside a dropdown
+
+**Template:**
+```html
+<tui-textfield>
+<label tuiLabel>Choose a date and time</label>
+<input ngModel tuiInputDateTime />
+<section *tuiDropdown>
+<tui-calendar new />
+<tui-time-picker />
+</section>
+</tui-textfield>
+```
+
+**TypeScript:**
+```ts
+import {Component} from '@angular/core';
+import {FormsModule} from '@angular/forms';
+import {changeDetection} from '@demo/emulate/change-detection';
+import {TuiCalendar, TuiTimePicker} from '@taiga-ui/experimental';
+import {TuiInputDateTime} from '@taiga-ui/kit';
+
+@Component({
+    imports: [FormsModule, TuiCalendar, TuiInputDateTime, TuiTimePicker],
+    templateUrl: './index.html',
+    styleUrl: './index.css',
+    changeDetection,
+})
+export default class Example {}
+```
+
+**CSS:**
+```css
+section {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+tui-time-picker {
+    padding: 0 1rem;
+}
+```
+
 
 ### TypeScript
 
@@ -24920,6 +25018,7 @@ export default class Example {
         'Mobile',
         'Limits',
         'Datalist',
+        'New calendar and time picker',
     ];
 
     protected readonly dates = [
@@ -26248,6 +26347,61 @@ export default class Example {
 }
 ```
 
+#### Example 8
+
+This example pairs `InputMonth` and `InputMonthRange` with the experimental calendar and shows how to set limits on selectable months and range length.
+
+**Template:**
+```html
+<form tuiForm [formGroup]="form" >
+<tui-textfield>
+<label tuiLabel>Single month</label>
+<input formControlName="single" tuiInputMonth />
+<tui-calendar *tuiDropdown new tuiMonthPicker [max]="max" [min]="min" />
+</tui-textfield>
+<tui-textfield>
+<label tuiLabel>Month range</label>
+<input formControlName="range" tuiInputMonthRange />
+<tui-calendar *tuiDropdown new tuiMonthPicker [max]="max" [maxLength]="6" [min]="min" [minLength]="3" />
+</tui-textfield>
+</form>
+```
+
+**TypeScript:**
+```ts
+import {Component} from '@angular/core';
+import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {changeDetection} from '@demo/emulate/change-detection';
+import {encapsulation} from '@demo/emulate/encapsulation';
+import {TuiDay, TuiMonth, type TuiMonthRange} from '@taiga-ui/cdk';
+import {TuiCalendar, TuiMonthPicker} from '@taiga-ui/experimental';
+import {TuiInputMonth, TuiInputMonthRange} from '@taiga-ui/kit';
+import {TuiForm} from '@taiga-ui/layout';
+
+@Component({
+    imports: [
+        ReactiveFormsModule,
+        TuiCalendar,
+        TuiForm,
+        TuiInputMonth,
+        TuiInputMonthRange,
+        TuiMonthPicker,
+    ],
+    templateUrl: './index.html',
+    encapsulation,
+    changeDetection,
+})
+export default class Example {
+    protected readonly today = TuiDay.currentLocal();
+    protected readonly min = this.today.append({month: -6});
+    protected readonly max = this.today.append({month: 6});
+    protected readonly form = new FormGroup({
+        single: new FormControl(TuiMonth.currentLocal()),
+        range: new FormControl<TuiMonthRange | null>(null),
+    });
+}
+```
+
 
 ### TypeScript
 
@@ -26301,6 +26455,7 @@ export default class PageComponent {
         'Selected value customization',
         'Native picker',
         'Range mode',
+        'Experimental calendar',
     ];
 
     protected readonly monthVariants = [
@@ -29149,6 +29304,38 @@ export default class Example {
 }
 ```
 
+#### Experimental time picker
+
+Set `[tuiTimeFormat]` on `<tui-textfield>` to share the AM/PM format between the input and the picker.
+
+**Template:**
+```html
+<tui-textfield [tuiTimeFormat]="{dayPeriod: ['AM', 'PM']}">
+<label tuiLabel>Choose a time</label>
+<input tuiInputTime [(ngModel)]="value" />
+<tui-time-picker *tuiDropdown />
+</tui-textfield>
+```
+
+**TypeScript:**
+```ts
+import {Component} from '@angular/core';
+import {FormsModule} from '@angular/forms';
+import {changeDetection} from '@demo/emulate/change-detection';
+import {TuiTime} from '@taiga-ui/cdk';
+import {TuiTimePicker} from '@taiga-ui/experimental';
+import {TuiInputTime, TuiTimeFormat} from '@taiga-ui/kit';
+
+@Component({
+    imports: [FormsModule, TuiInputTime, TuiTimeFormat, TuiTimePicker],
+    templateUrl: './index.html',
+    changeDetection,
+})
+export default class Example {
+    protected value: TuiTime | null = new TuiTime(14, 30);
+}
+```
+
 
 ### TypeScript
 
@@ -29199,6 +29386,7 @@ export default class PageComponent {
         'Transformer',
         'Native picker',
         'Native picker with suggestions',
+        'Experimental time picker',
     ];
 
     protected readonly modeVariants = [
@@ -33197,6 +33385,15 @@ export default class Page {
             [new TuiDay(2020, 1, 20), 10],
             [new TuiDay(2020, 1, 25), 150],
             [new TuiDay(2020, 1, 27), 10],
+        ],
+        [
+            [new TuiDay(2020, 0, 1), 100],
+            [new TuiDay(2020, 0, 11), 80],
+            [new TuiDay(2020, 1, 1), 50],
+            [new TuiDay(2020, 1, 2), 60],
+            [new TuiDay(2020, 1, 29), 70],
+            [new TuiDay(2020, 2, 1), 80],
+            [new TuiDay(2020, 2, 31), 100],
         ],
     ];
 
@@ -50477,11 +50674,13 @@ You can pass limit to enable counter and extra characters highlight. This would 
 
 **Template:**
 ```html
-<tui-textfield [style.margin-block-end.rem]="1">
+<tui-textfield tuiTextfieldSize="m">
 <label tuiLabel>Limit</label>
-<textarea placeholder="Placeholder" tuiTextarea [formControl]="control" [limit]="100" [max]="6" [min]="3" ></textarea>
+<textarea placeholder="Placeholder" tuiTextarea [formControl]="control" [limit]="100" [max]="5" [min]="3" ></textarea>
 </tui-textfield>
+<p>
 <button tuiButton type="button" (click)="control.setValue('Short text')" > Programmatically update </button>
+</p>
 ```
 
 **TypeScript:**

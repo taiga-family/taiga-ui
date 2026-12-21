@@ -305,3 +305,58 @@ export default class Example {
     protected value: TuiMonthRange | null = null;
 }
 ```
+
+#### Example 8
+
+This example pairs `InputMonth` and `InputMonthRange` with the experimental calendar and shows how to set limits on selectable months and range length.
+
+**Template:**
+```html
+<form tuiForm [formGroup]="form" >
+<tui-textfield>
+<label tuiLabel>Single month</label>
+<input formControlName="single" tuiInputMonth />
+<tui-calendar *tuiDropdown new tuiMonthPicker [max]="max" [min]="min" />
+</tui-textfield>
+<tui-textfield>
+<label tuiLabel>Month range</label>
+<input formControlName="range" tuiInputMonthRange />
+<tui-calendar *tuiDropdown new tuiMonthPicker [max]="max" [maxLength]="6" [min]="min" [minLength]="3" />
+</tui-textfield>
+</form>
+```
+
+**TypeScript:**
+```ts
+import {Component} from '@angular/core';
+import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {changeDetection} from '@demo/emulate/change-detection';
+import {encapsulation} from '@demo/emulate/encapsulation';
+import {TuiDay, TuiMonth, type TuiMonthRange} from '@taiga-ui/cdk';
+import {TuiCalendar, TuiMonthPicker} from '@taiga-ui/experimental';
+import {TuiInputMonth, TuiInputMonthRange} from '@taiga-ui/kit';
+import {TuiForm} from '@taiga-ui/layout';
+
+@Component({
+    imports: [
+        ReactiveFormsModule,
+        TuiCalendar,
+        TuiForm,
+        TuiInputMonth,
+        TuiInputMonthRange,
+        TuiMonthPicker,
+    ],
+    templateUrl: './index.html',
+    encapsulation,
+    changeDetection,
+})
+export default class Example {
+    protected readonly today = TuiDay.currentLocal();
+    protected readonly min = this.today.append({month: -6});
+    protected readonly max = this.today.append({month: 6});
+    protected readonly form = new FormGroup({
+        single: new FormControl(TuiMonth.currentLocal()),
+        range: new FormControl<TuiMonthRange | null>(null),
+    });
+}
+```

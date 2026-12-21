@@ -9,7 +9,7 @@
 
 ```html
 <ng-template>
-<tui-input-card-group [codeLength]="codeLength" [compact]="compact" [formControl]="formControl" [icon]="icon" [id]="id" [inputs]="inputs" [invalid]="control.invalid" [placeholder]="placeholder" [readonly]="control.readonly" [tuiDisabled]="control.disabled" />
+<tui-input-card-group [codeLength]="codeLength" [compact]="compact" [formControl]="formControl" [icon]="icon" [id]="id" [inputs]="inputs" [invalid]="control.invalid" [placeholder]="placeholder" [readonly]="control.readonly" [tuiDisabled]="control.disabled" [tuiTextfieldSize]="textfield.size" />
 </ng-template>
 ```
 
@@ -347,6 +347,44 @@ export default class Example {
 ```css
 label {
     margin-block-end: 1rem;
+}
+```
+
+#### Small size
+
+**Template:**
+```html
+<form tuiForm="s" [formGroup]="form" [style.min-inline-size]="'min-content'" >
+<fieldset>
+<legend tuiLabel>Card details</legend>
+<tui-input-card-group formControlName="card" />
+</fieldset>
+<label tuiLabel> Cardholder name <tui-textfield>
+<input autocomplete="cc-name" formControlName="cardholder" name="cc-name" placeholder="Jane Doe" tuiInput />
+</tui-textfield>
+</label>
+</form>
+```
+
+**TypeScript:**
+```ts
+import {Component} from '@angular/core';
+import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {changeDetection} from '@demo/emulate/change-detection';
+import {type TuiCard, TuiInputCardGroup} from '@taiga-ui/addon-commerce';
+import {TuiInput} from '@taiga-ui/core';
+import {TuiForm} from '@taiga-ui/layout';
+
+@Component({
+    imports: [ReactiveFormsModule, TuiForm, TuiInput, TuiInputCardGroup],
+    templateUrl: './index.html',
+    changeDetection,
+})
+export default class Example {
+    protected readonly form = new FormGroup({
+        card: new FormControl<TuiCard | null>(null),
+        cardholder: new FormControl(''),
+    });
 }
 ```
 
