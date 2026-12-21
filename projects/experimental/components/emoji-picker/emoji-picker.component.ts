@@ -15,7 +15,8 @@ import {
 import {TUI_DEFAULT_MATCHER} from '@taiga-ui/cdk/constants';
 import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
 import {tuiGetClosestFocusable} from '@taiga-ui/cdk/utils/focus';
-import {TuiButton} from '@taiga-ui/core/components/button';
+import {TuiIcon} from '@taiga-ui/core/components/icon';
+import {TuiAppearance} from '@taiga-ui/core/directives/appearance';
 import {TuiDropdown, type TuiDropdownDirective} from '@taiga-ui/core/portals/dropdown';
 import {TUI_TEXTFIELD_VALUE} from '@taiga-ui/core/tokens';
 import {TuiDataGridDirective} from '@taiga-ui/experimental/components/data-grid';
@@ -28,10 +29,10 @@ import {TUI_EMOJI_PICKER_OPTIONS, type TuiEmoji} from './emoji-picker.options';
     selector: 'tui-emoji-picker',
     imports: [
         PolymorpheusOutlet,
-        TuiButton,
-
+        TuiAppearance,
         TuiDataGridDirective,
         TuiDropdown,
+        TuiIcon,
         TuiMapperPipe,
         WaIntersectionObservee,
     ],
@@ -83,7 +84,7 @@ export class TuiEmojiPicker {
             return icon;
         }
 
-        return icon.includes('.') ? `@img.${icon}` : `@font.${icon}`;
+        return icon.includes('.') ? `@img.${icon}` : '';
     }
 
     protected toSkins({skins = []}: TuiEmoji, group: PolymorpheusContent): TuiEmoji[] {
