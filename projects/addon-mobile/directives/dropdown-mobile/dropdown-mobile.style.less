@@ -29,6 +29,9 @@ tui-dropdown-mobile:where(*&) {
     }
 
     > .t-container {
+        @left: env(safe-area-inset-left);
+        @right: env(safe-area-inset-right);
+
         .scrollbar-hidden();
 
         position: sticky;
@@ -37,7 +40,7 @@ tui-dropdown-mobile:where(*&) {
         inset-block-start: 0;
         block-size: 100%;
         overflow: auto;
-        padding: 0 var(--tui-padding-inline);
+        padding: 0 calc(var(--tui-padding-inline) + @right) 0 calc(var(--tui-padding-inline) + @left);
         touch-action: pan-y !important;
 
         --tui-padding-inline: 1rem;
