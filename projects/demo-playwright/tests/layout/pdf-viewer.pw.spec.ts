@@ -1,11 +1,13 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
-import {devices, expect, type Locator, type Page, test} from '@playwright/test';
+import {expect, type Locator, type Page, test} from '@playwright/test';
+
+import {TUI_PLAYWRIGHT_ANDROID_USER_AGENT} from '../../playwright.options';
 
 test.describe('PdfViewer', () => {
     test.describe('with side safe area', () => {
         test.use({
-            userAgent: devices['iPhone 15'].userAgent,
+            userAgent: TUI_PLAYWRIGHT_ANDROID_USER_AGENT,
             viewport: {width: 678, height: 466},
         });
 
