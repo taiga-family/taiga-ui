@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
-import {provideTaiga, TuiDialogService, TuiRoot} from '@taiga-ui/core';
+import {provideTaiga, TuiDialogService, TuiPopupService, TuiRoot} from '@taiga-ui/core';
 import {PolymorpheusComponent} from '@taiga-ui/polymorpheus';
 
 @Component({
@@ -62,6 +62,17 @@ describe('root', () => {
 
     it('there is some data-tui-version value', () => {
         expect(root.dataset.tuiVersion).not.toBe('undefined');
+    });
+
+    it('places an anchor between the parent popup and the nested popup', () => {
+        const popups = TestBed.inject(TuiPopupService);
+        const content = new PolymorpheusComponent(VideoContentComponent);
+        const parent = popups.add(content);
+        const anchor = popups.add(document.createElement('tui-anchor'));
+        const child = popups.add(content);
+
+        expect(anchor.previousElementSibling).toBe(parent.location.nativeElement);
+        expect(anchor.nextElementSibling).toBe(child.location.nativeElement);
     });
 
     it('preserves dialog content when its native video enters fullscreen', () => {
