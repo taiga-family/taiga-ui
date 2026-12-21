@@ -65,7 +65,7 @@ export class TuiHintAnchored implements AfterViewInit {
     protected readonly anchored =
         inject(TUI_ANCHOR_SUPPORT) &&
         // TODO: Remove when fixed: https://bugzilla.mozilla.org/show_bug.cgi?id=2092016
-        inject(WA_CSS).supports('-moz-appearance', 'none') &&
+        !inject(WA_CSS).supports('-moz-appearance', 'none') &&
         'position' in this.accessor &&
         this.viewport.type === 'window' &&
         (this.directive.el.matches('svg') || tuiIsHTMLElement(this.directive.el));
