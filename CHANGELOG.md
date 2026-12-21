@@ -3,6 +3,58 @@
 All notable changes to this project will be documented in this file. See
 [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.38.0](https://github.com/taiga-family/taiga-ui/compare/v5.37.0...v5.38.0) (2026-12-21)
+
+### 🚀 Features
+
+- **addon-commerce:** `InputCardGroup` add size S ([#15613](https://github.com/taiga-family/taiga-ui/issues/15613))
+  ([3ffaa86](https://github.com/taiga-family/taiga-ui/commit/3ffaa869c756c4c8df45c3536d9c92fe5731d0d4))
+- **core:** `Dialog` fullscreen slide from the bottom ([#15616](https://github.com/taiga-family/taiga-ui/issues/15616))
+  ([0f79462](https://github.com/taiga-family/taiga-ui/commit/0f794626f2532039daaa513a144599aed9cabe18))
+- **core:** `Hint` use anchor positioning ([#15518](https://github.com/taiga-family/taiga-ui/issues/15518))
+  ([f5dd9c4](https://github.com/taiga-family/taiga-ui/commit/f5dd9c4d190ccfdad48aa3ea6962c3caec677539))
+- **core:** `Textfield` add scaling workaround to disable iOS auto zoom
+  ([#15609](https://github.com/taiga-family/taiga-ui/issues/15609))
+  ([1c317c5](https://github.com/taiga-family/taiga-ui/commit/1c317c5a8b1f7c6181671ba840e7a8426b1a6e46))
+- **core:** `tuiSyncAuxiliary` add helper ([#15634](https://github.com/taiga-family/taiga-ui/issues/15634))
+  ([626a1f2](https://github.com/taiga-family/taiga-ui/commit/626a1f2568f442ced1bb663341c331e8b8367703))
+- **experimental:** `CalendarMobile` add month view ([#15642](https://github.com/taiga-family/taiga-ui/issues/15642))
+  ([6adf596](https://github.com/taiga-family/taiga-ui/commit/6adf5962c2f3560e607479346525e5ba07d2660b))
+- **experimental:** `MonthPicker` add new directive ([#15637](https://github.com/taiga-family/taiga-ui/issues/15637))
+  ([ec853d5](https://github.com/taiga-family/taiga-ui/commit/ec853d59e8fcdadbe1fa54a73338624dcb4c2e14))
+- **experimental:** `TimePicker` allow using with controls
+  ([#15635](https://github.com/taiga-family/taiga-ui/issues/15635))
+  ([72b9225](https://github.com/taiga-family/taiga-ui/commit/72b922572a74cccb90adc3c24ea13d9aa02f5081))
+- **kit:** `InputDate`/`InputTime` react to programmatic change via `TUI_TEXTFIELD_VALUE`
+  ([#15633](https://github.com/taiga-family/taiga-ui/issues/15633))
+  ([bc66655](https://github.com/taiga-family/taiga-ui/commit/bc6665510fb92ca94f766f93acace7ccd29ba8c6))
+
+### 🐞 Bug Fixes
+
+- **addon-doc:** optimize performance for `LineChart` / `LineDaysChart` hints
+  ([#15401](https://github.com/taiga-family/taiga-ui/issues/15401))
+  ([6982e3c](https://github.com/taiga-family/taiga-ui/commit/6982e3c129c848ec278e792149e7e83d2f7f72c8))
+- **addon-mobile:** `DropdownMobile` prevent from reaching into horizontal safe zones
+  ([#15647](https://github.com/taiga-family/taiga-ui/issues/15647))
+  ([1b848dd](https://github.com/taiga-family/taiga-ui/commit/1b848dd227fc9bdff363b819d2032dbcedbc6a79))
+- **addon-mobile:** `DropdownMobile` should show options above keyboard in SwiftUI `WebView`
+  ([#15658](https://github.com/taiga-family/taiga-ui/issues/15658))
+  ([d42a1ae](https://github.com/taiga-family/taiga-ui/commit/d42a1ae1a14a0247d935a69304abd7a39d9a2249))
+- **addon-mobile:** `SheetDialog` prevent from reaching into horizontal safe zones
+  ([#15644](https://github.com/taiga-family/taiga-ui/issues/15644))
+  ([ae1d07a](https://github.com/taiga-family/taiga-ui/commit/ae1d07ae09bb967192a6f523b2096a1c59d8bc0c))
+- **core:** `Popups` applies horizontal safe-area insets to matching sides
+  ([#15624](https://github.com/taiga-family/taiga-ui/issues/15624))
+  ([5cb9c0b](https://github.com/taiga-family/taiga-ui/commit/5cb9c0b4620553e2555c4ad151f70fc24b5ef6c5))
+- **core:** fix nested dropdown anchor positioning ([#15653](https://github.com/taiga-family/taiga-ui/issues/15653))
+  ([032ce8b](https://github.com/taiga-family/taiga-ui/commit/032ce8b4acc320ebcbdef7003cb43a4c0f7f98da))
+- **kit:** `Toast` should be centered on devices with asymmetric safe-area insets
+  ([#15625](https://github.com/taiga-family/taiga-ui/issues/15625))
+  ([f35c574](https://github.com/taiga-family/taiga-ui/commit/f35c57419f9a58fad07dc391f52de546d70750a5))
+- **kit:** respect RTL direction when scrolling Tabs, Scrollbar and Stepper into view
+  ([#15478](https://github.com/taiga-family/taiga-ui/issues/15478))
+  ([dcbb089](https://github.com/taiga-family/taiga-ui/commit/dcbb089bc78ceef806b99b4d915de90c81d9cfe6))
+
 ## [5.37.0](https://github.com/taiga-family/taiga-ui/compare/v5.36.0...v5.37.0) (2026-12-14)
 
 ### 🐞 Bug Fixes
