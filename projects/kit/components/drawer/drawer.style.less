@@ -1,7 +1,7 @@
 @import '@taiga-ui/styles/utils';
 
-@left: ~'calc(1.5rem + max(0px, env(safe-area-inset-left) - var(--t-left)))';
-@right: ~'calc(1.5rem + max(0px, env(safe-area-inset-right) - var(--t-right)))';
+@left: ~'calc(1.5rem + max(0px, env(safe-area-inset-left) - var(--t-outside-left)))';
+@right: ~'calc(1.5rem + max(0px, env(safe-area-inset-right) - var(--t-outside-right)))';
 
 :host {
     position: fixed;
@@ -47,8 +47,8 @@
         border-start-start-radius: 0;
         inset-inline-start: 0;
 
-        --t-left: calc((1 - var(--tui-inline)) / 2 * (100vw - 100%));
-        --t-right: calc((1 + var(--tui-inline)) / 2 * (100vw - 100%));
+        --t-outside-left: calc((1 - var(--tui-inline)) / 2 * (100vw - 100%));
+        --t-outside-right: calc((1 + var(--tui-inline)) / 2 * (100vw - 100%));
         --tui-from: translateX(calc(-100% * var(--tui-inline)));
     }
 
@@ -56,8 +56,8 @@
         border-start-end-radius: 0;
         inset-inline-end: 0;
 
-        --t-left: calc((1 + var(--tui-inline)) / 2 * (100vw - 100%));
-        --t-right: calc((1 - var(--tui-inline)) / 2 * (100vw - 100%));
+        --t-outside-left: calc((1 + var(--tui-inline)) / 2 * (100vw - 100%));
+        --t-outside-right: calc((1 - var(--tui-inline)) / 2 * (100vw - 100%));
         --tui-from: translateX(calc(100% * var(--tui-inline)));
     }
 }
