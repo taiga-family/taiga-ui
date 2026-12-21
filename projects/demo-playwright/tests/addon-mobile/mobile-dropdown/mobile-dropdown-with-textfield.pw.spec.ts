@@ -131,6 +131,48 @@ describe('DropdownMobile for textfields', () => {
             .toHaveScreenshot('dropdown-mobile-with-multi-select-fullscreen.png');
     });
 
+    test('keeps options visible when keyboard is reported as bottom safe area', async ({
+        page,
+        browserName,
+    }) => {
+        test.skip(browserName !== 'chromium', 'Safe area is emulated through CDP');
+
+        // SwiftUI WebView counts the keyboard in the bottom safe area
+        const keyboard = 372;
+        const cdp = await page.context().newCDPSession(page);
+
+        await page.addInitScript((keyboardHeight) => {
+            Object.defineProperty(globalThis, 'visualViewport', {
+                value: Object.defineProperties(new EventTarget(), {
+                    offsetLeft: {value: 0},
+                    offsetTop: {value: 0},
+                    scale: {value: 1},
+                    width: {get: () => globalThis.innerWidth},
+                    height: {get: () => globalThis.innerHeight - keyboardHeight},
+                    pageLeft: {get: () => globalThis.scrollX},
+                    pageTop: {get: () => globalThis.scrollY},
+                }),
+            });
+        }, keyboard);
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+            insets: {top: 0, bottom: keyboard, left: 0, right: 0},
+        });
+        await page.setViewportSize({width: 466, height: 678});
+        await page.goto(DemoRoute.InputChip);
+
+        await new TuiDocumentationPagePO(page)
+            .getExample('#mobile')
+            .locator(`${TUI_TEXTFIELD_LOCATORS.HOST}[tuiDropdownMobile]`)
+            .click();
+
+        await expect(
+            page
+                .locator(TUI_DROPDOWN_MOBILE_LOCATORS.HOST)
+                .locator(TUI_DATA_LIST_LOCATORS.OPTION)
+                .first(),
+        ).toBeInViewport({ratio: 1});
+    });
+
     test('with multi-select (sheet mode)', async ({page}) => {
         await page.goto(DemoRoute.InputChip);
 

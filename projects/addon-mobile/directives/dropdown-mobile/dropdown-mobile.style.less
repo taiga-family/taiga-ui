@@ -1,6 +1,8 @@
 @import '@taiga-ui/styles/utils';
 
 tui-dropdown-mobile:where(*&) {
+    @inset: ~'max(0px, env(safe-area-inset-bottom) - var(--t-keyboard, 0px))';
+
     .scrollbar-hidden();
     .fullsize();
 
@@ -14,7 +16,7 @@ tui-dropdown-mobile:where(*&) {
         0 20rem var(--tui-background-base),
         0 30rem var(--tui-background-base);
     box-sizing: border-box;
-    padding-block-end: env(safe-area-inset-bottom);
+    padding-block-end: @inset;
     pointer-events: auto;
 
     &.tui-enter,
@@ -58,7 +60,7 @@ tui-dropdown-mobile:where(*&) {
 
         [tuiFloatingContainer] {
             inset-block-end: 0;
-            padding-block-end: ~'max(0px, calc(1rem - env(safe-area-inset-bottom)))';
+            padding-block-end: ~'max(0px, calc(1rem - @{inset}))';
 
             --t-background: transparent;
 

@@ -101,12 +101,14 @@ export class TuiDropdownMobileComponent implements OnDestroy {
         this.doc.documentElement.scrollTop = 0;
 
         const rect = this.dropdown.el.getBoundingClientRect();
+        const keyboard = (this.doc.defaultView?.innerHeight ?? 0) - offsetTop - height;
         const topMargin = `max(var(--tui-dropdown-mobile-offset, ${tuiPx(GAP)}), env(safe-area-inset-top))`;
         const offset = `(${topMargin} + ${tuiPx(rect.height + GAP)})`;
         const top = `calc(${tuiPx(offsetTop - rect.top)} + ${topMargin})`;
 
         this.el.style.setProperty('top', `calc(${tuiPx(offsetTop)} + ${offset})`);
         this.el.style.setProperty('height', `calc(${tuiPx(height)} - ${offset})`);
+        this.el.style.setProperty('--t-keyboard', tuiPx(Math.max(0, keyboard)));
         this.doc.body.classList.add('t-dropdown-mobile');
         this.doc.body.setAttribute('data-tui-version', TUI_VERSION);
         this.doc.body.style.setProperty('--t-root-top', top);
