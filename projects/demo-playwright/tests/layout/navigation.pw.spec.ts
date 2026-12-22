@@ -233,6 +233,25 @@ test.describe('Navigation', () => {
             await expect.poll(async () => getGap(drawer, option, 'left')).toBe(8);
             expect(await getWidth(drawer)).toBe(230);
         });
+
+        test('keeps open drawer under the header when the top inset changes', async ({
+            page,
+        }) => {
+            const example = new TuiDocumentationPagePO(page).getExample('#full');
+            const header = example.locator('header[tuiNavigationHeader]');
+            const drawer = example.locator('.custom-portal > ng-component');
+            const cdp = await page.context().newCDPSession(page);
+
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: {top: 82}});
+            await example.evaluate((element) => element.scrollIntoView({block: 'start'}));
+            await example.locator('button[tuiNavigationDrawer]').click();
+            await expect(drawer).toBeVisible();
+            await expect.poll(async () => getOffsetBelow(header, drawer)).toBe(0);
+
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: {}});
+
+            await expect.poll(async () => getOffsetBelow(header, drawer)).toBe(0);
+        });
     });
 });
 
@@ -250,4 +269,10 @@ async function getGap(
 
 async function getWidth(locator: Locator): Promise<number> {
     return Math.round((await locator.boundingBox())?.width ?? 0);
+}
+
+async function getOffsetBelow(top: Locator, bottom: Locator): Promise<number> {
+    const [t, b] = await Promise.all([top.boundingBox(), bottom.boundingBox()]);
+
+    return !t || !b ? Number.NaN : Math.round(b.y - t.y - t.height);
 }
