@@ -59,6 +59,34 @@ test.describe('PdfViewer', () => {
                 .toEqual(await getHorizontalBounds(sheet));
         });
     });
+
+    test.describe('with top safe area', () => {
+        test.use({
+            userAgent: TUI_PLAYWRIGHT_ANDROID_USER_AGENT,
+            viewport: {width: 466, height: 678},
+        });
+
+        test('keeps app bar below the status bar', async ({page, browserName}) => {
+            test.skip(browserName !== 'chromium', 'Safe area is emulated through CDP');
+
+            const cdp = await page.context().newCDPSession(page);
+
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: {top: 82}});
+            await tuiGoto(page, DemoRoute.PdfViewer);
+
+            const title = (await openViewer(page, '#basic')).locator(
+                'tui-app-bar [tuiTitle]',
+            );
+
+            await expect
+                .poll(async () =>
+                    title.evaluate((node) =>
+                        Math.round(node.getBoundingClientRect().top),
+                    ),
+                )
+                .toBeGreaterThanOrEqual(82);
+        });
+    });
 });
 
 async function openViewer(page: Page, example: string): Promise<Locator> {
