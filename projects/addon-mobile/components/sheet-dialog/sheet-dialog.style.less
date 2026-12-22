@@ -30,7 +30,7 @@
 
     @media (display-mode: standalone) {
         // The system can reserve space on the right, outside of the CSS viewport.
-        --t-system-inset: ~'max(0px, var(--t-outer-width, 0px) - 100vw)';
+        --t-system-inset: ~'max(0px, var(--t-outer-aspect-ratio, 0) * 100vh - 100vw)';
     }
 
     --t-top: 0;

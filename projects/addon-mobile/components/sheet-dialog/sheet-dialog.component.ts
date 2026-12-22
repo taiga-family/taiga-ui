@@ -27,6 +27,7 @@ import {
     map,
     merge,
     of,
+    startWith,
     Subject,
     take,
 } from 'rxjs';
@@ -55,7 +56,7 @@ const REQUIRED_ERROR = new Error(ngDevMode ? 'Required dialog was dismissed' : '
         '[attr.data-zone-bottom]': '"var(--tui-background-elevation-1)"',
         '[class._bar]': 'context.bar',
         '[class._closeable]': 'context.closable',
-        '[style.--t-outer-width.px]': 'outerWidth()',
+        '[style.--t-outer-aspect-ratio]': 'outerAspectRatio()',
         '[style.--tui-offset.px]': 'context.offset',
         '(click.self)': 'close$.next()',
         '(document:touchstart.passive.zoneless)': 'interacted = true',
@@ -69,9 +70,12 @@ export class TuiSheetDialogComponent {
     private readonly el = tuiInjectElement();
     private readonly win = inject(WA_WINDOW);
 
-    protected readonly outerWidth = toSignal(
-        fromEvent(this.win, 'resize').pipe(map(() => this.win.outerWidth)),
-        {initialValue: this.win.outerWidth},
+    protected readonly outerAspectRatio = toSignal(
+        fromEvent(this.win, 'resize').pipe(
+            startWith(null),
+            map(() => this.win.outerWidth / (this.win.outerHeight || 1)),
+        ),
+        {requireSync: true},
     );
 
     protected readonly context: TuiSheetDialogContext = {
