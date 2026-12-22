@@ -1,24 +1,17 @@
 import {DOCUMENT} from '@angular/common';
-import {
-    computed,
-    Directive,
-    type ElementRef,
-    inject,
-    type OnDestroy,
-} from '@angular/core';
+import {computed, Directive, type ElementRef, inject} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {WA_IS_TOUCH} from '@ng-web-apis/platform';
 import {EMPTY_CLIENT_RECT} from '@taiga-ui/cdk/constants';
 import {TuiActiveZone} from '@taiga-ui/cdk/directives/active-zone';
 import {tuiTypedFromEvent, tuiZoneOptimized} from '@taiga-ui/cdk/observables';
-import {tuiProvide} from '@taiga-ui/cdk/utils/di';
 import {
     tuiGetActualTarget,
     tuiInjectElement,
     tuiPointToClientRect,
 } from '@taiga-ui/cdk/utils/dom';
 import {tuiAsDriver, tuiAsRectAccessor, TuiRectAccessor} from '@taiga-ui/core/classes';
-import {tuiAnchorDelegate} from '@taiga-ui/core/utils/dom';
+import {TuiAnchorDelegate} from '@taiga-ui/core/utils/dom';
 import {filter, merge} from 'rxjs';
 
 import {TuiDropdownDriver} from './dropdown.driver';
@@ -31,7 +24,7 @@ import {TUI_DROPDOWN_ANCHOR} from './dropdown.providers';
         TuiDropdownDriver,
         tuiAsDriver(TuiDropdownDriver),
         tuiAsRectAccessor(TuiDropdownContext),
-        tuiProvide(TUI_DROPDOWN_ANCHOR, TuiDropdownContext),
+        {provide: TUI_DROPDOWN_ANCHOR, useClass: TuiAnchorDelegate},
     ],
     host: {
         '[style.-webkit-touch-callout]': 'userSelect()',
@@ -42,8 +35,9 @@ import {TUI_DROPDOWN_ANCHOR} from './dropdown.providers';
 })
 export class TuiDropdownContext
     extends TuiRectAccessor
-    implements ElementRef<HTMLElement>, OnDestroy
+    implements ElementRef<HTMLElement>
 {
+    private readonly anchor = inject(TUI_DROPDOWN_ANCHOR);
     private readonly isTouch = inject(WA_IS_TOUCH);
     private currentRect = EMPTY_CLIENT_RECT;
 
@@ -76,13 +70,10 @@ export class TuiDropdownContext
         });
 
     public readonly type = 'dropdown';
-    public readonly nativeElement = tuiAnchorDelegate({
-        top: 'calc(anchor(top)',
-        left: 'calc(anchor(left)',
-    });
 
-    public ngOnDestroy(): void {
-        this.nativeElement.parentNode?.removeChild(this.nativeElement);
+    /** @deprecated Inject {@link TUI_DROPDOWN_ANCHOR} instead. */
+    public get nativeElement(): HTMLElement {
+        return this.anchor.nativeElement;
     }
 
     public getClientRect(): DOMRect {
@@ -91,10 +82,11 @@ export class TuiDropdownContext
 
     protected onContextMenu(x: number, y: number): void {
         const {top, left} = this.el.getBoundingClientRect();
+        const {style} = this.anchor.nativeElement;
 
         this.currentRect = tuiPointToClientRect(x, y);
-        this.nativeElement.style.top = `calc(anchor(top) + ${y - top}px)`;
-        this.nativeElement.style.left = `calc(anchor(left, -100000px) + ${x - left}px)`;
+        style.top = `calc(anchor(top) + ${y - top}px)`;
+        style.left = `calc(anchor(left, -100000px) + ${x - left}px)`;
         this.driver.next(true);
     }
 }
