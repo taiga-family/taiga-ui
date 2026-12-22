@@ -1,17 +1,26 @@
 import {
+    afterNextRender,
     ChangeDetectionStrategy,
     Component,
     computed,
     inject,
+    INJECTOR,
     input,
     model,
+    type OnChanges,
     signal,
+    viewChild,
 } from '@angular/core';
 import {TuiChartHint} from '@taiga-ui/addon-charts/components/chart-hint';
 import {type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiSum} from '@taiga-ui/cdk/utils/math';
 import {tuiGenerateId} from '@taiga-ui/cdk/utils/miscellaneous';
-import {TuiHint, tuiHintOptionsProvider} from '@taiga-ui/core/portals/hint';
+import {
+    TuiHint,
+    TuiHintDirective,
+    tuiHintOptionsProvider,
+    TuiHintPointer,
+} from '@taiga-ui/core/portals/hint';
 import {type TuiSizeXL, type TuiSizeXS} from '@taiga-ui/core/types';
 import {type PolymorpheusContent} from '@taiga-ui/polymorpheus';
 
@@ -50,8 +59,10 @@ const TRANSFORM = {
         '[class._empty]': '!getSum()',
     },
 })
-export class TuiPieChart {
+export class TuiPieChart implements OnChanges {
     private readonly autoId = tuiGenerateId();
+    private readonly injector = inject(INJECTOR);
+    private readonly pointerHint = viewChild(TuiHintPointer, {read: TuiHintDirective});
     private hoveredItemIndex = -1;
 
     protected readonly hintOptions = inject(TuiChartHint, {optional: true});
@@ -76,6 +87,18 @@ export class TuiPieChart {
     public readonly size = input<TuiSizeXL | TuiSizeXS>('m');
     public readonly masked = input(false);
     public readonly activeItemIndex = model(Number.NaN);
+
+    public ngOnChanges(): void {
+        const count = this.getSum() ? this.value().length : 0;
+
+        if (this.hoveredItemIndex >= count) {
+            this.onHover(-1);
+        }
+
+        if (this.focusedItemIndex() >= count) {
+            this.onFocus(-1);
+        }
+    }
 
     protected get hintContent(): PolymorpheusContent<TuiContext<number>> {
         return this.hintOptions?.content() || '';
@@ -108,6 +131,18 @@ export class TuiPieChart {
     protected onFocus(index: number): void {
         this.focusedItemIndex.set(index);
         this.activeItemIndex.set(index < 0 ? this.hoveredItemIndex : index);
+
+        if (index < 0 && this.hoveredItemIndex >= 0) {
+            // Restore the pointer hint after its content binding is restored.
+            afterNextRender(
+                () => {
+                    if (this.focusedItemIndex() < 0 && this.hoveredItemIndex >= 0) {
+                        this.pointerHint()?.toggle(true);
+                    }
+                },
+                {injector: this.injector},
+            );
+        }
     }
 
     protected onHover(index: number): void {

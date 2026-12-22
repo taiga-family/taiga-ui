@@ -78,6 +78,33 @@ test.describe('PieChart', () => {
         await expect(hint).toContainText('Food');
     });
 
+    test('restores the pointer hint on blur without moving the pointer', async ({
+        page,
+    }) => {
+        await tuiGoto(page, DemoRoute.PieChart);
+
+        const example = new TuiDocumentationPagePO(page).getExample('#with-labels');
+        const segments = example.getByTestId('tui-pie-chart__segment');
+        const first = segments.first();
+        const second = segments.nth(1);
+        const hint = page.locator(TUI_HINT_LOCATORS.HOST);
+
+        await first.hover();
+        await expect(hint).toContainText('Food');
+
+        await first.focus();
+        await page.keyboard.press('Tab');
+        await expect(second).toBeFocused();
+        await expect(hint).toHaveCount(1);
+        await expect(hint).toContainText('Cafe');
+
+        await second.blur();
+
+        await expect(first).not.toHaveCSS('transform', 'none');
+        await expect(hint).toHaveCount(1);
+        await expect(hint).toContainText('Food');
+    });
+
     test.describe('respects [tuiHintDirection]', () => {
         // indexes of TUI_HINT_DIRECTIONS
         const directionIndex = {start: 7, end: 10, top: 4, bottom: 1} as const;
