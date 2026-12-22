@@ -37,8 +37,8 @@
         margin-inline-start: 0.25rem;
     }
 
-    &[tuiIcons]:where(:not([data-icon-start='font']))::before,
-    &[tuiIcons]:where(:not([data-icon-end='font']))::after {
+    &[tuiIcons]:where([data-icon-start]:not([data-icon-start='font']))::before,
+    &[tuiIcons]:where([data-icon-end]:not([data-icon-end='font']))::after {
         content: '\2060';
         padding: calc(var(--tui-icon-size, 1rem) / 2);
         vertical-align: super;

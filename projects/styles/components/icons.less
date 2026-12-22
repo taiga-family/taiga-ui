@@ -12,7 +12,7 @@
   a background (`img`), or content (`font`) for the ::after element
  *
  * @example
- * <button tuiIcons style="--t-icon-start: url('icon.svg')"></button>
+ * <button tuiIcons data-icon-start="svg" style="--t-icon-start: url('icon.svg')"></button>
  *
  * @see-also
  * Button, Icon, Link
@@ -23,8 +23,8 @@
     // Equals to 1 if the font offset is over 10px (150% OS scaling)
     --t-zoom: ~'clamp(0, (var(--tui-font-scale-factor, 1) - 1.4999) * 10000, 1)';
 
-    &::before,
-    &::after {
+    &:where([data-icon-start])::before,
+    &:where([data-icon-end])::after {
         content: '';
         display: var(--t-icon-start);
         inline-size: 1em;
@@ -44,7 +44,7 @@
         mask-clip: padding-box;
     }
 
-    &::after {
+    &:where([data-icon-end])::after {
         display: var(--t-icon-end);
         mask-image: var(--t-icon-end);
     }
