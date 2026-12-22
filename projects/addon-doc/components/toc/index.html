@@ -4,12 +4,14 @@
     </h2>
     <nav>
         @for (item of toc(); track $index) {
+            @let active = activeIndex() === $index;
             <a
                 appearance="action-grayscale"
                 routerLink="."
                 tuiLink
                 type="button"
-                [class._active]="isActive(item)"
+                [attr.aria-current]="active ? 'location' : null"
+                [class._active]="active"
                 [fragment]="item | tuiKebab"
                 [relativeTo]="route.firstChild ?? route"
             >

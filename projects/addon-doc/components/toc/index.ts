@@ -31,15 +31,19 @@ import {TuiDocPage} from '../page/page.component';
 export class TuiDocToc implements OnInit {
     private readonly el = tuiInjectElement();
     private readonly pages = inject(TUI_DOC_MAP_PAGES);
-    private readonly examples = signal<readonly string[]>([]);
-    private readonly active = computed(() => {
+    private readonly examples = signal<readonly string[] | null>(null);
+
+    protected readonly activeIndex = computed(() => {
         const toc = this.toc();
         const examples = this.examples();
 
-        return examples.length
-            ? toc.find((item) => examples.includes(tuiToKebab(item))) ||
-                  toc[toc.length - 1]
-            : toc[0];
+        if (!examples?.length) {
+            return examples ? 0 : -1;
+        }
+
+        const index = toc.findIndex((item) => examples.includes(tuiToKebab(item)));
+
+        return index < 0 ? toc.length - 1 : index;
     });
 
     protected readonly route = inject(ActivatedRoute);
@@ -62,10 +66,6 @@ export class TuiDocToc implements OnInit {
         });
     }
 
-    protected isActive(fragment: string): boolean {
-        return fragment === this.active();
-    }
-
     protected getRouterLink(pageTitle: string): string {
         return this.pages.get(pageTitle)?.route ?? '';
     }
@@ -74,7 +74,7 @@ export class TuiDocToc implements OnInit {
         const id = example.target.id;
 
         this.examples.update((examples) => {
-            const remaining = examples.filter((item) => item !== id);
+            const remaining = (examples ?? []).filter((item) => item !== id);
 
             return example.intersectionRatio === 1 ? [...remaining, id] : remaining;
         });
