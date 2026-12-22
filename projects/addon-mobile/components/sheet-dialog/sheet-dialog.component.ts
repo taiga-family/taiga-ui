@@ -7,7 +7,8 @@ import {
     viewChild,
     viewChildren,
 } from '@angular/core';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
+import {WA_WINDOW} from '@ng-web-apis/common';
 import {WaResizeObserver} from '@ng-web-apis/resize-observer';
 import {TUI_TRUE_HANDLER} from '@taiga-ui/cdk/constants';
 import {TuiAnimated} from '@taiga-ui/cdk/directives/animated';
@@ -18,7 +19,17 @@ import {TuiButton} from '@taiga-ui/core/components/button';
 import {TuiScrollRef} from '@taiga-ui/core/components/scrollbar';
 import {TUI_DIALOGS_CLOSE} from '@taiga-ui/core/portals/dialog';
 import {injectContext, PolymorpheusOutlet} from '@taiga-ui/polymorpheus';
-import {exhaustMap, filter, isObservable, map, merge, of, Subject, take} from 'rxjs';
+import {
+    exhaustMap,
+    filter,
+    fromEvent,
+    isObservable,
+    map,
+    merge,
+    of,
+    Subject,
+    take,
+} from 'rxjs';
 
 import {
     type TuiSheetDialogContext,
@@ -44,6 +55,7 @@ const REQUIRED_ERROR = new Error(ngDevMode ? 'Required dialog was dismissed' : '
         '[attr.data-zone-bottom]': '"var(--tui-background-elevation-1)"',
         '[class._bar]': 'context.bar',
         '[class._closeable]': 'context.closable',
+        '[style.--t-outer-width.px]': 'outerWidth()',
         '[style.--tui-offset.px]': 'context.offset',
         '(click.self)': 'close$.next()',
         '(document:touchstart.passive.zoneless)': 'interacted = true',
@@ -55,6 +67,12 @@ export class TuiSheetDialogComponent {
     private readonly stops = viewChildren('stops', {read: ElementRef});
     private readonly sheet = viewChild('sheet', {read: ElementRef});
     private readonly el = tuiInjectElement();
+    private readonly win = inject(WA_WINDOW);
+
+    protected readonly outerWidth = toSignal(
+        fromEvent(this.win, 'resize').pipe(map(() => this.win.outerWidth)),
+        {initialValue: this.win.outerWidth},
+    );
 
     protected readonly context: TuiSheetDialogContext = {
         ...injectContext<TuiPortalContext<TuiSheetDialogOptions>>(),

@@ -5,7 +5,7 @@
     @left: env(safe-area-inset-left);
     @right: env(safe-area-inset-right);
     @max-shift: ~'max(0px, (100% - @{width} - @{left} - @{right}) / 2)';
-    @shift: ~'clamp(-1 * @{max-shift}, (@{right} - @{left}) / 2, @{max-shift})';
+    @shift: ~'clamp(-1 * @{max-shift}, (@{right} - @{left} + var(--t-system-inset, 0px)) / 2, @{max-shift})';
 
     .scrollbar-hidden();
 
@@ -27,6 +27,11 @@
     .ios-only({
         overscroll-behavior: contain;
     });
+
+    @media (display-mode: standalone) {
+        // The system can reserve space on the right, outside of the CSS viewport.
+        --t-system-inset: ~'max(0px, var(--t-outer-width, 0px) - 100vw)';
+    }
 
     --t-top: 0;
 
