@@ -101,6 +101,9 @@ describe('LineDaysChart', () => {
         fixture.detectChanges();
 
         expect(component.charts()[0]?.hovered()).toBe(1);
+        expect(
+            fixture.debugElement.query(By.css('.t-hint_x:not([hidden])')),
+        ).not.toBeNull();
 
         fixture.componentRef.setInput('value', [
             [start, 10],
@@ -110,12 +113,15 @@ describe('LineDaysChart', () => {
         fixture.detectChanges();
 
         expect(component.charts()[0]?.hovered()).toBeNaN();
-        expect(fixture.debugElement.query(By.css('.t-hint_x'))).toBeNull();
+        expect(fixture.debugElement.query(By.css('.t-hint_x:not([hidden])'))).toBeNull();
 
         component.onHovered(end);
         fixture.detectChanges();
 
         expect(component.charts()[0]?.hovered()).toBe(2);
+        expect(
+            fixture.debugElement.query(By.css('.t-hint_x:not([hidden])')),
+        ).not.toBeNull();
     });
 
     it('handles an empty value and subsequent updates', () => {
