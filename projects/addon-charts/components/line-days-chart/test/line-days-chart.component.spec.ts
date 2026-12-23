@@ -83,6 +83,41 @@ describe('LineDaysChart', () => {
         );
     });
 
+    it('clears stale hover when a new point is inserted before the hovered day', () => {
+        const start = new TuiDay(2024, 0, 1);
+        const middle = new TuiDay(2024, 0, 15);
+        const end = new TuiDay(2024, 0, 31);
+
+        fixture.componentRef.setInput('value', [
+            [start, 10],
+            [end, 20],
+        ]);
+        fixture.componentRef.setInput('xStringify', String);
+        fixture.detectChanges();
+
+        const component = fixture.componentInstance;
+
+        component.onHovered(end);
+        fixture.detectChanges();
+
+        expect(component.charts()[0]?.hovered()).toBe(1);
+
+        fixture.componentRef.setInput('value', [
+            [start, 10],
+            [middle, 15],
+            [end, 20],
+        ]);
+        fixture.detectChanges();
+
+        expect(component.charts()[0]?.hovered()).toBeNaN();
+        expect(fixture.debugElement.query(By.css('.t-hint_x'))).toBeNull();
+
+        component.onHovered(end);
+        fixture.detectChanges();
+
+        expect(component.charts()[0]?.hovered()).toBe(2);
+    });
+
     it('handles an empty value and subsequent updates', () => {
         fixture.detectChanges();
 

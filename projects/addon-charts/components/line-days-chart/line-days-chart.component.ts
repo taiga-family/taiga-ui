@@ -7,6 +7,8 @@ import {
     inject,
     input,
     NgZone,
+    type OnChanges,
+    type SimpleChanges,
     viewChildren,
 } from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -43,7 +45,7 @@ import {TuiLineDaysChartHint} from './line-days-chart-hint.directive';
     ],
     host: {'[style.z-index]': 'zIndex'},
 })
-export class TuiLineDaysChart implements AfterViewInit {
+export class TuiLineDaysChart implements AfterViewInit, OnChanges {
     private readonly destroyRef = inject(DestroyRef);
     private readonly zone = inject(NgZone);
     private readonly hovered$ = inject(TuiHoveredService);
@@ -113,6 +115,12 @@ export class TuiLineDaysChart implements AfterViewInit {
         | PolymorpheusContent<TuiContext<[TuiDay, number]>>
         | PolymorpheusContent<TuiContext<readonly TuiPoint[]>>
     >(() => this.hintDirective?.hint() ?? this.hintContent());
+
+    public ngOnChanges(changes: SimpleChanges): void {
+        if (changes['value']) {
+            this.onHovered(Number.NaN);
+        }
+    }
 
     public ngAfterViewInit(): void {
         combineLatest([tuiLineChartDrivers(this.charts()), this.hovered$])
