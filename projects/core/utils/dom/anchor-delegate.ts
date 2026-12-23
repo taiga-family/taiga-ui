@@ -11,7 +11,7 @@ export function tuiAnchorDelegate(
 ): HTMLElement {
     const el = tuiInjectElement();
     const popups = inject(TuiPopupService);
-    const anchor = inject(DOCUMENT).createElement('div');
+    const anchor = inject(DOCUMENT).createElement('tui-anchor');
 
     afterNextRender(() => {
         const anchorName = `--${tuiGenerateId()}`;
