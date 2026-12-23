@@ -285,12 +285,13 @@ test.describe('TuiHint', () => {
         });
 
         await expect
-            .poll(() =>
+            .poll(async () =>
                 hint.evaluate((element) => {
                     const [first, second] = Array.from(
                         element.querySelectorAll('[tuiButtonCopy]'),
                         (button) => button.getBoundingClientRect(),
                     );
+
                     const bounds = element.getBoundingClientRect();
 
                     return (
@@ -314,7 +315,7 @@ test.describe('TuiHint', () => {
 
         await expect(button).toBeVisible();
         await expect
-            .poll(() =>
+            .poll(async () =>
                 button.evaluate((element) => {
                     const {right, top, height} = element.getBoundingClientRect();
 
