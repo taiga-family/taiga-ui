@@ -24,6 +24,87 @@ test.describe('Toast', () => {
         await expect(page).toHaveScreenshot('toast-mobile.png');
     });
 
+    test('should center the toast within an asymmetric safe area', async ({
+        browserName,
+        page,
+    }) => {
+        test.skip(browserName !== 'chromium', 'Safe area emulation requires Chromium');
+
+        const viewport = {width: 500, height: 200};
+        const rightInset = 84;
+
+        await page.setViewportSize(viewport);
+        await tuiGoto(page, `${DemoRoute.Toast}/API?autoClose=0`);
+
+        const cdp = await page.context().newCDPSession(page);
+
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+            insets: {left: 0, right: rightInset},
+        });
+        await page.getByRole('button', {name: 'Show toast', exact: true}).click();
+
+        const toast = page.locator('tui-toast [tuiToast]');
+        const safeAreaCenterX = (viewport.width - rightInset) / 2;
+
+        await expect
+            .poll(async () =>
+                toast.evaluate((element) => {
+                    const {left, right} = element.getBoundingClientRect();
+
+                    return (left + right) / 2;
+                }),
+            )
+            .toBeCloseTo(safeAreaCenterX, 1);
+
+        await new TuiDocumentationPagePO(page).prepareBeforeScreenshot();
+        await expect(page).toHaveScreenshot('toast-asymmetric-safe-area.png');
+    });
+
+    test('should keep a wide interactive toast inside the safe area', async ({
+        browserName,
+        page,
+    }) => {
+        test.skip(browserName !== 'chromium', 'Safe area emulation requires Chromium');
+
+        const viewport = {width: 500, height: 250};
+        const rightInset = 84;
+
+        await page.setViewportSize(viewport);
+        await tuiGoto(page, DemoRoute.Toast);
+
+        const cdp = await page.context().newCDPSession(page);
+
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+            insets: {left: 0, right: rightInset},
+        });
+
+        const docPage = new TuiDocumentationPagePO(page);
+        const example = docPage.getExample('#service');
+
+        await example.getByRole('button', {name: 'Template', exact: true}).click();
+
+        const toast = page.locator('tui-toast').getByRole('link');
+
+        await toast.evaluate((element) => {
+            element.textContent =
+                'Browse the source code, examples, and contribution guidelines for the Taiga UI component library on GitHub';
+        });
+
+        await expect
+            .poll(async () =>
+                toast.evaluate((element) => element.getBoundingClientRect().right),
+            )
+            .toBeLessThanOrEqual(viewport.width - rightInset);
+        await expect
+            .poll(async () =>
+                toast.evaluate((element) => element.getBoundingClientRect().left),
+            )
+            .toBeGreaterThanOrEqual(0);
+
+        await docPage.hideContent();
+        await expect(page).toHaveScreenshot('wide-interactive-toast-safe-area.png');
+    });
+
     for (const [block, edge] of [
         ['start', 'top'],
         ['end', 'bottom'],
