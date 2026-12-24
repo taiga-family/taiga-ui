@@ -58,8 +58,16 @@
     &::before {
         position: absolute;
         inset-inline-start: -1rem;
-        inset-block-start: calc((var(--t-offset) + var(--tui-lh)) * (1 - 0.15 * var(--t-zoom)));
+        inset-block-start: ~'min(50% + 0.5em, max(var(--t-top), var(--t-space) * 100))';
         transform: translateY(-100%);
+        // In line-height, 1lh resolves against the parent notification.
+        line-height: var(--tui-lh);
+
+        --t-correction: 0.15;
+        --t-top: calc((var(--t-height) + 1em) / 2 * (1 - var(--t-correction) * var(--t-zoom)));
+        // Bound the 1.4em fallback before applying the text scale, since em tracks the icon.
+        --t-line: ~'calc(clamp(1.375rem, var(--tui-lh), 1.5rem) + 1.5 * var(--tui-font-offset))';
+        --t-space: calc(var(--t-height) + 1.5 * var(--t-line) - 100% - 25% * var(--t-zoom));
     }
 
     &::after {
@@ -86,8 +94,9 @@
 
         &::before {
             inset-inline-start: calc(-1rem * (1 - 0.2 * var(--t-zoom)));
-            inset-block-start: calc((var(--t-offset) + var(--tui-lh)) * (1 - 0.1 * var(--t-zoom)));
             font-size: 1rem;
+
+            --t-correction: 0.1;
         }
 
         &::after {
