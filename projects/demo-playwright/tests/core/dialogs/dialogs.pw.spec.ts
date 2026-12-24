@@ -80,6 +80,42 @@ test.describe('Dialog', () => {
         await expect.soft(page).toHaveScreenshot('06-dialog-2.png');
     });
 
+    test('Fullscreen footer follows content with asymmetric safe area', async ({
+        page,
+        browserName,
+    }) => {
+        test.skip(browserName !== 'chromium', 'Safe area is emulated through CDP');
+
+        const cdp = await page.context().newCDPSession(page);
+        const header = page.locator('tui-dialog [tuiHeader]');
+        const footer = page.locator('tui-dialog footer');
+
+        await page.setViewportSize({width: 1024, height: 768});
+        await tuiGoto(page, DemoRoute.Dialog);
+        await new TuiDocumentationPagePO(page)
+            .getExample('#fullscreen')
+            .getByRole('button', {name: 'Show fullscreen'})
+            .click();
+
+        for (const insets of [{left: 84}, {right: 84}]) {
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets});
+            await expect
+                .poll(async () => getSafeAreaGaps(footer, insets), {
+                    message: JSON.stringify(insets),
+                })
+                .toEqual(await getSafeAreaGaps(header, insets));
+            await expect
+                .poll(async () =>
+                    footer.evaluate((element) => {
+                        const {left, right} = element.getBoundingClientRect();
+
+                        return left >= 0 && right <= innerWidth;
+                    }),
+                )
+                .toBe(true);
+        }
+    });
+
     test.describe('Mobile', () => {
         test.use(TUI_PLAYWRIGHT_MOBILE);
 
@@ -163,13 +199,11 @@ test.describe('Dialog', () => {
             ]) {
                 await expect
                     .poll(async () =>
-                        element.evaluate((node) => {
-                            const {left, right} = node.getBoundingClientRect();
-
-                            return (left + right) / 2;
-                        }),
+                        getSafeAreaGaps(element, insets).then(
+                            ([start = 0, end = 0]) => start - end,
+                        ),
                     )
-                    .toBeCloseTo((viewport.width - insets.right) / 2, 1);
+                    .toBe(0);
             }
         });
 

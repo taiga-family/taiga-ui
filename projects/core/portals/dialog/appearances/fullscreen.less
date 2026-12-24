@@ -1,9 +1,10 @@
 @import '@taiga-ui/styles/utils';
 
 &[data-appearance~='fullscreen'][data-size] {
-    @center: ~'calc(50vw + (env(safe-area-inset-left) - env(safe-area-inset-right)) / 2 - var(--tui-width) / 2)';
-    @left: ~'max(@{center}, calc(var(--tui-padding-inline) + env(safe-area-inset-left)))';
-    @right: ~'max(calc(100vw - @{center} - var(--tui-width)), calc(var(--tui-padding-inline) + env(safe-area-inset-right)))';
+    @center-left: ~'max(0px, 50vw + (env(safe-area-inset-left) - env(safe-area-inset-right) - var(--tui-width)) / 2)';
+    @center-right: ~'max(0px, 50vw + (env(safe-area-inset-right) - env(safe-area-inset-left) - var(--tui-width)) / 2)';
+    @left: ~'max(@{center-left}, calc(var(--tui-padding-inline) + env(safe-area-inset-left)))';
+    @right: ~'max(@{center-right}, calc(var(--tui-padding-inline) + env(safe-area-inset-right)))';
 
     display: flex;
     flex-direction: column;
@@ -69,7 +70,7 @@
         order: -1;
         border-inline-end: calc(50vw - var(--tui-width) / 2) solid transparent;
         border-inline-start: calc(50vw - var(--tui-width) / 2) solid transparent;
-        margin: 0 calc(var(--tui-width) / 2 - 50vw) 2rem;
+        margin: 0 ~'calc(-1 * @{center-right})' 2rem ~'calc(-1 * @{center-left})';
 
         &[data-size='l'] {
             border-width: max(calc(50vw - var(--tui-width) / 2), var(--tui-padding-inline));
@@ -88,8 +89,8 @@
     > ng-component > footer {
         display: flex;
         gap: 0.5rem 0.75rem;
-        padding: 2rem calc(50vw - var(--tui-width) / 2);
-        margin: 0 calc(var(--tui-width) / 2 - 50vw) calc(-2rem - env(safe-area-inset-top));
+        padding: 2rem @center-right 2rem @center-left;
+        margin: 0 ~'calc(-1 * @{center-right})' calc(-2rem - env(safe-area-inset-top)) ~'calc(-1 * @{center-left})';
 
         &::before {
             inset-inline-start: 0;
@@ -98,6 +99,16 @@
     }
 
     tui-root:not(._mobile) & {
+        > tui-app-bar,
+        > ng-component > tui-app-bar {
+            border-width: 0 @center-right 0 @center-left;
+
+            &[data-size='l'] {
+                border-width: 0 ~'max(@{center-right}, var(--tui-padding-inline))' 0
+                    ~'max(@{center-left}, var(--tui-padding-inline))';
+            }
+        }
+
         > footer,
         > ng-component > footer {
             flex-direction: row;
