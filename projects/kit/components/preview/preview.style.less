@@ -11,11 +11,14 @@
 }
 
 .t-header {
+    @left: ~'max(1rem, env(safe-area-inset-left))';
+    @right: ~'max(1rem, env(safe-area-inset-right))';
+
     position: fixed;
     display: flex;
     inset-block-start: ~'max(1rem, env(safe-area-inset-top))';
     inline-size: 100%;
-    padding: 0 1rem;
+    padding: 0 @right 0 @left;
     box-sizing: border-box;
 }
 
