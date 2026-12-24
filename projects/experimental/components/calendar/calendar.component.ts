@@ -15,13 +15,12 @@ import {
 import {FormsModule} from '@angular/forms';
 import {WaIntersectionObservee} from '@ng-web-apis/intersection-observer';
 import {WA_IS_MOBILE} from '@ng-web-apis/platform';
-import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {TuiDay, TuiDayRange, TuiMonth} from '@taiga-ui/cdk/date-time';
 import {TuiFilterPipe} from '@taiga-ui/cdk/pipes/filter';
 import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
 import {type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiProvide} from '@taiga-ui/cdk/utils/di';
-import {tuiIsHTMLElement} from '@taiga-ui/cdk/utils/dom';
+import {tuiIsHTMLElement, tuiIsRtl} from '@taiga-ui/cdk/utils/dom';
 import {tuiClamp} from '@taiga-ui/cdk/utils/math';
 import {TuiButton, tuiButtonOptionsProvider} from '@taiga-ui/core/components/button';
 import {AbstractTuiCalendar} from '@taiga-ui/core/components/calendar';
@@ -90,7 +89,7 @@ export class TuiCalendarComponent<
 
     protected readonly multi = computed(() => this.view() === 'day' && this.months() > 1);
     protected readonly size = computed(() => Math.max(...Object.values(this.visible())));
-    protected readonly rtl = TUI_RTL_SELECTOR;
+    protected readonly isRtl = tuiIsRtl;
     protected readonly carousel = viewChild(TuiCarouselComponent);
 
     protected readonly years = computed((value = this.value()) =>
@@ -159,7 +158,7 @@ export class TuiCalendarComponent<
             this.carousel()?.[step > 0 ? 'next' : 'prev']();
         } else if (this.scroll()) {
             const el: HTMLElement = this.scroll()?.nativeElement;
-            const sign = el.matches(this.rtl) ? -1 : 1;
+            const sign = tuiIsRtl(el) ? -1 : 1;
             const left = el.offsetWidth / this.months();
 
             el.scrollTo({left: el.scrollLeft + left * sign * step, behavior: 'smooth'});

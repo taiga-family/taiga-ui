@@ -1,8 +1,7 @@
 import {coerceArray} from '@angular/cdk/coercion';
 import {Directive, inject, input} from '@angular/core';
 import {outputFromObservable} from '@angular/core/rxjs-interop';
-import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
-import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
+import {tuiInjectElement, tuiIsRtl} from '@taiga-ui/cdk/utils/dom';
 import {
     tuiAsPositionAccessor,
     tuiInjectAccessor,
@@ -87,7 +86,7 @@ export class TuiHintPosition extends TuiPositionAccessor {
         const rect = this.accessor.getClientRect();
         const leftCenter = rect.left + rect.width / 2;
         const topCenter = rect.top + rect.height / 2;
-        const rtl = this.el.matches(TUI_RTL_SELECTOR);
+        const rtl = tuiIsRtl(this.el);
         const {arrow} = this.offsets;
         const narrow = rect.width < arrow * 2 || this.centered();
         const short = rect.height < arrow * 2 || this.centered();

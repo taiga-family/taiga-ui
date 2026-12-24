@@ -10,6 +10,26 @@ describe('Tabs', () => {
             await tuiGoto(page, DemoRoute.Tabs);
         });
 
+        test('vertical indicators grow from the border in RTL', async ({page}) => {
+            const example = new TuiDocumentationPagePO(page).getExample('#vertical');
+
+            await example.evaluate((element) => element.setAttribute('dir', 'rtl'));
+
+            for (const side of ['start', 'end']) {
+                const tab = example
+                    .locator(`tui-tabs[data-vertical="${side}"] [tuiTab]`)
+                    .first();
+
+                const [origin, width] = await tab.evaluate((element) => {
+                    const {transformOrigin, width} = getComputedStyle(element, '::after');
+
+                    return [transformOrigin.split(' ').at(0), width];
+                });
+
+                expect(origin).toBe(side === 'start' ? '0px' : width);
+            }
+        });
+
         describe('closing', () => {
             let example!: Locator;
             let tabsPO!: TuiTabsEO;
@@ -191,7 +211,10 @@ describe('Tabs', () => {
                 )
                 .toBe(true);
 
-            await tabs.evaluate((element) => element.setAttribute('dir', 'rtl'));
+            await tabs.evaluate((element) => {
+                element.setAttribute('dir', 'rtl');
+                element.style.borderInline = '4px solid';
+            });
             await expect(tabs).toHaveCSS('direction', 'rtl');
 
             // `dispatchEvent` avoids Playwright scrolling the off-screen tab into view itself,
@@ -222,6 +245,13 @@ describe('Tabs', () => {
             await expect
                 .poll(async () => tabs.evaluate((element) => element.scrollLeft))
                 .toBeLessThan(0);
+
+            await tabs.locator('[tuiTab]').first().dispatchEvent('click');
+            await expect
+                .poll(async () =>
+                    tabs.evaluate((element) => Math.abs(element.scrollLeft)),
+                )
+                .toBeLessThan(1);
         });
     });
 });

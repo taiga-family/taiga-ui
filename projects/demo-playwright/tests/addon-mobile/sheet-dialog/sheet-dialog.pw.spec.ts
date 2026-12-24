@@ -41,6 +41,23 @@ test.describe('SheetDialog', () => {
         await expect(sheet).toBeHidden();
     });
 
+    test('mobile search keeps the icon and padding at inline start in RTL', async ({
+        page,
+    }) => {
+        await tuiGoto(page, DemoRoute.SheetDialog);
+        await page
+            .locator('#app-bar')
+            .getByRole('button', {name: 'Show', exact: true})
+            .click();
+
+        const search = page.getByPlaceholder('Search contacts');
+
+        await search.evaluate((element) => element.setAttribute('dir', 'rtl'));
+        await expect.soft(search).toHaveScreenshot('mobile-search-rtl.png');
+        await expect(search).toHaveCSS('padding-inline-start', '30px');
+        await expect(search).toHaveCSS('background-position-x', /100%|right/);
+    });
+
     test('Close sheet by route navigation', async ({page}) => {
         await tuiGoto(page, DemoRoute.SheetDialog);
         await page.locator('tui-segmented a:has-text("API")').click();

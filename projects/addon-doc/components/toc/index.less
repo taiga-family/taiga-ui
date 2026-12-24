@@ -4,15 +4,10 @@
     position: sticky;
     display: block;
     inset-block-start: 6rem;
-    float: right;
+    float: var(--tui-inline-end);
     inline-size: 14rem;
     margin-inline-start: 5rem;
     font: var(--tui-typography-body-s);
-
-    // Safari 15+
-    @supports (float: inline-end) {
-        float: inline-end;
-    }
 
     &:empty {
         display: none;

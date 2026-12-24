@@ -2,10 +2,13 @@ import {Directive, inject, input} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {WA_IS_MOBILE} from '@ng-web-apis/platform';
 import {tuiAsControl, TuiControl} from '@taiga-ui/cdk/classes';
-import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {TuiActiveZone} from '@taiga-ui/cdk/directives/active-zone';
 import {tuiFallbackValueProvider} from '@taiga-ui/cdk/tokens';
-import {tuiGetClipboardDataText, tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
+import {
+    tuiGetClipboardDataText,
+    tuiInjectElement,
+    tuiIsRtl,
+} from '@taiga-ui/cdk/utils/dom';
 import {TuiWithInput} from '@taiga-ui/core/components/input';
 import {
     tuiAsTextfieldAccessor,
@@ -133,7 +136,7 @@ export class TuiInputChipDirective<T>
     }
 
     protected scrollTo(): void {
-        const sign = this.textfield.el.matches(TUI_RTL_SELECTOR) ? -1 : 1;
+        const sign = tuiIsRtl(this.textfield.el) ? -1 : 1;
 
         // Allow change detection to run and add new tag to DOM
         setTimeout(() => {
