@@ -1,6 +1,6 @@
 [tuiSubheader][compact]:where(*&) {
     z-index: 1;
-    inset-block-start: 3rem;
+    inset-block-start: ~'calc(3rem + env(safe-area-inset-top))';
     block-size: var(--tui-height-m);
     padding-block-start: 0.25rem;
     border-image: conic-gradient(var(--tui-background-base) 0 0) fill 0/0/0 100vw;

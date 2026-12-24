@@ -1,6 +1,9 @@
 @import '@taiga-ui/styles/utils';
 
 main[tuiNavigationMain]:where(*&) {
+    @start: ~'calc((1 + var(--tui-inline)) / 2 * env(safe-area-inset-left) + (1 - var(--tui-inline)) / 2 * env(safe-area-inset-right))';
+    @end: ~'calc((1 - var(--tui-inline)) / 2 * env(safe-area-inset-left) + (1 + var(--tui-inline)) / 2 * env(safe-area-inset-right))';
+
     .transition(max-width);
 
     position: relative;
@@ -12,6 +15,8 @@ main[tuiNavigationMain]:where(*&) {
     flex: 1;
     border: 1.5rem solid transparent;
     border-block-start: 0;
+    border-block-end-width: ~'calc(1.5rem + env(safe-area-inset-bottom))';
+    border-inline-width: calc(1.5rem + @start) calc(1.5rem + @end);
     isolation: isolate;
     box-sizing: border-box;
 

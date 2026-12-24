@@ -1,17 +1,20 @@
 @import '@taiga-ui/styles/utils';
 
 aside[tuiNavigationAside]:where(*&) {
+    @start: ~'calc((1 + var(--tui-inline)) / 2 * env(safe-area-inset-left) + (1 - var(--tui-inline)) / 2 * env(safe-area-inset-right))';
+
     .transition(width);
 
     position: sticky;
     z-index: 1;
     display: flex;
-    inset-block-start: 3rem;
+    inset-block-start: ~'calc(3rem + env(safe-area-inset-top))';
     inset-inline-start: 0;
-    inline-size: 3rem;
+    inline-size: calc(3rem + @start);
     min-block-size: 0;
     flex-direction: column;
-    padding: 0.5rem 0.5rem 0.25rem;
+    padding-block: 0.5rem ~'calc(0.25rem + env(safe-area-inset-bottom))';
+    padding-inline: calc(0.5rem + @start) 0.5rem;
     box-sizing: border-box;
     background: var(--tui-theme-color, #000);
     color: var(--tui-text-primary);
@@ -32,10 +35,10 @@ aside[tuiNavigationAside]:where(*&) {
     }
 
     &._expanded {
-        inline-size: 14.375rem;
+        inline-size: calc(14.375rem + @start);
 
         + main[tuiNavigationMain] {
-            max-inline-size: calc(100% - 14.375rem);
+            max-inline-size: calc(100% - 14.375rem - @start);
         }
     }
 
@@ -86,7 +89,8 @@ aside[tuiNavigationAside]:where(*&) {
     }
 
     + main[tuiNavigationMain] {
-        max-inline-size: calc(100% - 3rem);
+        max-inline-size: calc(100% - 3rem - @start);
+        border-inline-start-width: 1.5rem;
     }
 }
 

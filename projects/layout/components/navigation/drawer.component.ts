@@ -2,8 +2,10 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    DestroyRef,
     effect,
     inject,
+    signal,
     TemplateRef,
     viewChild,
 } from '@angular/core';
@@ -36,21 +38,35 @@ import {PolymorpheusOutlet} from '@taiga-ui/polymorpheus';
     hostDirectives: [TuiActiveZone, TuiAnimated],
     host: {
         tuiTheme: 'dark',
-        '[style.inset-block-start.px]': 'top',
+        '[style.inset-block-start.px]': 'top()',
     },
 })
 class TuiDrawerComponent {
     protected readonly directive = inject(TuiDropdownDirective);
+    protected readonly top = signal(this.getTop());
 
-    protected readonly top =
-        tuiIsHTMLElement(this.directive.el.offsetParent) &&
-        tuiIsHTMLElement(this.directive.el.offsetParent.offsetParent)
-            ? this.directive.el.offsetParent.getBoundingClientRect().bottom -
-              Math.max(
-                  this.directive.el.offsetParent.offsetParent.getBoundingClientRect().top,
-                  0,
-              )
+    constructor() {
+        const header = this.directive.el.offsetParent;
+
+        if (!tuiIsHTMLElement(header)) {
+            return;
+        }
+
+        // the safe area changes only the border box of the header
+        const observer = new ResizeObserver(() => this.top.set(this.getTop()));
+
+        observer.observe(header, {box: 'border-box'});
+        inject(DestroyRef).onDestroy(() => observer.disconnect());
+    }
+
+    private getTop(): number {
+        const header = this.directive.el.offsetParent;
+
+        return tuiIsHTMLElement(header) && tuiIsHTMLElement(header.offsetParent)
+            ? header.getBoundingClientRect().bottom -
+                  Math.max(header.offsetParent.getBoundingClientRect().top, 0)
             : 0;
+    }
 }
 
 @Component({
