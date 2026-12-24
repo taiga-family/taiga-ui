@@ -249,6 +249,39 @@ test.describe('Dialog', () => {
         });
     });
 
+    test('Declarative dialog restores focus via button', async ({page}) => {
+        await tuiGoto(page, DemoRoute.Dialog);
+
+        const trigger = new TuiDocumentationPagePO(page)
+            .getExample('#fullscreen')
+            .getByRole('button', {name: 'Show fullscreen'});
+
+        const modal = page.locator('tui-modal');
+
+        await trigger.click();
+        await expect(modal).toBeVisible();
+        await modal.getByRole('button', {name: 'Got it'}).click();
+        await expect(modal).not.toBeAttached();
+        await expect(trigger).toBeFocused();
+    });
+
+    test('Declarative dialog restores focus via Escape', async ({page}) => {
+        await tuiGoto(page, DemoRoute.Dialog);
+
+        const trigger = new TuiDocumentationPagePO(page)
+            .getExample('#fullscreen')
+            .getByRole('button', {name: 'Show fullscreen'});
+
+        const modal = page.locator('tui-modal');
+
+        await trigger.click();
+        await expect(modal).toBeVisible();
+        await modal.getByRole('button', {name: 'Got it'}).focus();
+        await page.keyboard.press('Escape');
+        await expect(modal).not.toBeAttached();
+        await expect(trigger).toBeFocused();
+    });
+
     test('Inert', async ({page}) => {
         await tuiGoto(page, DemoRoute.Dialog);
 
