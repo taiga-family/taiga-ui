@@ -1,6 +1,6 @@
 import {DemoRoute} from '@demo/routes';
 import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
-import {devices, expect, test} from '@playwright/test';
+import {devices, expect, type Locator, type Page, test} from '@playwright/test';
 
 test.describe('MobileCalendar', () => {
     test.use({viewport: {width: 400, height: 812}});
@@ -77,6 +77,111 @@ test.describe('MobileCalendar', () => {
         });
     });
 
+    test.describe('with side safe area', () => {
+        test.use({
+            userAgent: devices['iPhone 15'].userAgent,
+            viewport: {width: 678, height: 466},
+        });
+
+        test.beforeEach(async ({page, browserName}) => {
+            test.skip(browserName !== 'chromium', 'Safe area is emulated through CDP');
+
+            const cdp = await page.context().newCDPSession(page);
+
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: {left: 84}});
+            await tuiGoto(page, DemoRoute.MobileCalendar);
+        });
+
+        test('keeps content out of the safe area', async ({page}) => {
+            const cdp = await page.context().newCDPSession(page);
+            const calendar = await openFullscreen(page);
+
+            const content = [
+                calendar.locator('.t-header'),
+                calendar.locator('.t-week'),
+                calendar.locator('.t-calendar').first(),
+            ];
+
+            for (const {viewport, insets} of [
+                {viewport: {width: 678, height: 466}, insets: {left: 84}},
+                {viewport: {width: 466, height: 678}, insets: {right: 84}},
+            ]) {
+                await page.setViewportSize(viewport);
+                await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets});
+                await expect
+                    .poll(
+                        async () =>
+                            Promise.all(
+                                content.map(async (element) =>
+                                    getSafeAreaOverlap(element, insets),
+                                ),
+                            ),
+                        {message: JSON.stringify(insets)},
+                    )
+                    .toEqual([0, 0, 0]);
+            }
+        });
+
+        test('fits days between the safe areas with a large font', async ({page}) => {
+            const cdp = await page.context().newCDPSession(page);
+            const insets = {right: 84};
+
+            await page.setViewportSize({width: 466, height: 678});
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets});
+            await page.addStyleTag({content: 'html { font-size: 20px }'});
+
+            const calendar = await openFullscreen(page);
+            const week = calendar.locator('.t-week');
+            const days = calendar.locator('.t-calendar').first();
+
+            await expect.poll(async () => getSafeAreaOverlap(days, insets)).toBe(0);
+            await expect
+                .poll(async () => getHorizontalBounds(days))
+                .toEqual(await getHorizontalBounds(week));
+        });
+
+        test('keeps days under the selected year when they fit', async ({page}) => {
+            const calendar = await openFullscreen(page);
+            const year = calendar.locator('.t-year[data-state="active"]');
+            const days = calendar.locator('.t-calendar').first();
+
+            await expect
+                .poll(async () => {
+                    const [yearCenter = 0, daysCenter = 0] = await Promise.all(
+                        [year, days].map(async (element) =>
+                            getHorizontalBounds(element).then(
+                                ([left, right]) => (left + right) / 2,
+                            ),
+                        ),
+                    );
+
+                    return Math.abs(yearCenter - daysCenter);
+                })
+                .toBeLessThan(1);
+        });
+
+        test('leaves calendar embedded in the page as is', async ({page}) => {
+            const cdp = await page.context().newCDPSession(page);
+            const calendar = new TuiDocumentationPagePO(page)
+                .getExample('#range')
+                .locator('tui-mobile-calendar._initialized');
+
+            const content = [
+                calendar.locator('.t-label'),
+                calendar.locator('.t-week'),
+                calendar.locator('.t-calendar').first(),
+            ];
+
+            const getBounds = async (): Promise<Array<[number, number]>> =>
+                Promise.all(content.map(getHorizontalBounds));
+
+            const withSafeArea = await getBounds();
+
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: {}});
+            await expect.poll(getBounds).toEqual(withSafeArea);
+        });
+    });
+
     test('keeps months in sync with their scroll offset in zoneless mode', async ({
         page,
     }) => {
@@ -148,3 +253,37 @@ test.describe('MobileCalendar', () => {
         expect(emptyFrames).toBe(0);
     });
 });
+
+async function openFullscreen(page: Page): Promise<Locator> {
+    await new TuiDocumentationPagePO(page)
+        .getExample('#custom-dropdown')
+        .getByRole('button', {name: 'Choose a date'})
+        .click();
+
+    return page.locator('tui-mobile-calendar-dropdown tui-mobile-calendar._initialized');
+}
+
+async function getHorizontalBounds(element: Locator): Promise<[number, number]> {
+    return element.evaluate((node): [number, number] => {
+        const {left, right} = node.getBoundingClientRect();
+
+        return [left, right];
+    });
+}
+
+async function getSafeAreaOverlap(
+    element: Locator,
+    {left = 0, right = 0}: {left?: number; right?: number},
+): Promise<number> {
+    return element.evaluate(
+        (node, safeArea) => {
+            const rect = node.getBoundingClientRect();
+
+            return Math.round(
+                Math.max(0, safeArea.left - rect.left) +
+                    Math.max(0, rect.right - innerWidth + safeArea.right),
+            );
+        },
+        {left, right},
+    );
+}
