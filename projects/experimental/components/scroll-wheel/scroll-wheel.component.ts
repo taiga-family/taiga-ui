@@ -21,15 +21,16 @@ import {TuiScrollWheelItem} from './scroll-wheel-item.component';
 
 const OFFSET = 5_000_000;
 
-/**
- * @deprecated: work in progress, do not use!
- */
 @Component({
     selector: 'tui-scroll-wheel',
-    template: '<ng-container #vcr /><ng-content />',
+    template: '<ng-content /><ng-container #vcr />',
     styleUrl: './scroll-wheel.style.less',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    hostDirectives: [TuiScrollRef, WaIntersectionObserverDirective, WaIntersectionRoot],
+    hostDirectives: [
+        TuiScrollRef,
+        WaIntersectionRoot,
+        {directive: WaIntersectionObserverDirective, inputs: ['waIntersectionThreshold']},
+    ],
     host: {
         waIntersectionThreshold: '0.1',
         '(scrollend)': 'sync()',
@@ -57,6 +58,10 @@ export class TuiScrollWheel implements AfterViewInit {
     }
 
     public onIntersection(isIntersecting: boolean, index: number): void {
+        if (!this.el.clientHeight) {
+            return;
+        }
+
         this.visible[isIntersecting ? 'add' : 'delete'](index);
 
         const current = [...this.visible].sort((a, b) => a - b)[0] ?? this.index();
@@ -71,7 +76,7 @@ export class TuiScrollWheel implements AfterViewInit {
 
     public update(offset: number): void {
         this.offset = this.offset + offset;
-        this.el.style.setProperty('--t-offset', `${this.offset}px`);
+        this.el.style.setProperty('--t-offset', `${this.offset || 0}px`);
     }
 
     protected sync(): void {

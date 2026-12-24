@@ -1,6 +1,7 @@
 import {inject, Injectable, type Type} from '@angular/core';
 import {TUI_LEAVE} from '@taiga-ui/cdk/directives/animated';
 import {TuiPortal, type TuiPortalContext} from '@taiga-ui/cdk/portals';
+import {tuiPx} from '@taiga-ui/cdk/utils/miscellaneous';
 import {TuiPopupService} from '@taiga-ui/core/portals/popup';
 import {PolymorpheusComponent} from '@taiga-ui/polymorpheus';
 import {concatWith, Subject, tap} from 'rxjs';
@@ -37,6 +38,12 @@ export abstract class TuiModalService<T, K = void> extends TuiPortal<T, K> {
         ref.changeDetectorRef.detectChanges();
 
         return () => {
+            const scrollTop = el.firstElementChild?.scrollTop ?? 0;
+
+            if (scrollTop > 0) {
+                el.style.setProperty('--t-scrolled', tuiPx(scrollTop));
+            }
+
             if (!el.hasAttribute('inert')) {
                 release();
             }

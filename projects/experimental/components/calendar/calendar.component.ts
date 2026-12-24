@@ -1,18 +1,28 @@
 import {coerceArray} from '@angular/cdk/coercion';
 import {
+    afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
     computed,
+    ElementRef,
+    inject,
     input,
+    linkedSignal,
     model,
     signal,
     viewChild,
 } from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {type TuiDay, TuiDayRange, TuiMonth} from '@taiga-ui/cdk/date-time';
+import {WaIntersectionObservee} from '@ng-web-apis/intersection-observer';
+import {WA_IS_MOBILE} from '@ng-web-apis/platform';
+import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
+import {TuiDay, TuiDayRange, TuiMonth} from '@taiga-ui/cdk/date-time';
+import {TuiFilterPipe} from '@taiga-ui/cdk/pipes/filter';
 import {TuiMapperPipe} from '@taiga-ui/cdk/pipes/mapper';
-import {type TuiBooleanHandler, type TuiContext} from '@taiga-ui/cdk/types';
+import {type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiProvide} from '@taiga-ui/cdk/utils/di';
+import {tuiIsHTMLElement} from '@taiga-ui/cdk/utils/dom';
+import {tuiClamp} from '@taiga-ui/cdk/utils/math';
 import {TuiButton, tuiButtonOptionsProvider} from '@taiga-ui/core/components/button';
 import {AbstractTuiCalendar} from '@taiga-ui/core/components/calendar';
 import {TuiCarousel, TuiCarouselComponent} from '@taiga-ui/core/components/carousel';
@@ -22,6 +32,7 @@ import {tuiAsAuxiliary} from '@taiga-ui/core/tokens';
 import {TuiDataGrid} from '@taiga-ui/experimental/components/data-grid';
 import {TuiMonthComponent} from '@taiga-ui/experimental/components/month';
 import {TuiChevron} from '@taiga-ui/kit/directives/chevron';
+import {TuiPresent} from '@taiga-ui/kit/directives/present';
 import {TuiElasticContainer} from '@taiga-ui/layout/components/elastic-container';
 import {TuiSlides} from '@taiga-ui/layout/components/slides';
 import {type PolymorpheusContent} from '@taiga-ui/polymorpheus';
@@ -42,11 +53,13 @@ import {TuiDatePicker} from './date-picker';
         TuiChevron,
         TuiDataGrid,
         TuiElasticContainer,
+        TuiFilterPipe,
         TuiLink,
         TuiMapperPipe,
-        // eslint-disable-next-line @taiga-ui/experience-next/short-tui-imports
         TuiMonthComponent,
+        TuiPresent,
         TuiSlides,
+        WaIntersectionObservee,
     ],
     templateUrl: './calendar.component.html',
     styleUrl: './calendar.component.less',
@@ -54,17 +67,31 @@ import {TuiDatePicker} from './date-picker';
     providers: [
         tuiAsAuxiliary(TuiCalendarComponent),
         tuiProvide(AbstractTuiCalendar, TuiCalendarComponent),
-        tuiButtonOptionsProvider({size: 'xs', appearance: 'flat'}),
         tuiTextfieldOptionsProvider({size: signal('m'), cleaner: signal(false)}),
+        tuiButtonOptionsProvider(() => ({
+            size: inject(WA_IS_MOBILE) ? 'm' : 'xs',
+            appearance: 'flat',
+        })),
     ],
+    host: {'[style.--t-months]': 'multi() ? months() : 1'},
 })
 export class TuiCalendarComponent<
     T extends 'multi' | 'range' | 'single',
 > extends TuiDatePicker<T> {
-    protected readonly carousel = viewChild(TuiCarouselComponent);
-    protected readonly content = computed<PolymorpheusContent<TuiContext<TuiMonth>>>(
-        () => (c) => this.i18n()[c.$implicit.month],
+    private slot = -1;
+    private readonly scroll = viewChild(TuiCarouselComponent, {read: ElementRef});
+    private readonly visible = signal<Record<number, number>>({});
+    private readonly offset = linkedSignal(
+        (
+            last = TuiMonth.lengthBetween(this.min(), this.max()),
+            months = this.months(),
+        ) => (this.month().monthSame(this.max()) ? (last % months) - months + 1 : 0),
     );
+
+    protected readonly multi = computed(() => this.view() === 'day' && this.months() > 1);
+    protected readonly size = computed(() => Math.max(...Object.values(this.visible())));
+    protected readonly rtl = TUI_RTL_SELECTOR;
+    protected readonly carousel = viewChild(TuiCarouselComponent);
 
     protected readonly years = computed((value = this.value()) =>
         value instanceof TuiDayRange
@@ -75,71 +102,86 @@ export class TuiCalendarComponent<
             : Array.from(new Set(coerceArray<TuiDay>(value ?? []).map(({year}) => year))),
     );
 
-    protected readonly year = computed(() =>
-        Array.from({length: 12}, (_, index) => new TuiMonth(this.month().year, index)),
-    );
+    protected readonly headers = linkedSignal(() => {
+        const [first] = Object.keys(this.visible());
+        const start = Number(first ?? this.getStart(this.getIndex(this.month())));
 
-    protected readonly months = computed((value = this.value()) =>
-        this.year().filter((month) =>
-            value instanceof TuiDayRange
-                ? value.monthInRange(month)
-                : coerceArray<TuiDay>(value ?? []).some((day) => day.monthSame(month)),
-        ),
-    );
+        return this.multi() ? this.getMonths(start, this.months()) : [this.month()];
+    });
 
-    protected readonly button = computed(() =>
-        this.view() === 'day'
-            ? `${this.i18n()[this.month().month]} ${this.month().formattedYear}`
-            : this.month().formattedYear,
-    );
-
-    protected readonly yearMin = computed(() =>
-        Math.ceil((this.min().year - this.month().year - 5) / 12),
-    );
-
-    protected readonly yearMax = computed(() =>
-        Math.floor((this.max().year - this.month().year + 6) / 12),
-    );
-
-    protected readonly disabledMonth = computed<TuiBooleanHandler<TuiMonth>>(
-        () => (month) => month.monthBefore(this.min()) || month.monthAfter(this.max()),
+    protected readonly title = computed(
+        (first = (this.carousel()?.index() ?? this.getDecade(this.month())) * 10) =>
+            this.view() === 'year' ? `${first}-${first + 9}` : this.month().formattedYear,
     );
 
     protected readonly disabledYear = computed(
         () => (year: number) => year < this.min().year || year > this.max().year,
     );
 
-    protected readonly start = computed((carousel = this.carousel()) =>
-        this.view() === 'month'
-            ? this.month().year === this.min().year
-            : carousel?.index() === carousel?.min(),
-    );
+    protected readonly start = computed(() => this.atLimit('min'));
+    protected readonly end = computed(() => this.atLimit('max'));
+    protected readonly index = computed(() => getMonthIndex(this.month()));
+    protected readonly syncScroll = afterRenderEffect(() => {
+        const el = this.scroll()?.nativeElement;
+        const index = this.getIndex(this.month());
 
-    protected readonly end = computed((carousel = this.carousel()) =>
-        this.view() === 'month'
-            ? this.month().year === this.max().year
-            : carousel?.index() === carousel?.max(),
-    );
+        if (tuiIsHTMLElement(el) && this.multi() && el.scrollLeft % el.clientWidth) {
+            el.scrollLeft = index ? Math.sign(el.scrollLeft) * el.clientWidth : 0;
+        }
+    });
 
-    protected readonly index = computed(
-        () => this.month().year * 12 + this.month().month,
-    );
-
+    public readonly months = input<1 | 2 | 3>(1);
     public readonly view = model<'day' | 'month' | 'year'>('day');
-    public readonly contentMonth = input<PolymorpheusContent<TuiContext<TuiMonth>>>();
     public readonly contentYear = input<PolymorpheusContent<TuiContext<number>>>();
     public readonly showAdjacent = input(this.options.showAdjacent);
 
-    protected getItems(initial: number): readonly number[] {
-        return Array.from({length: 12}, (_, index) => initial + index);
+    protected getDecade({year}: TuiMonth): number {
+        return Math.floor(year / 10);
+    }
+
+    protected getYears(decade: number): readonly number[] {
+        return Array.from({length: 12}, (_, index) => decade * 10 + index - 1);
+    }
+
+    protected override updateMonth(day?: TuiDay | null): void {
+        const updated = day ?? new TuiDay(this.month().year, this.month().month, 1);
+        const limited = updated.dayLimit(this.min(), this.max());
+
+        if (this.months() === 1) {
+            super.updateMonth(day);
+        } else if (!this.isVisible(limited)) {
+            this.month.set(new TuiMonth(limited.year, limited.month));
+        }
     }
 
     protected onSpin(step: number): void {
-        this.carousel()?.[step > 0 ? 'next' : 'prev']();
+        if (!this.multi()) {
+            this.carousel()?.[step > 0 ? 'next' : 'prev']();
+        } else if (this.scroll()) {
+            const el: HTMLElement = this.scroll()?.nativeElement;
+            const sign = el.matches(this.rtl) ? -1 : 1;
+            const left = el.offsetWidth / this.months();
 
-        if (this.view() === 'month') {
-            this.month.update((month) => month.append({year: step}));
+            el.scrollTo({left: el.scrollLeft + left * sign * step, behavior: 'smooth'});
         }
+    }
+
+    protected onHeader(month: TuiMonth, slot: number): void {
+        this.slot = this.multi() ? slot : this.slot;
+        this.month.set(month);
+        this.view.set(this.view() === 'day' ? 'month' : 'year');
+    }
+
+    protected onMonth(month: TuiMonth): void {
+        const last = TuiMonth.lengthBetween(this.min(), this.max()) - this.months() + 1;
+        const length = TuiMonth.lengthBetween(this.min(), month) - this.slot;
+        const start = tuiClamp(length, Math.min(0, last), Math.max(0, last));
+        const offset = start - Math.ceil(start / this.months()) * this.months();
+
+        this.month.set(month);
+        this.offset.update((value) => (this.slot < 0 ? value : offset));
+        this.slot = -1;
+        this.view.set('day');
     }
 
     protected onYear(year: number): void {
@@ -147,8 +189,49 @@ export class TuiCalendarComponent<
         this.view.set('month');
     }
 
-    protected onMonth(month: TuiMonth): void {
-        this.month.set(month);
-        this.view.set('day');
+    protected onSlide(index: number): void {
+        this.headers.set([index === this.index() ? this.month() : this.getMonth(index)]);
     }
+
+    protected onIndex(index: number): void {
+        const offset = this.offset();
+
+        this.month.set(this.getMonth(this.getStart(index)));
+        this.offset.set(offset);
+    }
+
+    protected onIntersection(month: TuiMonth, entry?: IntersectionObserverEntry): void {
+        this.visible.update((current) => {
+            const index = getMonthIndex(month);
+            const {[index]: removed, ...rest} = current;
+
+            return entry?.isIntersecting
+                ? {...current, [index]: removed || entry.target.clientHeight}
+                : rest;
+        });
+    }
+
+    protected getStart(index: number): number {
+        return getMonthIndex(this.min()) + this.offset() + index * this.months();
+    }
+
+    protected getIndex(month: TuiMonth): number {
+        const offset = TuiMonth.lengthBetween(this.min(), month) - this.offset();
+
+        return Math.floor(offset / this.months());
+    }
+
+    private isVisible(month: TuiMonth): boolean {
+        return getMonthIndex(month) in this.visible();
+    }
+
+    private atLimit(limit: 'max' | 'min'): boolean {
+        return this.multi()
+            ? this.isVisible(this[limit]())
+            : this.carousel()?.index() === this.carousel()?.[limit]();
+    }
+}
+
+function getMonthIndex({year, month}: TuiMonth): number {
+    return year * 12 + month;
 }

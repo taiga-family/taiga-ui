@@ -1,0 +1,65 @@
+<ng-content />
+@for (group of groups(); track group) {
+    @let items = grouped().get(group) ?? [];
+    @let initial = $first && visible().get(group) !== false;
+    @let placeholder = !isVisible($index) && !initial;
+    <fieldset
+        dir="ltr"
+        tuiDataGrid
+        class="t-group"
+        [attr.data-placeholder]="placeholder ? '\u00a0'.repeat(items.length) : null"
+        (waIntersectionObservee)="onIntersection(group, !!$event[0]?.isIntersecting)"
+    >
+        @if (items.length) {
+            <legend class="t-label">
+                <ng-container *polymorpheusOutlet="group as label">
+                    {{ labels()?.[label] ?? label }}
+                </ng-container>
+            </legend>
+        }
+        @for (item of placeholder ? [] : items; track $index) {
+            @let icon = getIcon(item.unicode);
+            @if (item.skins?.length; as length) {
+                <button
+                    #dropdown="tuiDropdown"
+                    tuiAppearance="flat"
+                    tuiDropdown
+                    tuiDropdownContext
+                    type="button"
+                    class="t-button t-button_dropdown"
+                    [attr.aria-label]="item.label"
+                    [tabIndex]="$first ? 0 : -1"
+                    (click)="emoji.emit(item)"
+                    (keydown.arrowDown)="onKeydown($event, dropdown)"
+                >
+                    @if (icon) {
+                        <tui-icon [icon]="icon" />
+                    } @else {
+                        {{ item.unicode }}
+                    }
+                    <tui-emoji-picker
+                        *tuiDropdown="let close"
+                        [emojis]="item | tuiMapper: toSkins : item.label"
+                        [style.min-inline-size.rem]="length * 2"
+                        (emoji)="emoji.emit($event); close()"
+                    />
+                </button>
+            } @else {
+                <button
+                    tuiAppearance="flat"
+                    type="button"
+                    class="t-button"
+                    [attr.aria-label]="item.label"
+                    [tabIndex]="$first ? 0 : -1"
+                    (click)="emoji.emit(item)"
+                >
+                    @if (icon) {
+                        <tui-icon [icon]="icon" />
+                    } @else {
+                        {{ item.unicode }}
+                    }
+                </button>
+            }
+        }
+    </fieldset>
+}

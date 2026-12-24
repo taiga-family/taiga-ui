@@ -7,6 +7,40 @@ import {TUI_PLAYWRIGHT_MOBILE} from '../../../playwright.options';
 test.describe('SheetDialog', () => {
     test.use(TUI_PLAYWRIGHT_MOBILE);
 
+    test('centers the sheet as far as the safe area allows', async ({
+        browserName,
+        page,
+    }) => {
+        test.skip(browserName !== 'chromium', 'Safe area emulation requires Chromium');
+
+        const viewport = {width: 760, height: 450};
+        const sheet = page.locator('tui-sheet-dialog');
+
+        await page.setViewportSize(viewport);
+        await tuiGoto(page, `${DemoRoute.SheetDialog}/API`);
+        await page.getByRole('button', {name: 'Click', exact: true}).click();
+
+        const cdp = await page.context().newCDPSession(page);
+        const width = await sheet.evaluate(
+            (element) => element.getBoundingClientRect().width,
+        );
+
+        for (const [insets, expected] of [
+            [{right: 44}, {x: (viewport.width - width) / 2, width}],
+            [{right: 84}, {x: viewport.width - width - 84, width}],
+            [
+                {left: 84, right: 44},
+                {x: 84, width: viewport.width - 84 - 44},
+            ],
+        ] as const) {
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets});
+            await expect.poll(async () => sheet.boundingBox()).toMatchObject(expected);
+        }
+
+        await page.mouse.click(10, viewport.height / 2);
+        await expect(sheet).toBeHidden();
+    });
+
     test('Close sheet by route navigation', async ({page}) => {
         await tuiGoto(page, DemoRoute.SheetDialog);
         await page.locator('tui-segmented a:has-text("API")').click();

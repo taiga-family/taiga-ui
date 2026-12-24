@@ -1,4 +1,4 @@
-import {computed, Directive, effect, inject, input} from '@angular/core';
+import {computed, Directive, inject, input} from '@angular/core';
 import {MaskitoDirective} from '@maskito/angular';
 import {maskitoDate} from '@maskito/kit';
 import {tuiAsControl, tuiValueTransformerFrom} from '@taiga-ui/cdk/classes';
@@ -14,7 +14,7 @@ import {tuiArrayToggle, tuiSetSignal} from '@taiga-ui/cdk/utils/miscellaneous';
 import {AbstractTuiCalendar} from '@taiga-ui/core/components/calendar';
 import {
     tuiAsTextfieldAccessor,
-    tuiInjectAuxiliary,
+    tuiSyncAuxiliary,
 } from '@taiga-ui/core/components/textfield';
 import {TuiAppearance} from '@taiga-ui/core/directives/appearance';
 import {tuiIconEnd} from '@taiga-ui/core/directives/icons';
@@ -55,7 +55,6 @@ export class TuiInputDateMultiDirective extends TuiInputChipDirective<TuiDay> {
     protected readonly icon = tuiIconEnd(this.dateMultiOptions.icon);
     protected readonly filler = tuiWithDateFiller();
     protected readonly format = inject(TUI_DATE_FORMAT);
-
     protected readonly stringify = tuiDirectiveBinding(
         TuiItemsHandlersDirective,
         'stringify',
@@ -74,27 +73,17 @@ export class TuiInputDateMultiDirective extends TuiInputChipDirective<TuiDay> {
         ),
     );
 
-    protected readonly calendar = tuiInjectAuxiliary<AbstractTuiCalendar>(
-        (x) => x instanceof AbstractTuiCalendar,
-    );
-
-    protected readonly calendarIn = effect(() => {
-        const calendar = this.calendar();
-
-        if (calendar) {
+    protected readonly calendar = tuiSyncAuxiliary<AbstractTuiCalendar>(
+        AbstractTuiCalendar,
+        (calendar, listen) => {
             this.processCalendar(calendar);
-        }
-    });
-
-    protected readonly calendarOut = effect((onCleanup) => {
-        const sub = this.calendar()?.value.subscribe((value) => {
-            if (value instanceof TuiDay) {
-                this.updateValue(value);
-            }
-        });
-
-        onCleanup(() => sub?.unsubscribe());
-    });
+            listen(calendar.value, (value) => {
+                if (value instanceof TuiDay) {
+                    this.updateValue(value);
+                }
+            });
+        },
+    );
 
     /**
      * TODO(v6): check https://github.com/angular/angular/issues/70600 status:

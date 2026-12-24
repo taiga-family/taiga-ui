@@ -6,7 +6,7 @@ import {TUI_FIRST_DAY, TUI_LAST_DAY} from '@taiga-ui/cdk/date-time';
 import {tuiSetSignal} from '@taiga-ui/cdk/utils/miscellaneous';
 import {TuiCalendarYear} from '@taiga-ui/core/components/calendar';
 import {TuiInputDirective, TuiWithInput} from '@taiga-ui/core/components/input';
-import {tuiInjectAuxiliary} from '@taiga-ui/core/components/textfield';
+import {tuiSyncAuxiliary} from '@taiga-ui/core/components/textfield';
 import {tuiIconEnd} from '@taiga-ui/core/directives/icons';
 import {
     TuiDropdownAuto,
@@ -37,16 +37,8 @@ export class TuiInputYearDirective extends TuiControl<number | null> {
     private readonly input = inject(TuiInputDirective);
     private readonly open = inject(TuiDropdownOpen).open;
 
-    private readonly initialItem = computed(
-        () => this.value() ?? this.calendar()?.initialItem() ?? null,
-    );
-
     protected readonly dropdownEnabled = tuiDropdownEnabled(this.interactive);
     protected readonly icon = tuiIconEnd(this.options.icon);
-
-    protected readonly calendar = tuiInjectAuxiliary<TuiCalendarYear>(
-        (x) => x instanceof TuiCalendarYear,
-    );
 
     /**
      * TODO: move to [value]="value()" after update to Angular 17+
@@ -66,25 +58,21 @@ export class TuiInputYearDirective extends TuiControl<number | null> {
         ),
     );
 
-    protected readonly calendarInEffect = effect(() => {
-        const calendar = this.calendar();
+    protected readonly calendar = tuiSyncAuxiliary(
+        TuiCalendarYear,
+        (calendar, listen) => {
+            const value = this.value();
 
-        if (calendar) {
-            tuiSetSignal(calendar.initialItem, this.initialItem());
-            tuiSetSignal(calendar.value, this.value());
+            tuiSetSignal(calendar.initialItem, value ?? calendar.initialItem());
+            tuiSetSignal(calendar.value, value);
             tuiSetSignal(calendar.min, this.min());
             tuiSetSignal(calendar.max, this.max());
-        }
-    });
-
-    protected readonly calendarOutEffect = effect((onCleanup) => {
-        const subscription = this.calendar()?.yearClick.subscribe((year) => {
-            this.onChange(year);
-            this.open.set(false);
-        });
-
-        onCleanup(() => subscription?.unsubscribe());
-    });
+            listen(calendar.yearClick, (year) => {
+                this.onChange(year);
+                this.open.set(false);
+            });
+        },
+    );
 
     public readonly min = input((this.options.min ?? TUI_FIRST_DAY).year, {
         transform: (min: number | undefined) =>

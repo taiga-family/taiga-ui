@@ -1,0 +1,21 @@
+@import 'browsers.scss';
+
+@mixin textfield-scale() {
+    --t-input-scale: 1;
+
+    // Resolve 1em on the host before the native control increases its font size.
+    @at-root {
+        @property --t-font-size {
+            syntax: '<length>';
+            inherits: true;
+            // stylelint-disable-next-line rem-over-px/rem-over-px -- Registered lengths require a context-independent initial value
+            initial-value: 16px;
+        }
+    }
+
+    @include liquid-glass-only {
+        --t-font-size: 1em;
+        // stylelint-disable-next-line rem-over-px/rem-over-px -- Safari uses a fixed focus zoom threshold in CSS pixels.
+        --t-input-scale: min(1, var(--t-font-size) / 16px);
+    }
+}

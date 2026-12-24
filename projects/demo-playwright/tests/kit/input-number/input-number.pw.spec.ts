@@ -485,6 +485,30 @@ describe('InputNumber', () => {
                 });
             });
 
+            for (const sizing of ['border-box', 'content-box']) {
+                test(`table input stays aligned with step buttons under a ${sizing} reset`, async ({
+                    page,
+                }) => {
+                    await tuiGoto(
+                        page,
+                        `${DemoRoute.InputNumber}/API?step=1&tuiTextfieldSize=m`,
+                    );
+                    await page.addStyleTag({content: `* { box-sizing: ${sizing}; }`});
+                    await inputNumber.textfield.fill('42');
+                    await inputNumber.host.evaluate((host) =>
+                        host.setAttribute('data-appearance', 'table'),
+                    );
+
+                    const field = await inputNumber.host.boundingBox();
+                    const input = await inputNumber.textfield.boundingBox();
+                    const button = await inputNumber.stepUp.boundingBox();
+
+                    expect(input?.x).toBe(field?.x);
+                    expect(input?.y).toBe(button?.y);
+                    expect(input!.x + input!.width).toBeLessThanOrEqual(button!.x);
+                });
+            }
+
             describe('different size of the textfield has different size of the step buttons', () => {
                 describe('empty textfield', () => {
                     ['s', 'm', 'l'].forEach((size) => {

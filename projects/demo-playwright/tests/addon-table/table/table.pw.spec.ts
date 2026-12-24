@@ -3,6 +3,53 @@ import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
 import {expect, test} from '@playwright/test';
 
 test.describe('Table', () => {
+    test('table input stays at the top and accepts clicks at the bottom of a growing row', async ({
+        page,
+    }) => {
+        await tuiGoto(page, DemoRoute.Table);
+        const example = new TuiDocumentationPagePO(page).getExample('#controls');
+        const input = page.getByPlaceholder('Default table style');
+        const cell = example.getByRole('cell').filter({has: input});
+        const height = await cell.evaluate((element) => element.clientHeight);
+
+        await example.getByPlaceholder('Textarea').fill('One\nTwo\nThree');
+        await expect
+            .poll(async () => cell.evaluate((element) => element.clientHeight))
+            .toBeGreaterThan(height + 10);
+
+        const bottom = await cell.evaluate((element) => element.clientHeight - 5);
+
+        await cell.click({position: {x: 20, y: bottom}});
+        await expect(input).toBeFocused();
+        await page.keyboard.type('Editable');
+        await expect(input).toHaveValue('Editable');
+        await expect(input).toHaveJSProperty('offsetTop', 0);
+        await expect(example.locator('table')).toHaveScreenshot('table-controls.png');
+    });
+
+    for (const dir of ['ltr', 'rtl']) {
+        const offset = dir === 'ltr' ? 4 : -4;
+
+        test(`table range inputs meet in the middle in ${dir}`, async ({page}) => {
+            await tuiGoto(page, DemoRoute.Table);
+            const example = new TuiDocumentationPagePO(page).getExample('#controls');
+            const field = example.locator('tui-input-range tui-textfield');
+            const inputs = field.locator('input[tuiInputNumber]');
+
+            await example.evaluate(
+                (element, direction) => element.setAttribute('dir', direction),
+                dir,
+            );
+
+            const middle = await field.evaluate((element) => element.clientWidth / 2);
+
+            await field.click({position: {x: middle - offset, y: 10}});
+            await expect(inputs.first()).toBeFocused();
+            await field.click({position: {x: middle + offset, y: 10}});
+            await expect(inputs.last()).toBeFocused();
+        });
+    }
+
     test('Dynamic column', async ({page}) => {
         await tuiGoto(page, DemoRoute.Table);
         const example = new TuiDocumentationPagePO(page).getExample('#columns');
@@ -11,6 +58,35 @@ test.describe('Table', () => {
         await addColumnButton.click();
 
         await expect.soft(example).toHaveScreenshot('01-table-dynamic.png');
+    });
+
+    test('Expandable rows use the height of wrapped table cells', async ({page}) => {
+        await tuiGoto(page, DemoRoute.Table);
+        const example = new TuiDocumentationPagePO(page).getExample(
+            '#expandable-rows-with-wrapped-text',
+        );
+
+        const expand = example.locator('tbody[tuiTableExpand]');
+        const rows = expand.locator('tr');
+        const filler = expand.locator('.t-filler');
+        const toggle = example.getByRole('button', {name: 'Toggle'});
+
+        await expect(rows.first()).toBeHidden();
+        await toggle.click();
+        await expect(rows.first()).toBeVisible();
+
+        const height = await rows.evaluateAll((elements) =>
+            elements.reduce((sum, row) => sum + row.getBoundingClientRect().height, 0),
+        );
+
+        const measured = await filler.evaluate((element) =>
+            Number.parseFloat(element.style.getPropertyValue('--t-height')),
+        );
+
+        expect(Math.abs(measured - height)).toBeLessThan(1);
+
+        await toggle.click();
+        await expect(rows.first()).toBeHidden();
     });
 
     test('Virtual scroll sorting example', async ({page}) => {

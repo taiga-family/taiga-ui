@@ -44,7 +44,7 @@ export default class Page {
             unit: '/ year',
             description: 'Your identity. Our components. A closer collaboration.',
             features: [
-                '5 Figma licenses included',
+                'Unlimited Figma licenses for your company',
                 'Help customizing to fit your company appearance',
                 'Direct communication with our engineers',
             ],

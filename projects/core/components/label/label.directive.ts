@@ -27,7 +27,7 @@ class Styles {}
 
 // TODO: Replace TUI_DATA_LIST_HOST with proper token once we refactor textfields
 @Directive({
-    selector: 'label[tuiLabel]',
+    selector: 'label[tuiLabel], legend[tuiLabel]',
     host: {
         'data-tui-version': TUI_VERSION,
         '[attr.data-orientation]': 'textfield() ? "vertical" : "horizontal"',

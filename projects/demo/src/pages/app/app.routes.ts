@@ -348,6 +348,11 @@ export const ROUTES: Routes = [
         title: 'Drawer',
     }),
     route({
+        path: DemoRoute.EmojiPicker,
+        loadComponent: async () => import('../components/emoji-picker'),
+        title: 'EmojiPicker',
+    }),
+    route({
         path: DemoRoute.Error,
         loadComponent: async () => import('../components/error'),
         title: 'Error',
@@ -361,6 +366,11 @@ export const ROUTES: Routes = [
         path: DemoRoute.ScrollWheel,
         loadComponent: async () => import('../components/scroll-wheel'),
         title: 'ScrollWheel',
+    }),
+    route({
+        path: DemoRoute.TimePicker,
+        loadComponent: async () => import('../components/time-picker'),
+        title: 'TimePicker',
     }),
     route({
         path: DemoRoute.ElasticContainer,

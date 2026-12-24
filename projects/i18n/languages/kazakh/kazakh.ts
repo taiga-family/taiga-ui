@@ -10,6 +10,18 @@ import {TUI_KAZAKH_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_KAZAKH_LANGUAGE: TuiLanguage = {
     name: 'kazakh',
+    emojiGroups: [
+        'Смайликтер мен эмоциялар',
+        'Адамдар мен дене',
+        'Құрамдастар',
+        'Жануарлар мен табиғат',
+        'Тағамдар мен сусындар',
+        'Саяхат және орындар',
+        'Әрекеттер',
+        'Заттар',
+        'Таңбалар',
+        'Тулар',
+    ],
     ...TUI_KAZAKH_LANGUAGE_CORE,
     ...TUI_KAZAKH_LANGUAGE_KIT,
     ...TUI_KAZAKH_LANGUAGE_ADDON_TABLE,

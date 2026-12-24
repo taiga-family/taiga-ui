@@ -173,14 +173,14 @@ jobs:
           mkdir -p dist/demo
           cp -R -- "$ARTIFACT_DIR/dist/demo/browser" dist/demo/browser
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # https://github.com/FirebaseExtended/action-hosting-deploy/issues/440
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 # https://github.com/FirebaseExtended/action-hosting-deploy/issues/440
         if: steps.metadata.outputs.should_deploy == 'true'
         with:
-          node-version: 24.22 # https://github.com/firebase/firebase-tools/issues/10726
+          node-version: 24.24 # https://github.com/firebase/firebase-tools/issues/10726
 
       - name: Deploy preview
         id: firebase-preview
-        uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0.11.0
+        uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0.12.0
         if: steps.metadata.outputs.should_deploy == 'true'
         with:
           channelId: ${{ steps.metadata.outputs.channel_id }}

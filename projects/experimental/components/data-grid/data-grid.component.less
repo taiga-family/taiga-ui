@@ -24,6 +24,11 @@
     cursor: pointer;
     isolation: isolate;
 
+    &:focus-visible {
+        outline: 0.125rem solid var(--tui-border-focus);
+        outline-offset: -0.125rem;
+    }
+
     &::before {
         .transition(background);
 

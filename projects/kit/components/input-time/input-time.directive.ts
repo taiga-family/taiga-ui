@@ -1,4 +1,4 @@
-import {computed, Directive, inject, input, untracked} from '@angular/core';
+import {computed, Directive, effect, inject, input, untracked} from '@angular/core';
 import {MaskitoDirective} from '@maskito/angular';
 import {type MaskitoOptions} from '@maskito/core';
 import {
@@ -16,10 +16,12 @@ import {WA_IS_MOBILE} from '@ng-web-apis/platform';
 import {tuiAsControl, TuiControl, tuiValueTransformerFrom} from '@taiga-ui/cdk/classes';
 import {TuiTime} from '@taiga-ui/cdk/date-time';
 import {tuiDirectiveBinding} from '@taiga-ui/cdk/utils/di';
+import {tuiSetSignal} from '@taiga-ui/cdk/utils/miscellaneous';
 import {tuiAsOptionContent} from '@taiga-ui/core/components/data-list';
 import {TuiInputDirective, TuiWithInput} from '@taiga-ui/core/components/input';
 import {
     tuiAsTextfieldAccessor,
+    tuiSyncAuxiliary,
     type TuiTextfieldAccessor,
     TuiTextfieldComponent,
     TuiWithNativePicker,
@@ -36,6 +38,7 @@ import {tuiMaskito} from '@taiga-ui/kit/utils';
 
 import {TUI_INPUT_TIME_OPTIONS} from './input-time.options';
 import {tuiInjectTimeFiller} from './time-filler';
+import {AbstractTuiTimePicker} from './time-picker';
 
 @Directive({
     selector: 'input[tuiInputTime]',
@@ -64,7 +67,6 @@ export class TuiInputTimeDirective
     private readonly options = inject(TUI_INPUT_TIME_OPTIONS);
     private readonly format = inject(TUI_TIME_FORMAT);
     private readonly timeFiller = tuiInjectTimeFiller(computed(() => this.timeMode()));
-
     private readonly params = computed<Required<MaskitoTimeParams>>(() => ({
         ...this.options,
         ...this.format(),
@@ -76,7 +78,7 @@ export class TuiInputTimeDirective
     }));
 
     protected readonly icon = tuiIconEnd(this.options.icon);
-
+    protected readonly mask = tuiMaskito(computed(() => this.computeMask(this.params())));
     protected readonly dropdownEnabled = tuiDropdownEnabled(
         computed(() => !this.native && this.interactive()),
     );
@@ -88,13 +90,38 @@ export class TuiInputTimeDirective
         {},
     );
 
-    protected readonly mask = tuiMaskito(computed(() => this.computeMask(this.params())));
+    protected readonly timePicker = tuiSyncAuxiliary(
+        AbstractTuiTimePicker,
+        (picker, listen) => {
+            const value = this.value();
+
+            tuiSetSignal(picker.mode, this.timeMode());
+            listen(picker.value, (time) => {
+                const next = this.findNearestTime(time);
+
+                if (next.valueOf() !== this.value()?.valueOf()) {
+                    this.setValue(next);
+                }
+            });
+
+            if (value && value.valueOf() !== picker.value().valueOf()) {
+                picker.value.set(value);
+            }
+        },
+    );
+
+    protected readonly inputEffect = effect(() => {
+        const value = this.input.value();
+
+        if (!value || value !== untracked(() => this.stringify(this.value()))) {
+            untracked(() => this.onInput(value));
+        }
+    });
 
     public readonly accept = input<readonly TuiTime[]>([]);
     public readonly timeMode = input<MaskitoTimeMode>(this.options.mode, {alias: 'mode'});
     public readonly prefix = input('');
     public readonly postfix = input('');
-
     public readonly native =
         !!inject(TuiWithNativePicker, {optional: true}) && inject(WA_IS_MOBILE);
 
@@ -127,18 +154,15 @@ export class TuiInputTimeDirective
             .replace(this.prefix(), '')
             .replace(this.postfix(), '');
 
-        const time = this.isComplete(value) ? this.parse(value) : null;
-
-        const newValue =
-            this.accept().length && time
-                ? this.findNearestTime(time, this.accept())
-                : time;
+        const time = this.isComplete(value)
+            ? this.findNearestTime(this.parse(value))
+            : null;
 
         this.control?.control?.updateValueAndValidity({emitEvent: false});
-        this.onChange(newValue);
+        this.onChange(time);
 
-        if (newValue && newValue !== time) {
-            this.input.value.set(this.stringify(newValue));
+        if (time) {
+            this.input.value.set(this.stringify(time));
         }
     }
 
@@ -152,34 +176,23 @@ export class TuiInputTimeDirective
             .replace(this.postfix(), '');
 
         if (value && !this.value()) {
-            const time = this.parse(value);
-
-            const newValue = this.accept().length
-                ? this.findNearestTime(time, this.accept())
-                : time;
-
             this.control?.control?.updateValueAndValidity({emitEvent: false});
-            this.onChange(newValue);
-
-            if (newValue) {
-                this.input.value.set(this.stringify(newValue));
-            }
+            this.setValue(this.findNearestTime(this.parse(value)));
         }
     }
 
     private computeMask(params: Required<MaskitoTimeParams>): MaskitoOptions {
         const options = maskitoTime(params);
         const {mode, prefix, postfix, dayPeriod} = params;
-        const timeLength = maskitoStringifyTime(0, {
+        const {length} = maskitoStringifyTime(0, {
             ...params,
             // TODO(v6): delete `replace()`
             mode: mode.replace(' AA', '') as MaskitoTimeMode,
             dayPeriod: ['', ''],
-        }).length;
+        });
 
         const inputModeSwitchPlugin = maskitoSelectionChangeHandler((element) => {
-            element.inputMode =
-                element.selectionStart! >= timeLength ? 'text' : 'numeric';
+            element.inputMode = element.selectionStart! >= length ? 'text' : 'numeric';
         });
 
         const caretGuardPlugin = maskitoCaretGuard((value) => [
@@ -200,13 +213,14 @@ export class TuiInputTimeDirective
         };
     }
 
-    private findNearestTime(value: TuiTime, items: readonly TuiTime[]): TuiTime | null {
-        // eslint-disable-next-line no-restricted-syntax
-        return items.reduce((previous, current) =>
-            Math.abs(current.valueOf() - value.valueOf()) <
-            Math.abs(previous.valueOf() - value.valueOf())
-                ? current
-                : previous,
+    private findNearestTime(value: TuiTime): TuiTime {
+        return this.accept().reduce(
+            (previous, current) =>
+                Math.abs(current.valueOf() - value.valueOf()) <
+                Math.abs(previous.valueOf() - value.valueOf())
+                    ? current
+                    : previous,
+            this.accept()[0] ?? value,
         );
     }
 

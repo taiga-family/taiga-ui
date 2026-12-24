@@ -35,6 +35,9 @@ export abstract class TuiPortals {
     }
 
     public addNode<C extends Node>(node: C): C {
-        return this.anchor().vcr.element.nativeElement.parentElement.prepend(node);
+        const anchor = this.anchor().vcr.element.nativeElement;
+
+        // CSS anchors must follow their trigger and precede the popup positioned against them.
+        return anchor.parentNode.insertBefore(node, anchor);
     }
 }

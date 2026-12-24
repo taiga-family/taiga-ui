@@ -1,26 +1,37 @@
 @import '@taiga-ui/styles/utils';
 
 :host {
+    @width: 40.8125rem;
+    @left: env(safe-area-inset-left);
+    @right: env(safe-area-inset-right);
+    @max-shift: ~'max(0px, (100% - @{width} - @{left} - @{right}) / 2)';
+    @shift: ~'clamp(-1 * @{max-shift}, (@{right} - @{left} + var(--t-system-inset, 0px)) / 2, @{max-shift})';
+
     .scrollbar-hidden();
 
     position: sticky;
     display: flex;
     inset-inline-start: 0;
-    inline-size: 100%;
-    max-inline-size: 40.8125rem;
+    inline-size: calc(100% - @left - @right);
+    max-inline-size: @width;
     block-size: ~'calc(100% - max(var(--tui-offset), env(safe-area-inset-top)))';
     flex-direction: column;
     font: var(--tui-typography-body-m);
     overflow-y: scroll;
     overscroll-behavior: none;
     scroll-snap-type: y mandatory;
-    margin: ~'max(var(--tui-offset), env(safe-area-inset-top))' auto 0;
+    margin: ~'max(var(--tui-offset), env(safe-area-inset-top))' calc(@right - @shift) 0 calc(@left + @shift);
     border-radius: 0.75rem 0.75rem 0 0;
     box-shadow: 0 5rem var(--tui-background-elevation-1);
 
     .ios-only({
         overscroll-behavior: contain;
     });
+
+    @media (display-mode: standalone) {
+        // The system can reserve space on the right, outside of the CSS viewport.
+        --t-system-inset: ~'max(0px, var(--t-outer-aspect-ratio, 0) * 100vh - 100vw)';
+    }
 
     --t-top: 0;
 

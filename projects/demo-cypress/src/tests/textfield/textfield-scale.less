@@ -1,0 +1,17 @@
+.t-scale-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+    padding: 1rem;
+
+    mark {
+        background: var(--tui-status-info-pale);
+        color: inherit;
+    }
+
+    // Both S and M use 14px text at the default font offset.
+    :is(tui-textfield, tui-input-card-group):is([data-size='s'], [data-size='m']) {
+        --t-input-scale: 0.875;
+    }
+}

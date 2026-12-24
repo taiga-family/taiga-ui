@@ -5,8 +5,8 @@ import {type TuiMonth} from '@taiga-ui/cdk/date-time';
 import {tuiSetSignal} from '@taiga-ui/cdk/utils/miscellaneous';
 import {TuiInputDirective, TuiWithInput} from '@taiga-ui/core/components/input';
 import {
-    tuiInjectAuxiliary,
     TuiSelectLike,
+    tuiSyncAuxiliary,
     TuiWithNativePicker,
 } from '@taiga-ui/core/components/textfield';
 import {tuiIconEnd} from '@taiga-ui/core/directives/icons';
@@ -16,7 +16,7 @@ import {
     TuiDropdownOpen,
 } from '@taiga-ui/core/portals/dropdown';
 import {TUI_MONTHS} from '@taiga-ui/core/tokens';
-import {TuiCalendarMonth} from '@taiga-ui/kit/components/calendar-month';
+import {AbstractTuiMonthPicker} from '@taiga-ui/kit/components/calendar-month';
 
 import {TUI_INPUT_MONTH_OPTIONS} from './input-month.options';
 
@@ -38,14 +38,12 @@ export class TuiInputMonthDirective extends TuiControl<TuiMonth | null> {
     private readonly open = inject(TuiDropdownOpen).open;
 
     protected readonly icon = tuiIconEnd(inject(TUI_INPUT_MONTH_OPTIONS).icon);
-
     protected readonly dropdownEnabled = tuiDropdownEnabled(
         computed(() => !this.native && this.interactive()),
     );
 
     protected readonly valueEffect = effect(() => {
         const value = this.value();
-
         const formatted = value
             ? `${this.months()[value.month] ?? ''} ${value.formattedYear}`
             : '';
@@ -53,23 +51,15 @@ export class TuiInputMonthDirective extends TuiControl<TuiMonth | null> {
         this.input.value.set(formatted);
     });
 
-    protected readonly calendarIn = effect(() => {
-        const calendar = this.calendar();
-
-        calendar && tuiSetSignal(calendar.value, this.value());
-    });
-
-    protected readonly calendarOut = effect((onCleanup) => {
-        const subscription = this.calendar()?.monthClick.subscribe((month) => {
-            this.onChange(month);
-            this.open.set(false);
-        });
-
-        onCleanup(() => subscription?.unsubscribe());
-    });
-
-    public readonly calendar = tuiInjectAuxiliary<TuiCalendarMonth>(
-        (x) => x instanceof TuiCalendarMonth,
+    public readonly calendar = tuiSyncAuxiliary(
+        AbstractTuiMonthPicker,
+        (calendar, listen) => {
+            tuiSetSignal(calendar.value, this.value());
+            listen(calendar.monthClick, (month) => {
+                this.onChange(month);
+                this.open.set(false);
+            });
+        },
     );
 
     public readonly native =

@@ -2,14 +2,14 @@
 
 :host {
     display: block;
-    min-inline-size: calc(20rem * var(--tui-font-scale));
+    min-inline-size: calc(20rem * var(--tui-font-scale) * var(--t-months));
     flex: 1;
     box-sizing: content-box;
     overflow: hidden;
 }
 
 :host-context(tui-dropdown) {
-    inline-size: calc(20rem * var(--tui-font-scale));
+    inline-size: calc(20rem * var(--tui-font-scale) * var(--t-months));
     padding-inline: 0.5rem;
 
     &:has([tuiTitle]) .t-calendar {
@@ -23,29 +23,38 @@
 
 .t-header {
     position: relative;
-    display: flex;
-    gap: 0.25rem;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--t-months), 1fr);
+    gap: 1rem;
     align-items: center;
-    justify-content: flex-end;
     min-block-size: var(--tui-height-l);
-    padding: 0 0.75rem;
     font: var(--tui-typography-ui-l);
+    font-weight: bold;
 
-    &:focus-within {
-        visibility: hidden;
-    }
-
-    :first-child {
-        margin-inline-end: auto;
+    &:has(.t-button:focus-visible)::before {
+        content: '';
+        position: absolute;
+        inset: 0.5rem 0;
+        border-radius: var(--tui-radius-s);
+        box-shadow: inset 0 0 0 0.125rem var(--tui-border-focus);
     }
 }
 
 .t-button {
     .transition(opacity);
 
-    font: inherit;
-    font-weight: bold;
+    margin: auto;
     text-decoration: none;
+    outline: none;
+
+    &_year {
+        pointer-events: none;
+
+        &::after {
+            display: none;
+        }
+    }
 
     @media @tui-mouse {
         &:hover {
@@ -55,7 +64,18 @@
 }
 
 .t-chevron {
+    position: absolute;
+    inset-inline-start: 0.5rem;
     transform: scaleX(var(--tui-inline));
+
+    &:last-child {
+        inset-inline-start: auto;
+        inset-inline-end: 0.5rem;
+    }
+
+    &[data-size='m'] {
+        margin-inline: -0.25rem;
+    }
 }
 
 .t-grid,
@@ -65,4 +85,19 @@
 
 .t-slides {
     margin: 0 -0.5rem;
+    overflow: visible;
+}
+
+.t-months {
+    &:not(:only-child),
+    & + tui-carousel {
+        animation-duration: 0s;
+    }
+}
+
+.t-month {
+    align-self: flex-start;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    padding: 0 0.5rem;
 }

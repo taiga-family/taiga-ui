@@ -1,0 +1,195 @@
+<tui-root>
+    <div
+        class="t-scale-gallery"
+        [tuiTextfieldSize]="size()"
+    >
+        <tui-textfield>
+            <input
+                placeholder="Search projects"
+                tuiInput
+            />
+        </tui-textfield>
+        <tui-textfield
+            iconEnd="@tui.settings"
+            iconStart="@tui.search"
+        >
+            <input
+                ngModel="A long project name that should stop before the icons"
+                tuiInput
+            />
+            <tui-icon icon="@tui.bell" />
+        </tui-textfield>
+        <tui-textfield
+            filler="00000000"
+            iconStart="@tui.hash"
+        >
+            @if (size() !== 's') {
+                <label tuiLabel>Reference</label>
+            }
+            <input
+                data-cy="code"
+                ngModel="1234"
+                tuiInput
+            />
+        </tui-textfield>
+        <tui-textfield iconStart="@tui.lock">
+            <input
+                ngModel="Password123"
+                tuiInput
+                type="password"
+            />
+            <tui-icon tuiPassword />
+        </tui-textfield>
+        <tui-textfield
+            iconEnd="@tui.circle-alert"
+            [invalid]="true"
+        >
+            <input
+                ngModel="alex@example"
+                tuiInput
+            />
+        </tui-textfield>
+        <tui-textfield
+            tuiChevron
+            [content]="assignee"
+        >
+            <input
+                ngModel="Alex Morgan"
+                tuiInput
+                [readOnly]="true"
+            />
+            <ng-template
+                #assignee
+                let-name
+            >
+                <tui-icon icon="@tui.user" />
+                <strong>{{ name }}</strong>
+                <small>Owner</small>
+            </ng-template>
+        </tui-textfield>
+        <tui-textfield>
+            <input
+                postfix="%"
+                tuiInputNumber
+                [ngModel]="42"
+                [step]="1"
+            />
+        </tui-textfield>
+        <tui-textfield>
+            <input
+                countryIsoCode="US"
+                ngModel="+12125552368"
+                tuiInputPhoneInternational
+                [countries]="['US', 'GB']"
+            />
+        </tui-textfield>
+        <tui-input-range
+            [max]="10000"
+            [min]="0"
+            [ngModel]="[1250, 8750]"
+        />
+        <tui-textfield>
+            <input
+                tuiInputDate
+                [ngModel]="date"
+            />
+        </tui-textfield>
+        <tui-textfield
+            tuiTextfieldAppearance="table"
+            [tuiTextfieldSize]="size()"
+        >
+            <input
+                ngModel="Table cell with a transparent border"
+                tuiInput
+            />
+        </tui-textfield>
+        <tui-textfield iconStart="@tui.mail">
+            <input
+                disabled
+                ngModel="Disabled field"
+                tuiInput
+            />
+        </tui-textfield>
+        <tui-textfield
+            data-cy="tags"
+            filler="xxxxxxxx"
+            iconStart="@tui.tag"
+            multi
+        >
+            <input
+                tuiInputChip
+                [ngModel]="tags()"
+            />
+            <tui-input-chip *tuiItem />
+        </tui-textfield>
+        <tui-textfield
+            multi
+            tuiChevron
+            [rows]="1"
+        >
+            <input
+                tuiInputChip
+                [ngModel]="['Design', 'Documentation', 'Engineering', 'Testing']"
+            />
+            <tui-input-chip *tuiItem />
+        </tui-textfield>
+        <tui-textfield multi>
+            @if (size() !== 's') {
+                <label tuiLabel>Reviewers</label>
+            }
+            <input
+                tuiInputChip
+                [ngModel]="['Alex', 'Charlie', 'Sam', 'Samantha']"
+            />
+            <tui-input-chip
+                *tuiItem="let context"
+                [appearance]="context.item.length > 5 ? 'negative' : 'positive'"
+                [iconStart]="context.item.length > 5 ? '@tui.clock' : '@tui.check'"
+            />
+        </tui-textfield>
+        <tui-textfield>
+            <textarea
+                placeholder="Write a message"
+                tuiTextarea
+                [minRows]="3"
+            ></textarea>
+        </tui-textfield>
+        <tui-textfield iconStart="@tui.pencil">
+            @if (size() !== 's') {
+                <label tuiLabel>Delivery instructions</label>
+            }
+            <textarea
+                ngModel="Leave the package at the front desk and ask for a signature."
+                tuiTextarea
+                [minRows]="3"
+            ></textarea>
+            <tui-icon icon="@tui.paperclip" />
+        </tui-textfield>
+        <tui-textfield iconEnd="@tui.send">
+            <textarea
+                tuiTextarea
+                [content]="highlight"
+                [maxRows]="3"
+                [ngModel]="notes"
+            ></textarea>
+            <ng-template
+                #highlight
+                let-text
+            >
+                <mark>{{ text }}</mark>
+            </ng-template>
+        </tui-textfield>
+        <tui-input-card-group
+            ngModel
+            [compact]="true"
+        />
+        <tui-input-card-group
+            [compact]="true"
+            [ngModel]="{card: '52130000'}"
+        />
+        <tui-input-card-group
+            [compact]="true"
+            [ngModel]="{card: '5213000040395834', expire: '02/38', cvc: '123'}"
+        />
+    </div>
+</tui-root>

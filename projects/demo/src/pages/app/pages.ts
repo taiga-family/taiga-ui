@@ -288,6 +288,10 @@ export const pages: DocRoutePages = [
                 keywords:
                     'календарь, форма, день, неделя, месяц, год, дата, calendar, датапикер, datepicker, date, day, week, month, year',
                 route: DemoRoute.CalendarExperimental,
+                meta: {
+                    name: 'tui-calendar',
+                    figmaVersion: '1.1.0',
+                },
             },
         ],
     },
@@ -423,6 +427,12 @@ export const pages: DocRoutePages = [
         keywords: 'carousel, скролл, infinite, карусель, барабан, wheel, spin',
         route: DemoRoute.ScrollWheel,
         version: '5.21.0',
+    },
+    {
+        section: 'Components',
+        title: 'TimePicker',
+        keywords: 'time, wheel, hours, minutes, seconds',
+        route: DemoRoute.TimePicker,
     },
     {
         section: 'Components',
@@ -574,6 +584,12 @@ export const pages: DocRoutePages = [
                 meta: {figmaVersion: '1.1.0'},
             },
         ],
+    },
+    {
+        section: 'Components',
+        title: 'EmojiPicker',
+        keywords: 'emoji, picker',
+        route: DemoRoute.EmojiPicker,
     },
     {
         section: 'Components',

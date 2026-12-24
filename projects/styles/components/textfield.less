@@ -2,6 +2,7 @@
 
 tui-textfield:where(*&) {
     .transition(color, @tui-duration-fast);
+    .textfield-scale();
 
     --t-height: calc(var(--tui-height-l) + 2.5 * var(--t-label) * var(--tui-font-offset));
     --t-padding: var(--tui-padding-l);
@@ -186,8 +187,7 @@ tui-textfield:where(*&) {
         & > .t-template,
         .t-filler,
         [tuiInput] {
-            inset-block-end: 0;
-            padding-block-start: calc(var(--t-height) / 3);
+            padding-block-start: calc(var(--t-height) / 3 / var(--t-input-scale));
             padding-block-end: 0;
         }
 
@@ -206,9 +206,10 @@ tui-textfield:where(*&) {
     .t-filler,
     [tuiInput] {
         position: absolute;
-        inset-inline: 0;
-        inline-size: auto;
-        block-size: var(--t-height);
+        inset-block-end: 0;
+        inset-inline: auto 0;
+        inline-size: calc(100% / var(--t-input-scale));
+        block-size: calc(var(--t-height) / var(--t-input-scale));
         appearance: none;
         background: none;
         font: inherit;
@@ -218,8 +219,8 @@ tui-textfield:where(*&) {
         box-sizing: border-box;
         border-radius: inherit;
         border-width: 0;
-        padding-inline-start: calc(var(--t-start) + var(--t-padding));
-        padding-inline-end: var(--t-space-end);
+        padding-inline-start: calc((var(--t-start) + var(--t-padding)) / var(--t-input-scale));
+        padding-inline-end: calc(var(--t-space-end) / var(--t-input-scale));
         white-space: nowrap;
         overflow: hidden;
 
@@ -242,11 +243,21 @@ tui-textfield:where(*&) {
         }
     }
 
+    [tuiInput],
+    .t-filler {
+        padding-block: 0;
+        font-size: calc(100% / var(--t-input-scale));
+        transform-origin: var(--tui-inline-end) bottom;
+        scale: var(--t-input-scale);
+    }
+
     [tuiInput]::-webkit-caps-lock-indicator {
         align-self: center;
     }
 
     & > .t-template {
+        --t-input-scale: 1;
+
         padding-inline-end: 0;
         border-inline-end: var(--t-space-end) solid transparent;
     }
@@ -349,7 +360,13 @@ tui-textfield:where(*&) {
     }
 
     [tuiFluidTypography] {
+        .textfield-scale();
+
         font-weight: bold;
+
+        &:not([tuiInput]) {
+            --t-input-scale: 1;
+        }
     }
 
     [tuiSelectLike]:not(:read-only) {
@@ -357,6 +374,10 @@ tui-textfield:where(*&) {
     }
 
     &:has(input[type='tel']) {
+        --tui-inline: 1;
+        --tui-inline-start: left;
+        --tui-inline-end: right;
+
         direction: ltr;
     }
 

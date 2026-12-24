@@ -10,6 +10,18 @@ import {TUI_TAJIK_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_TAJIK_LANGUAGE: TuiLanguage = {
     name: 'tajik',
+    emojiGroups: [
+        'Смайликҳо ва эҳсосот',
+        'Одамон ва бадан',
+        'Ҷузъҳо',
+        'Ҳайвонот ва табиат',
+        'Хӯрок ва нӯшокӣ',
+        'Сафар ва ҷойҳо',
+        'Фаъолиятҳо',
+        'Ашё',
+        'Рамзҳо',
+        'Парчамҳо',
+    ],
     ...TUI_TAJIK_LANGUAGE_CORE,
     ...TUI_TAJIK_LANGUAGE_KIT,
     ...TUI_TAJIK_LANGUAGE_ADDON_COMMERCE,

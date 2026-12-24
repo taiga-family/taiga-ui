@@ -5,6 +5,53 @@ import {expect, test} from '@playwright/test';
 test.describe('Textarea', () => {
     test.use({viewport: {width: 400, height: 500}});
 
+    for (const [size, scale, fontSize] of [
+        ['m', '1', '14px'],
+        ['m', '0.875', '16px'],
+        ['s', '0.875', '16px'],
+    ] as const) {
+        test(`textarea keeps its highlight layer in sync while scrolling (size ${size}, scale ${scale})`, async ({
+            page,
+        }) => {
+            await tuiGoto(page, `${DemoRoute.Textarea}/API?tuiTextfieldSize=${size}`);
+            const {demo} = new TuiDocumentationPagePO(page);
+            const field = demo.locator('tui-textfield');
+            const textarea = demo.locator('textarea[tuiTextarea]');
+            const content = demo.locator('tui-textarea-content');
+            const ghost = content.locator('.t-ghost');
+
+            await textarea.fill(
+                'The quick brown fox jumps over the lazy dog.\n'.repeat(30),
+            );
+
+            const height = await field.evaluate(
+                (element: HTMLElement) => element.offsetHeight,
+            );
+
+            await field.evaluate(
+                (element, value) => element.style.setProperty('--t-input-scale', value),
+                scale,
+            );
+            await expect(textarea).toHaveCSS('scale', scale);
+            await expect(textarea).toHaveCSS('font-size', fontSize);
+            await expect(content).toHaveCSS('font-size', fontSize);
+            await textarea.evaluate((element) => element.scrollTo({top: 0}));
+            await expect(content).toHaveJSProperty('scrollTop', 0);
+
+            const top = await ghost.evaluate(
+                (element) => element.getBoundingClientRect().top,
+            );
+
+            await textarea.evaluate((element) => element.scrollTo({top: 160}));
+            await expect
+                .poll(async () =>
+                    ghost.evaluate((element) => element.getBoundingClientRect().top),
+                )
+                .toBeCloseTo(top - 160 * Number(scale), 0);
+            await expect(field).toHaveJSProperty('offsetHeight', height);
+        });
+    }
+
     test('line break text', async ({page, browserName}) => {
         test.skip(browserName !== 'chromium', 'Font flaky');
 

@@ -74,6 +74,38 @@ test.describe('InputCardGroup', () => {
             );
         });
 
+        test('scaling keeps all three card inputs aligned', async () => {
+            const group = documentationPage
+                .getExample('#with-saved-cards')
+                .locator('tui-input-card-group');
+
+            const inputs = group.locator('input');
+
+            await expect(inputs).toHaveCount(3);
+            await group.scrollIntoViewIfNeeded();
+
+            const bounds = async (): Promise<number[][]> =>
+                inputs.evaluateAll((elements) =>
+                    elements.map((element) => {
+                        const {x, y, width, height} = element.getBoundingClientRect();
+
+                        return [x, y, width, height].map(Math.round);
+                    }),
+                );
+
+            const initial = await bounds();
+
+            await group.evaluate((element) =>
+                element.style.setProperty('--t-input-scale', '0.875'),
+            );
+
+            for (const input of await inputs.all()) {
+                await expect(input).toHaveCSS('font-size', '16px');
+            }
+
+            expect(await bounds()).toEqual(initial);
+        });
+
         test('input card grouped with validation', async () => {
             const example = documentationPage.getExample('#with-validation');
 

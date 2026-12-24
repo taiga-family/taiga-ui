@@ -74,6 +74,49 @@ describe('Dialogs', () => {
         });
     });
 
+    it.each([
+        ['fullscreen', 120, '120px'],
+        ['fullscreen', 0, ''],
+        ['taiga', 120, '120px'],
+    ])(
+        'captures the modal scroll offset before the leave animation for %s at %i',
+        (appearance, offset, expected) => {
+            const subscription = service.open('Test', {appearance}).subscribe();
+
+            fixture.detectChanges();
+
+            const dialog: HTMLElement = fixture.debugElement.query(
+                By.css('tui-dialog'),
+            ).nativeElement;
+
+            const modal: HTMLElement = fixture.debugElement.query(
+                By.css('tui-modal'),
+            ).nativeElement;
+
+            const animation = {animationName: 'leave', finished: Promise.resolve()};
+            const getScrollOffset = jest.fn(() =>
+                modal.style.getPropertyValue('--t-scrolled'),
+            );
+
+            modal.firstElementChild!.scrollTop = offset;
+            Object.defineProperty(dialog, 'getAnimations', {
+                value: () => {
+                    if (!dialog.classList.contains('tui-leave')) {
+                        return [];
+                    }
+
+                    getScrollOffset();
+
+                    return [animation];
+                },
+            });
+            subscription.unsubscribe();
+
+            expect(dialog.isConnected).toBe(true);
+            expect(getScrollOffset).toHaveReturnedWith(expected);
+        },
+    );
+
     it('releases the page before completing on Escape', () => {
         const root: HTMLElement = fixture.nativeElement;
         const inert = (): Element[] => Array.from(root.querySelectorAll('[inert]'));
@@ -104,6 +147,73 @@ describe('Dialogs', () => {
 
         expect(next.mock.calls).toEqual([[1], [2]]);
         expect(complete).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the page inert until the last modal starts closing', async () => {
+        const root: HTMLElement = fixture.nativeElement;
+        const content = root.querySelector('.t-root-content')!;
+        const outer = service.open('Outer').subscribe();
+        const inner = service.open('Inner').subscribe();
+
+        fixture.detectChanges();
+        expect(content.hasAttribute('inert')).toBe(true);
+        expect(root.querySelectorAll('tui-modal')).toHaveLength(2);
+
+        inner.unsubscribe();
+        await fixture.whenStable();
+
+        expect(root.querySelectorAll('tui-modal')).toHaveLength(1);
+        expect(content.hasAttribute('inert')).toBe(true);
+
+        outer.unsubscribe();
+        await fixture.whenStable();
+
+        expect(root.querySelector('tui-modal')).toBeNull();
+        expect(content.hasAttribute('inert')).toBe(false);
+    });
+
+    it('keeps a modal opened by the completion callback active', async () => {
+        const root: HTMLElement = fixture.nativeElement;
+        const content = root.querySelector('.t-root-content')!;
+        const open = jest.fn(() => service.open('Next').subscribe());
+
+        service.open('First').subscribe({complete: open});
+        fixture.detectChanges();
+
+        const context: TuiDialogContext<unknown> = fixture.debugElement.query(
+            By.css('tui-modal'),
+        ).componentInstance.context;
+
+        context.$implicit.complete();
+        await fixture.whenStable();
+
+        expect(open).toHaveBeenCalledTimes(1);
+        expect(root.querySelectorAll('tui-modal')).toHaveLength(1);
+        expect(content.hasAttribute('inert')).toBe(true);
+        open.mock.results[0]!.value.unsubscribe();
+    });
+
+    it('restores focus when the focused modal is destroyed', async () => {
+        const root: HTMLElement = fixture.nativeElement;
+        const trigger = root.querySelector('button')!;
+
+        trigger.focus();
+
+        const subscription = service.open('Test').subscribe();
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        const modal = root.querySelector<HTMLElement>('tui-modal')!;
+
+        modal.focus();
+        expect(document.activeElement).toBe(modal);
+
+        subscription.unsubscribe();
+        await fixture.whenStable();
+
+        expect(root.querySelector('tui-modal')).toBeNull();
+        expect(document.activeElement).toBe(trigger);
     });
 
     describe('active zone', () => {

@@ -10,6 +10,18 @@ import {TUI_ITALIAN_LANGUAGE_LAYOUT} from './layout';
 
 export const TUI_ITALIAN_LANGUAGE: TuiLanguage = {
     name: 'italian',
+    emojiGroups: [
+        'Smiley ed emozioni',
+        'Persone e corpo',
+        'Componenti',
+        'Animali & natura',
+        'Cibo e bevande',
+        'Viaggi & luoghi',
+        'Attività',
+        'Oggetti',
+        'Simboli',
+        'Bandiere',
+    ],
     ...TUI_ITALIAN_LANGUAGE_CORE,
     ...TUI_ITALIAN_LANGUAGE_KIT,
     ...TUI_ITALIAN_LANGUAGE_ADDON_TABLE,

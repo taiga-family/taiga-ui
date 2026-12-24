@@ -1,0 +1,93 @@
+@import '@taiga-ui/styles/utils';
+
+:host {
+    // Match the icon zoom at 150% OS font scaling.
+    --t-zoom: ~'clamp(0, (var(--tui-font-scale-factor, 1) - 1.4999) * 10000, 1)';
+
+    display: block;
+    margin: 0 0.25rem;
+    padding-block-end: 0.25rem;
+    transform: translate3d(0, 0, 0); // fix for Safari
+}
+
+.t-tabs {
+    padding: 0 1rem;
+}
+
+.t-tab {
+    font-size: 0;
+
+    &::before {
+        margin: 0;
+    }
+}
+
+.t-group {
+    display: flex;
+    inset-block-start: inherit;
+    scroll-margin-block-start: inherit;
+    background: inherit;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+
+    &[data-placeholder]::after {
+        content: attr(data-placeholder);
+        inline-size: 100%;
+        min-inline-size: 0;
+        font: 1rem/2rem monospace;
+        letter-spacing: calc(2rem - 1ch);
+        overflow-wrap: break-word;
+    }
+}
+
+.t-label {
+    position: sticky;
+    z-index: 1;
+    inline-size: 100%;
+    inset-block-start: inherit;
+    color: var(--tui-text-secondary);
+    font: var(--tui-typography-body-s);
+    font-weight: bold;
+    padding: 0.5rem 0.375rem;
+    box-sizing: border-box;
+    background: inherit;
+    unicode-bidi: plaintext;
+
+    &::first-letter {
+        text-transform: uppercase;
+    }
+}
+
+.t-button {
+    .button-base();
+
+    justify-content: center;
+    inline-size: var(--tui-height-s);
+    block-size: var(--tui-height-s);
+    color: inherit !important;
+    border-radius: var(--tui-radius-m);
+    cursor: pointer;
+    user-select: none;
+    font: calc(1.25rem + 0.3125rem * var(--t-zoom)) / 1 var(--tui-font-icon, var(--tui-typography-family-text));
+
+    tui-icon {
+        font-size: 1rem;
+
+        &[data-icon-start='font'] {
+            font-size: 1.25rem;
+        }
+    }
+
+    &_dropdown::after {
+        content: '';
+        position: absolute;
+        inset-inline-end: 0.25rem;
+        inset-block-end: 0.25rem;
+        inline-size: 1rem;
+        block-size: 1rem;
+        background: linear-gradient(135deg, transparent 85%, var(--tui-text-primary) 85%);
+    }
+}

@@ -96,6 +96,7 @@ export default defineConfig({
                             'projects/kit/components/input-phone-international/input-phone-international.style.less',
                             'projects/kit/components/preview/dialog/preview-dialog.style.less',
                             'projects/kit/components/tabs/tabs.style.less',
+                            'projects/kit/components/textarea/textarea.style.less',
                             'projects/addon-mobile/directives/dropdown-mobile/dropdown-mobile.style.less',
                             'projects/core/portals/modal/modal.style.less',
                             'projects/styles/components/cell.less',
