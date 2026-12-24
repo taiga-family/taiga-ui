@@ -104,7 +104,6 @@ async function main(): Promise<void> {
                 brief = desc ? ` — ${desc.replaceAll(/\s+/g, ' ').trim()}` : '';
             } catch {
                 // If reading fails, omit description silently
-                brief = '';
             }
 
             output.push(`- [${prettifyTitle(c.name)}](${url}.md)${brief}`);

@@ -239,11 +239,13 @@ export class PerformanceComparison {
             if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
                 throw new Error(
                     `Metrics directory not found: ${metricsPath}. Make sure performance tests have been run.`,
+                    {cause: error},
                 );
             }
 
             throw new Error(
                 `Failed to read metrics from ${metricsPath}: ${error instanceof Error ? error.message : String(error)}`,
+                {cause: error},
             );
         }
 
@@ -463,6 +465,7 @@ export class PerformanceComparison {
         } catch (error) {
             throw new Error(
                 `Failed to load current metrics: ${error instanceof Error ? error.message : String(error)}`,
+                {cause: error},
             );
         }
 
@@ -499,6 +502,7 @@ export class PerformanceComparison {
             } catch (error) {
                 throw new Error(
                     `Failed to create output directory '${outputDir}': ${error instanceof Error ? error.message : String(error)}`,
+                    {cause: error},
                 );
             }
 
@@ -507,6 +511,7 @@ export class PerformanceComparison {
             } catch (error) {
                 throw new Error(
                     `Failed to write performance report to '${outputPath}': ${error instanceof Error ? error.message : String(error)}`,
+                    {cause: error},
                 );
             }
 
@@ -526,6 +531,7 @@ export class PerformanceComparison {
         } catch (error) {
             throw new Error(
                 `Failed to create output directory '${outputDir}': ${error instanceof Error ? error.message : String(error)}`,
+                {cause: error},
             );
         }
 
@@ -534,6 +540,7 @@ export class PerformanceComparison {
         } catch (error) {
             throw new Error(
                 `Failed to write performance report to '${outputPath}': ${error instanceof Error ? error.message : String(error)}`,
+                {cause: error},
             );
         }
 
@@ -1752,6 +1759,7 @@ export class PerformanceReportAggregator {
         } catch (error) {
             throw new Error(
                 `Failed to search for markdown files in '${inputDir}': ${error instanceof Error ? error.message : String(error)}`,
+                {cause: error},
             );
         }
 
@@ -1778,6 +1786,7 @@ export class PerformanceReportAggregator {
         } catch (error) {
             throw new Error(
                 `Failed to extract table rows from markdown files: ${error instanceof Error ? error.message : String(error)}`,
+                {cause: error},
             );
         }
 
@@ -1981,6 +1990,7 @@ export class PerformanceReportAggregator {
         } catch (error) {
             throw new Error(
                 `Failed to create output directory '${outputDir}': ${error instanceof Error ? error.message : String(error)}`,
+                {cause: error},
             );
         }
 
@@ -1989,6 +1999,7 @@ export class PerformanceReportAggregator {
         } catch (error) {
             throw new Error(
                 `Failed to write empty report to '${outputFile}': ${error instanceof Error ? error.message : String(error)}`,
+                {cause: error},
             );
         }
 
@@ -2021,6 +2032,7 @@ export class PerformanceReportAggregator {
         } catch (error) {
             throw new Error(
                 `Failed to create output directory '${outputDir}': ${error instanceof Error ? error.message : String(error)}`,
+                {cause: error},
             );
         }
 
@@ -2029,6 +2041,7 @@ export class PerformanceReportAggregator {
         } catch (error) {
             throw new Error(
                 `Failed to write no-changes report to '${outputFile}': ${error instanceof Error ? error.message : String(error)}`,
+                {cause: error},
             );
         }
 
@@ -2084,6 +2097,7 @@ export class PerformanceReportAggregator {
         } catch (error) {
             throw new Error(
                 `Failed to create output directory '${outputDir}': ${error instanceof Error ? error.message : String(error)}`,
+                {cause: error},
             );
         }
 
@@ -2092,6 +2106,7 @@ export class PerformanceReportAggregator {
         } catch (error) {
             throw new Error(
                 `Failed to write aggregated report to '${outputFile}': ${error instanceof Error ? error.message : String(error)}`,
+                {cause: error},
             );
         }
 
