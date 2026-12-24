@@ -7,10 +7,7 @@ import {TUI_PLAYWRIGHT_MOBILE} from '../../../playwright.options';
 test.describe('SheetDialog', () => {
     test.use(TUI_PLAYWRIGHT_MOBILE);
 
-    test('centers the sheet as far as the safe area allows', async ({
-        browserName,
-        page,
-    }) => {
+    test('centers the sheet within the safe area', async ({browserName, page}) => {
         test.skip(browserName !== 'chromium', 'Safe area emulation requires Chromium');
 
         const viewport = {width: 760, height: 450};
@@ -26,8 +23,8 @@ test.describe('SheetDialog', () => {
         );
 
         for (const [insets, expected] of [
-            [{right: 44}, {x: (viewport.width - width) / 2, width}],
-            [{right: 84}, {x: viewport.width - width - 84, width}],
+            [{right: 44}, {x: (viewport.width - 44 - width) / 2, width}],
+            [{right: 84}, {x: (viewport.width - 84 - width) / 2, width}],
             [
                 {left: 84, right: 44},
                 {x: 84, width: viewport.width - 84 - 44},
