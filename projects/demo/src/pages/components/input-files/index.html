@@ -40,6 +40,9 @@
                         @case (7) {
                             Uploading files with accept attribute containing multiple extensions separated by spaces
                         }
+                        @case (8) {
+                            Drop zone sizes and sample file states in list and card layouts
+                        }
                     }
                 </ng-template>
             </tui-doc-example>
@@ -48,7 +51,7 @@
 
     <ng-template pageTab>
         <tui-doc-demo>
-            <label [tuiInputFiles]="size">
+            <label [tuiInputFiles]="zoneSize">
                 <input
                     #validator="tuiInputFilesValidator"
                     tuiInputFiles
@@ -121,9 +124,9 @@
             <tr
                 name="[tuiInputFiles]"
                 tuiDocAPIItem
-                type="TuiSizeL"
-                [items]="sizeVariants"
-                [(value)]="size"
+                type="TuiSizeL | TuiSizeS"
+                [items]="zoneSizeVariants"
+                [(value)]="zoneSize"
             >
                 drop zone size
             </tr>

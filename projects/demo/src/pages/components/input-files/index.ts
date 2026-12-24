@@ -3,7 +3,7 @@ import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {TuiDocControl} from '@demo/components/control';
 import {changeDetection} from '@demo/emulate/change-detection';
 import {TuiDemo} from '@demo/utils';
-import {type TuiSizeL} from '@taiga-ui/core';
+import {type TuiSizeL, type TuiSizeS} from '@taiga-ui/core';
 import {TuiFiles, tuiFilesAccepted} from '@taiga-ui/kit';
 import {map} from 'rxjs';
 
@@ -23,6 +23,7 @@ export default class PageComponent {
         'Camera capture',
         'Model',
         'Accept',
+        'File uploader',
     ];
 
     protected multiple = true;
@@ -45,6 +46,13 @@ export default class PageComponent {
     protected maxFileSize = this.maxFileSizeVariants[2]!;
     protected readonly sizeVariants: readonly TuiSizeL[] = ['m', 'l'];
     protected size = this.sizeVariants[0]!;
+    protected readonly zoneSizeVariants: ReadonlyArray<TuiSizeL | TuiSizeS> = [
+        's',
+        'm',
+        'l',
+    ];
+
+    protected zoneSize = this.zoneSizeVariants[1]!;
     protected readonly control = new FormControl<File[] | null>(null);
 
     protected readonly files$ = this.control.valueChanges.pipe(
