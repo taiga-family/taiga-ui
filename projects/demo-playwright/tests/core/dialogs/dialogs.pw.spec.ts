@@ -137,7 +137,46 @@ test.describe('Dialog', () => {
             }
         });
 
-        test('Default stays out of side safe areas', async ({page, browserName}) => {
+        test('Fullscreen centers content within asymmetric safe area', async ({
+            page,
+            browserName,
+        }) => {
+            test.skip(browserName !== 'chromium', 'Safe area is emulated through CDP');
+
+            const viewport = {width: 951, height: 669};
+            const insets = {right: 84};
+
+            await page.setViewportSize(viewport);
+            await tuiGoto(page, DemoRoute.Dialog);
+
+            const cdp = await page.context().newCDPSession(page);
+
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets});
+            await new TuiDocumentationPagePO(page)
+                .getExample('#fullscreen')
+                .getByRole('button', {name: 'Show fullscreen'})
+                .click();
+
+            for (const element of [
+                page.locator('tui-dialog [tuiHeader]'),
+                page.locator('tui-dialog footer'),
+            ]) {
+                await expect
+                    .poll(async () =>
+                        element.evaluate((node) => {
+                            const {left, right} = node.getBoundingClientRect();
+
+                            return (left + right) / 2;
+                        }),
+                    )
+                    .toBeCloseTo((viewport.width - insets.right) / 2, 1);
+            }
+        });
+
+        test('Default keeps equal gaps to side safe areas', async ({
+            page,
+            browserName,
+        }) => {
             test.skip(browserName !== 'chromium', 'Safe area is emulated through CDP');
 
             const cdp = await page.context().newCDPSession(page);
@@ -156,27 +195,32 @@ test.describe('Dialog', () => {
                 await page.setViewportSize(viewport);
                 await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets});
                 await expect
-                    .poll(async () => getSafeAreaOverlap(dialog, insets), {
-                        message: JSON.stringify(insets),
-                    })
+                    .poll(
+                        async () =>
+                            getSafeAreaGaps(dialog, insets).then(
+                                ([start = 0, end = 0]) => start - end,
+                            ),
+                        {message: JSON.stringify(insets)},
+                    )
                     .toBe(0);
             }
         });
 
-        test('Default stays centered with asymmetric safe area', async ({
+        test('Default stays centered within asymmetric safe area', async ({
             page,
             browserName,
         }) => {
             test.skip(browserName !== 'chromium', 'Safe area is emulated through CDP');
 
             const viewport = {width: 951, height: 669};
+            const insets = {right: 84};
 
             await page.setViewportSize(viewport);
             await tuiGoto(page, DemoRoute.Dialog);
 
             const cdp = await page.context().newCDPSession(page);
 
-            await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: {right: 84}});
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets});
             await new TuiDocumentationPagePO(page)
                 .getExample('#directive')
                 .getByRole('button', {name: 'Show dialog'})
@@ -190,7 +234,7 @@ test.describe('Dialog', () => {
                         return (left + right) / 2;
                     }),
                 )
-                .toBeCloseTo(viewport.width / 2, 1);
+                .toBeCloseTo((viewport.width - insets.right) / 2, 1);
         });
 
         test('Default keeps out of top and bottom safe areas', async ({
@@ -282,23 +326,6 @@ async function getSafeAreaGaps(
                         Number.parseFloat(paddingRight),
                 ),
             ];
-        },
-        {left, right},
-    );
-}
-
-async function getSafeAreaOverlap(
-    element: Locator,
-    {left = 0, right = 0}: {left?: number; right?: number},
-): Promise<number> {
-    return element.evaluate(
-        (node, safeArea) => {
-            const rect = node.getBoundingClientRect();
-
-            return Math.round(
-                Math.max(0, safeArea.left - rect.left) +
-                    Math.max(0, rect.right - innerWidth + safeArea.right),
-            );
         },
         {left, right},
     );
