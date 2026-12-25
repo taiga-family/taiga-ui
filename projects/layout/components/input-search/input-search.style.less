@@ -13,7 +13,8 @@
     gap: 0.25rem;
     grid-template: min-content / minmax(auto, @width);
     place-content: start center;
-    padding: ~'calc(0.5rem + env(safe-area-inset-top))' calc(@right - @shift) 0.5rem calc(@left + @shift);
+    padding: ~'calc(0.5rem + env(safe-area-inset-top))' calc(@right - @shift)
+        ~'calc(0.5rem + env(safe-area-inset-bottom))' calc(@left + @shift);
     background: var(--tui-service-backdrop);
     box-shadow: 0 0 0 5rem var(--tui-service-backdrop);
 
@@ -23,5 +24,7 @@
 }
 
 .t-content {
+    display: grid;
+    grid-auto-rows: minmax(0, auto);
     overflow: hidden;
 }

@@ -162,6 +162,31 @@ test.describe('Navigation', () => {
                     .toMatchObject({x: (viewport.width - width) / 2, width});
             }
         });
+
+        test('scrolls results within the remaining height', async ({page}) => {
+            const cdp = await page.context().newCDPSession(page);
+            const input = new TuiDocumentationPagePO(page)
+                .getExample('#input-search')
+                .locator('input')
+                .first();
+
+            const last = page
+                .locator('tui-input-search-content tui-scrollbar [tuiCell]')
+                .last();
+
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+                insets: {top: 82, bottom: 34},
+            });
+            await input.focus();
+            await page.keyboard.type('a');
+            await last.scrollIntoViewIfNeeded();
+
+            await expect
+                .poll(async () =>
+                    last.evaluate((element) => element.getBoundingClientRect().bottom),
+                )
+                .toBeLessThanOrEqual(466 - 34);
+        });
     });
 });
 
