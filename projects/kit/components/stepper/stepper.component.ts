@@ -78,7 +78,7 @@ export class TuiStepperComponent implements OnChanges {
         }
 
         event.preventDefault();
-        this.moveFocus(event.target, step);
+        this.moveFocus(event.target, this.el.matches(TUI_RTL_SELECTOR) ? -step : step);
     }
 
     protected onVertical(event: Event, step: number): void {

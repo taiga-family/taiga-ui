@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
+import {TuiItem} from '@taiga-ui/cdk';
 import {provideTaiga, TuiHint} from '@taiga-ui/core';
 import {TUI_TAB_ACTIVATE, TuiTabs, TuiTabsDirective} from '@taiga-ui/kit';
 
@@ -50,12 +51,33 @@ describe('Tabs', () => {
     })
     class WithHint {}
 
+    @Component({
+        imports: [TuiItem, TuiTabs],
+        template: `
+            <tui-tabs-with-more moreContent="More">
+                <button
+                    *tuiItem
+                    tuiTab
+                >
+                    First
+                </button>
+                <button
+                    *tuiItem
+                    tuiTab
+                >
+                    Second
+                </button>
+            </tui-tabs-with-more>
+        `,
+    })
+    class WithMore {}
+
     let fixture: ComponentFixture<Test>;
     let component: Test;
 
     beforeEach(async () => {
         TestBed.configureTestingModule({
-            imports: [Test, WithHint],
+            imports: [Test, WithHint, WithMore],
             providers: [provideTaiga()],
         });
         await TestBed.compileComponents();
@@ -89,6 +111,73 @@ describe('Tabs', () => {
         expect(first.classList.contains('_active')).toBe(false);
         expect(second.classList.contains('_active')).toBe(true);
         expect(first.style.getPropertyValue('--tui-anchor')).toMatch(/^--/);
+    });
+
+    describe('horizontal arrow keys', () => {
+        function press(key: string): void {
+            document.activeElement?.dispatchEvent(
+                new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}),
+            );
+        }
+
+        // jsdom does not match ":scope" in a descendant selector, so each host gets its own "dir"
+        function setDirection(root: HTMLElement, dir: string): void {
+            root.querySelectorAll('tui-tabs, nav, tui-tabs-with-more').forEach((host) =>
+                host.setAttribute('dir', dir),
+            );
+        }
+
+        function getFocused(): string | undefined {
+            return document.activeElement?.textContent?.trim();
+        }
+
+        it.each([
+            {dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+            {dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
+        ])('move focus in the visual direction in $dir', ({dir, next, previous}) => {
+            setDirection(fixture.nativeElement, dir);
+            getTabs()[1]?.nativeElement.focus();
+
+            press(next);
+
+            expect(getFocused()).toBe('3');
+
+            press(previous);
+            press(previous);
+
+            expect(getFocused()).toBe('1');
+        });
+
+        it.each([
+            {dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+            {dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
+        ])('reach the "more" button and return in $dir', ({dir, next, previous}) => {
+            const moreFixture = TestBed.createComponent(WithMore);
+
+            moreFixture.detectChanges();
+
+            const root = moreFixture.nativeElement as HTMLElement;
+
+            setDirection(root, dir);
+            root.querySelectorAll<HTMLElement>('[tuiTab]')[1]?.focus();
+
+            press(previous);
+            press(next);
+
+            expect(getFocused()).toBe('Second');
+
+            press(next);
+
+            expect(getFocused()).toBe('More');
+
+            press(next);
+
+            expect(getFocused()).toBe('More');
+
+            press(previous);
+
+            expect(getFocused()).toBe('Second');
+        });
     });
 
     describe('Tabs component', () => {

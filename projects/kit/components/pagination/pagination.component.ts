@@ -8,9 +8,10 @@ import {
     model,
     viewChildren,
 } from '@angular/core';
+import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
-import {tuiIsFocusedIn} from '@taiga-ui/cdk/utils/focus';
+import {tuiIsFocusedIn, tuiMoveFocus} from '@taiga-ui/cdk/utils/focus';
 import {tuiClamp} from '@taiga-ui/cdk/utils/math';
 import {TuiButton} from '@taiga-ui/core/components/button';
 import {TUI_COMMON_ICONS} from '@taiga-ui/core/tokens';
@@ -150,28 +151,14 @@ export class TuiPagination {
         this.updateIndex(index);
     }
 
-    protected onElementKeyDownArrowLeft(element: HTMLElement): void {
-        if (element === this.els()[0]?.nativeElement) {
-            return;
-        }
+    protected onElementKeyDownArrow(element: HTMLElement, step: number): void {
+        const elements = this.els().map(({nativeElement}) => nativeElement);
 
-        const previous = this.els().find(
-            (_, index, array) => array[index + 1]?.nativeElement === element,
+        tuiMoveFocus(
+            elements.indexOf(element),
+            elements,
+            this.el.matches(TUI_RTL_SELECTOR) ? -step : step,
         );
-
-        previous?.nativeElement.focus();
-    }
-
-    protected onElementKeyDownArrowRight(element: HTMLElement): void {
-        if (element === this.els()[this.els().length - 1]?.nativeElement) {
-            return;
-        }
-
-        const next = this.els().find(
-            (_, index, array) => array[index - 1]?.nativeElement === element,
-        );
-
-        next?.nativeElement.focus();
     }
 
     protected onArrowClick(step: -1 | 1): void {

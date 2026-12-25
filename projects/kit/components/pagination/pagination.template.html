@@ -27,8 +27,8 @@
                 [size]="buttonSize()"
                 [tabIndex]="elementIsFocusable(index) ? 0 : -1"
                 (click)="onElementClick(index)"
-                (keydown.arrowLeft.prevent)="onElementKeyDownArrowLeft(element)"
-                (keydown.arrowRight.prevent)="onElementKeyDownArrowRight(element)"
+                (keydown.arrowLeft.prevent)="onElementKeyDownArrow(element, -1)"
+                (keydown.arrowRight.prevent)="onElementKeyDownArrow(element, 1)"
             >
                 <ng-container *polymorpheusOutlet="content() || index + 1 as text; context: {$implicit: index}">
                     {{ text }}

@@ -14,6 +14,7 @@ import {
     TemplateRef,
     viewChild,
 } from '@angular/core';
+import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {type TuiActiveZone} from '@taiga-ui/cdk/directives/active-zone';
 import {TuiItem} from '@taiga-ui/cdk/directives/item';
 import {type TuiContext} from '@taiga-ui/cdk/types';
@@ -144,19 +145,23 @@ export class TuiTabsWithMore implements AfterViewChecked, AfterViewInit {
         );
     }
 
+    protected get rtl(): boolean {
+        return this.el.matches(TUI_RTL_SELECTOR);
+    }
+
     protected onClick(index: number): void {
         this.open = false;
         this.focusMore();
         this.activeItemIndex.set(index);
     }
 
-    protected onArrowRight(event: Event): void {
+    protected onNextArrow(event: Event): void {
         if (tuiIsElement(event.target) && tuiIsFocused(event.target)) {
             this.focusMore();
         }
     }
 
-    protected onArrowLeft(): void {
+    protected onPreviousArrow(): void {
         const {tabs} = this;
         let index = tabs.length - 2;
 
