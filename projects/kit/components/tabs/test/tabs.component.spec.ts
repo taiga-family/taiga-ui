@@ -53,14 +53,19 @@ describe('Tabs', () => {
     @Component({
         imports: [TuiTabs],
         template: `
-            <tui-tabs vertical>
+            <tui-tabs
+                vertical
+                [(activeItemIndex)]="activeItemIndex"
+            >
                 <button tuiTab>First</button>
                 <button tuiTab>Second</button>
                 <button tuiTab>Third</button>
             </tui-tabs>
         `,
     })
-    class Vertical {}
+    class Vertical {
+        public readonly activeItemIndex = model(1);
+    }
 
     let fixture: ComponentFixture<Test>;
     let component: Test;
@@ -113,18 +118,21 @@ describe('Tabs', () => {
         it('move focus to the first and the last tab without activating it', () => {
             const tabs = getTabs().map((tab) => tab.nativeElement as HTMLButtonElement);
 
+            component.activeItemIndex.set(1);
+            fixture.detectChanges();
             tabs[1]?.focus();
             press('End');
 
             expect(document.activeElement === tabs[2]).toBe(true);
+            expect(component.activeItemIndex()).toBe(1);
 
             press('Home');
 
             expect(document.activeElement === tabs[0]).toBe(true);
-            expect(component.activeItemIndex()).toBe(0);
+            expect(component.activeItemIndex()).toBe(1);
         });
 
-        it('work in vertical tabs', () => {
+        it('work in vertical tabs without activating them', () => {
             const vertical = TestBed.createComponent(Vertical);
 
             vertical.detectChanges();
@@ -137,10 +145,12 @@ describe('Tabs', () => {
             press('End');
 
             expect(document.activeElement === tabs[2]).toBe(true);
+            expect(vertical.componentInstance.activeItemIndex()).toBe(1);
 
             press('Home');
 
             expect(document.activeElement === tabs[0]).toBe(true);
+            expect(vertical.componentInstance.activeItemIndex()).toBe(1);
         });
     });
 
