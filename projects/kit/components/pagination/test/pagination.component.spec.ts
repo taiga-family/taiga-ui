@@ -234,6 +234,23 @@ describe('TuiPaginationComponent', () => {
             },
         );
 
+        it('exposes the active page only', () => {
+            const getCurrent = (): string[] =>
+                pageObject
+                    .getAllByAutomationId(`${testContext.prefix}element`)
+                    .map(({nativeElement}) => nativeElement as HTMLElement)
+                    .filter((element) => element.getAttribute('aria-current') === 'page')
+                    .map((element) => element.textContent?.trim() ?? '');
+
+            setParams({index: 0});
+
+            expect(getCurrent()).toEqual(['1']);
+
+            setParams({index: 25});
+
+            expect(getCurrent()).toEqual(['26']);
+        });
+
         it('if the first item is selected, the left arrow is disabled, the right arrow is enabled', () => {
             setParams({index: 0});
 
