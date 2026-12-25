@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
+import {TuiItem} from '@taiga-ui/cdk';
 import {provideTaiga, TuiHint} from '@taiga-ui/core';
 import {TUI_TAB_ACTIVATE, TuiTabs, TuiTabsDirective} from '@taiga-ui/kit';
 
@@ -50,12 +51,36 @@ describe('Tabs', () => {
     })
     class WithHint {}
 
+    @Component({
+        imports: [TuiItem, TuiTabs],
+        template: `
+            <tui-tabs-with-more
+                moreContent="More"
+                [activeItemIndex]="1"
+            >
+                <button
+                    *tuiItem
+                    tuiTab
+                >
+                    First
+                </button>
+                <button
+                    *tuiItem
+                    tuiTab
+                >
+                    Second
+                </button>
+            </tui-tabs-with-more>
+        `,
+    })
+    class WithMore {}
+
     let fixture: ComponentFixture<Test>;
     let component: Test;
 
     beforeEach(async () => {
         TestBed.configureTestingModule({
-            imports: [Test, WithHint],
+            imports: [Test, WithHint, WithMore],
             providers: [provideTaiga()],
         });
         await TestBed.compileComponents();
@@ -89,6 +114,77 @@ describe('Tabs', () => {
         expect(first.classList.contains('_active')).toBe(false);
         expect(second.classList.contains('_active')).toBe(true);
         expect(first.style.getPropertyValue('--tui-anchor')).toMatch(/^--/);
+    });
+
+    describe('horizontal arrow keys', () => {
+        function press(key: string): void {
+            document.activeElement?.dispatchEvent(
+                new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}),
+            );
+        }
+
+        function getFocused(): string | undefined {
+            return document.activeElement?.textContent?.trim();
+        }
+
+        afterEach(() => document.body.removeAttribute('dir'));
+
+        it.each([
+            {page: 'ltr', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+            {page: 'ltr', dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
+            {page: 'rtl', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+        ])(
+            'move focus in the visual direction in $dir inside $page',
+            ({page, dir, next, previous}) => {
+                document.body.dir = page;
+                fixture.nativeElement.dir = dir;
+                getTabs()[1]?.nativeElement.focus();
+
+                press(next);
+
+                expect(getFocused()).toBe('3');
+
+                press(previous);
+                press(previous);
+
+                expect(getFocused()).toBe('1');
+            },
+        );
+
+        it.each([
+            {page: 'ltr', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+            {page: 'ltr', dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
+            {page: 'rtl', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+        ])(
+            'reach the "more" button and return in $dir inside $page',
+            ({page, dir, next, previous}) => {
+                const moreFixture = TestBed.createComponent(WithMore);
+
+                moreFixture.detectChanges();
+
+                const root = moreFixture.nativeElement as HTMLElement;
+                const second = root.querySelectorAll<HTMLElement>('[tuiTab]')[1];
+
+                document.body.dir = page;
+                root.dir = dir;
+
+                // An overflown tab is hidden and can not be focused in a browser
+                expect(second?.closest('.t-overflown')).toBeNull();
+
+                second?.focus();
+                press(next);
+
+                expect(getFocused()).toBe('More');
+
+                press(next);
+
+                expect(getFocused()).toBe('More');
+
+                press(previous);
+
+                expect(getFocused()).toBe('Second');
+            },
+        );
     });
 
     describe('Tabs component', () => {

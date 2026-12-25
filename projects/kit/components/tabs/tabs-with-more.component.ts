@@ -144,19 +144,23 @@ export class TuiTabsWithMore implements AfterViewChecked, AfterViewInit {
         );
     }
 
+    protected get rtl(): boolean {
+        return !!this.el.closest('[dir="ltr"], [dir="rtl"]')?.matches('[dir="rtl"]');
+    }
+
     protected onClick(index: number): void {
         this.open = false;
         this.focusMore();
         this.activeItemIndex.set(index);
     }
 
-    protected onArrowRight(event: Event): void {
+    protected onNextArrow(event: Event): void {
         if (tuiIsElement(event.target) && tuiIsFocused(event.target)) {
             this.focusMore();
         }
     }
 
-    protected onArrowLeft(): void {
+    protected onPreviousArrow(): void {
         const {tabs} = this;
         let index = tabs.length - 2;
 
