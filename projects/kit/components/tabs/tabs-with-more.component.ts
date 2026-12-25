@@ -14,7 +14,6 @@ import {
     TemplateRef,
     viewChild,
 } from '@angular/core';
-import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {type TuiActiveZone} from '@taiga-ui/cdk/directives/active-zone';
 import {TuiItem} from '@taiga-ui/cdk/directives/item';
 import {type TuiContext} from '@taiga-ui/cdk/types';
@@ -146,7 +145,7 @@ export class TuiTabsWithMore implements AfterViewChecked, AfterViewInit {
     }
 
     protected get rtl(): boolean {
-        return this.el.matches(TUI_RTL_SELECTOR);
+        return !!this.el.closest('[dir="ltr"], [dir="rtl"]')?.matches('[dir="rtl"]');
     }
 
     protected onClick(index: number): void {

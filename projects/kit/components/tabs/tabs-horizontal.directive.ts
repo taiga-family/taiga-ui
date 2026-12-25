@@ -91,7 +91,9 @@ export class TuiTabsHorizontal implements AfterViewChecked {
     }
 
     protected onKeyDownArrow(current: HTMLElement, step: number): void {
-        this.tabs.moveFocus(current, this.el.matches(TUI_RTL_SELECTOR) ? -step : step);
+        const rtl = this.el.closest('[dir="ltr"], [dir="rtl"]')?.matches('[dir="rtl"]');
+
+        this.tabs.moveFocus(current, rtl ? -step : step);
     }
 
     // TODO: Remove when anchor positioning will be available in all modern browsers: https://caniuse.com/css-anchor-positioning

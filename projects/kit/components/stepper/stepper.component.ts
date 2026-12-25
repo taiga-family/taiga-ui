@@ -77,8 +77,10 @@ export class TuiStepperComponent implements OnChanges {
             return;
         }
 
+        const rtl = this.el.closest('[dir="ltr"], [dir="rtl"]')?.matches('[dir="rtl"]');
+
         event.preventDefault();
-        this.moveFocus(event.target, this.el.matches(TUI_RTL_SELECTOR) ? -step : step);
+        this.moveFocus(event.target, rtl ? -step : step);
     }
 
     protected onVertical(event: Event, step: number): void {

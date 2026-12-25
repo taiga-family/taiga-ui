@@ -7,10 +7,7 @@ describe('Stepper', () => {
     @Component({
         imports: [TuiStepper],
         template: `
-            <tui-stepper
-                [attr.dir]="dir()"
-                [orientation]="orientation()"
-            >
+            <tui-stepper [orientation]="orientation()">
                 <button tuiStep>First</button>
                 <button tuiStep>Second</button>
                 <button tuiStep>Third</button>
@@ -20,7 +17,6 @@ describe('Stepper', () => {
     })
     class Test {
         public readonly orientation = input<TuiOrientation>('horizontal');
-        public readonly dir = input('ltr');
     }
 
     let fixture: ComponentFixture<Test>;
@@ -38,6 +34,8 @@ describe('Stepper', () => {
         steps = Array.from(fixture.nativeElement.querySelectorAll('[tuiStep]'));
     });
 
+    afterEach(() => document.body.removeAttribute('dir'));
+
     function press(key: string): void {
         document.activeElement?.dispatchEvent(
             new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}),
@@ -45,26 +43,30 @@ describe('Stepper', () => {
     }
 
     it.each([
-        {dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
-        {dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
-    ])('moves focus in the visual direction in $dir', ({dir, next, previous}) => {
-        fixture.componentRef.setInput('dir', dir);
-        fixture.detectChanges();
-        steps[1]?.focus();
+        {page: 'ltr', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+        {page: 'ltr', dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
+        {page: 'rtl', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+    ])(
+        'moves focus in the visual direction in $dir inside $page',
+        ({page, dir, next, previous}) => {
+            document.body.dir = page;
+            fixture.nativeElement.dir = dir;
+            steps[1]?.focus();
 
-        press(next);
+            press(next);
 
-        expect(document.activeElement).toBe(steps[2]);
+            expect(document.activeElement).toBe(steps[2]);
 
-        press(previous);
-        press(previous);
+            press(previous);
+            press(previous);
 
-        expect(document.activeElement).toBe(steps[0]);
-    });
+            expect(document.activeElement).toBe(steps[0]);
+        },
+    );
 
     it('keeps the vertical arrow keys in RTL', () => {
         fixture.componentRef.setInput('orientation', 'vertical');
-        fixture.componentRef.setInput('dir', 'rtl');
+        fixture.nativeElement.dir = 'rtl';
         fixture.detectChanges();
         steps[1]?.focus();
 

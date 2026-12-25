@@ -8,7 +8,6 @@ import {
     model,
     viewChildren,
 } from '@angular/core';
-import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
 import {tuiIsFocusedIn, tuiMoveFocus} from '@taiga-ui/cdk/utils/focus';
@@ -153,12 +152,9 @@ export class TuiPagination {
 
     protected onElementKeyDownArrow(element: HTMLElement, step: number): void {
         const elements = this.els().map(({nativeElement}) => nativeElement);
+        const rtl = this.el.closest('[dir="ltr"], [dir="rtl"]')?.matches('[dir="rtl"]');
 
-        tuiMoveFocus(
-            elements.indexOf(element),
-            elements,
-            this.el.matches(TUI_RTL_SELECTOR) ? -step : step,
-        );
+        tuiMoveFocus(elements.indexOf(element), elements, rtl ? -step : step);
     }
 
     protected onArrowClick(step: -1 | 1): void {

@@ -54,7 +54,10 @@ describe('Tabs', () => {
     @Component({
         imports: [TuiItem, TuiTabs],
         template: `
-            <tui-tabs-with-more moreContent="More">
+            <tui-tabs-with-more
+                moreContent="More"
+                [activeItemIndex]="1"
+            >
                 <button
                     *tuiItem
                     tuiTab
@@ -120,64 +123,68 @@ describe('Tabs', () => {
             );
         }
 
-        // jsdom does not match ":scope" in a descendant selector, so each host gets its own "dir"
-        function setDirection(root: HTMLElement, dir: string): void {
-            root.querySelectorAll('tui-tabs, nav, tui-tabs-with-more').forEach((host) =>
-                host.setAttribute('dir', dir),
-            );
-        }
-
         function getFocused(): string | undefined {
             return document.activeElement?.textContent?.trim();
         }
 
-        it.each([
-            {dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
-            {dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
-        ])('move focus in the visual direction in $dir', ({dir, next, previous}) => {
-            setDirection(fixture.nativeElement, dir);
-            getTabs()[1]?.nativeElement.focus();
-
-            press(next);
-
-            expect(getFocused()).toBe('3');
-
-            press(previous);
-            press(previous);
-
-            expect(getFocused()).toBe('1');
-        });
+        afterEach(() => document.body.removeAttribute('dir'));
 
         it.each([
-            {dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
-            {dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
-        ])('reach the "more" button and return in $dir', ({dir, next, previous}) => {
-            const moreFixture = TestBed.createComponent(WithMore);
+            {page: 'ltr', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+            {page: 'ltr', dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
+            {page: 'rtl', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+        ])(
+            'move focus in the visual direction in $dir inside $page',
+            ({page, dir, next, previous}) => {
+                document.body.dir = page;
+                fixture.nativeElement.dir = dir;
+                getTabs()[1]?.nativeElement.focus();
 
-            moreFixture.detectChanges();
+                press(next);
 
-            const root = moreFixture.nativeElement as HTMLElement;
+                expect(getFocused()).toBe('3');
 
-            setDirection(root, dir);
-            root.querySelectorAll<HTMLElement>('[tuiTab]')[1]?.focus();
+                press(previous);
+                press(previous);
 
-            press(previous);
-            press(next);
+                expect(getFocused()).toBe('1');
+            },
+        );
 
-            expect(getFocused()).toBe('Second');
+        it.each([
+            {page: 'ltr', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+            {page: 'ltr', dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
+            {page: 'rtl', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+        ])(
+            'reach the "more" button and return in $dir inside $page',
+            ({page, dir, next, previous}) => {
+                const moreFixture = TestBed.createComponent(WithMore);
 
-            press(next);
+                moreFixture.detectChanges();
 
-            expect(getFocused()).toBe('More');
+                const root = moreFixture.nativeElement as HTMLElement;
+                const second = root.querySelectorAll<HTMLElement>('[tuiTab]')[1];
 
-            press(next);
+                document.body.dir = page;
+                root.dir = dir;
 
-            expect(getFocused()).toBe('More');
+                // An overflown tab is hidden and can not be focused in a browser
+                expect(second?.closest('.t-overflown')).toBeNull();
 
-            press(previous);
+                second?.focus();
+                press(next);
 
-            expect(getFocused()).toBe('Second');
-        });
+                expect(getFocused()).toBe('More');
+
+                press(next);
+
+                expect(getFocused()).toBe('More');
+
+                press(previous);
+
+                expect(getFocused()).toBe('Second');
+            },
+        );
     });
 
     describe('Tabs component', () => {
