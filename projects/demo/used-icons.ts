@@ -103,7 +103,6 @@ export const TUI_USED_ICONS = [
     '@tui.dollar-sign',
     '@tui.download',
     '@tui.drama',
-    '@tui.droplet',
     '@tui.edit',
     '@tui.ellipsis',
     '@tui.ellipsis-vertical',

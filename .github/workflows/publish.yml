@@ -28,16 +28,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: taiga-family/actions/setup-variables@81cb55a2c1685e45ea591772e6bc9fd1d6b83765 # v2.24.0
-      - uses: taiga-family/actions/setup-node@81cb55a2c1685e45ea591772e6bc9fd1d6b83765 # v2.24.0
+      - uses: taiga-family/actions/setup-variables@6425bf6ff2294cf1e1c3ecfae6aa29a309b9c0bf # v2.33.0
+      - uses: taiga-family/actions/setup-node@6425bf6ff2294cf1e1c3ecfae6aa29a309b9c0bf # v2.33.0
       # TODO: remove once `taiga-family/actions/setup-npm` restores TLS verification itself
       - name: Restore TLS certificate validation
         run: npm config set strict-ssl true
-      - uses: taiga-family/actions/setup-npm@81cb55a2c1685e45ea591772e6bc9fd1d6b83765 # v2.24.0
+      - uses: taiga-family/actions/setup-npm@6425bf6ff2294cf1e1c3ecfae6aa29a309b9c0bf # v2.33.0
 
       - run: npx nx run-many -t publish
 
-      - uses: taiga-family/actions/read-package-json@81cb55a2c1685e45ea591772e6bc9fd1d6b83765 # v2.24.0
+      - uses: taiga-family/actions/read-package-json@6425bf6ff2294cf1e1c3ecfae6aa29a309b9c0bf # v2.33.0
         id: info
 
   # separate job without `id-token: write`: third-party steps must not be able to request the npm OIDC token
@@ -50,7 +50,7 @@ jobs:
     permissions: {}
     steps:
       - name: Announce to Time messenger
-        uses: taiga-family/actions/messenger-mattermost-announce@81cb55a2c1685e45ea591772e6bc9fd1d6b83765 # v2.24.0
+        uses: taiga-family/actions/messenger-mattermost-announce@6425bf6ff2294cf1e1c3ecfae6aa29a309b9c0bf # v2.33.0
         continue-on-error: true
         with:
           url: ${{ secrets.ANNOUNCE_WEBHOOK }}
@@ -59,7 +59,7 @@ jobs:
           ca-cert: ${{ secrets.ANNOUNCE_CA_CERT }}
 
       - name: Announce to Telegram messenger
-        uses: taiga-family/actions/messenger-telegram-announce@81cb55a2c1685e45ea591772e6bc9fd1d6b83765 # v2.24.0
+        uses: taiga-family/actions/messenger-telegram-announce@6425bf6ff2294cf1e1c3ecfae6aa29a309b9c0bf # v2.33.0
         continue-on-error: true
         with:
           chatId: ${{ secrets.TAIGA_TELEGRAM_CHAT_ID }}
@@ -77,12 +77,12 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: taiga-family/actions/setup-variables@81cb55a2c1685e45ea591772e6bc9fd1d6b83765 # v2.24.0
-      - uses: taiga-family/actions/setup-node@81cb55a2c1685e45ea591772e6bc9fd1d6b83765 # v2.24.0
+      - uses: taiga-family/actions/setup-variables@6425bf6ff2294cf1e1c3ecfae6aa29a309b9c0bf # v2.33.0
+      - uses: taiga-family/actions/setup-node@6425bf6ff2294cf1e1c3ecfae6aa29a309b9c0bf # v2.33.0
       # TODO: remove once `taiga-family/actions/setup-npm` restores TLS verification itself
       - name: Restore TLS certificate validation
         run: npm config set strict-ssl true
-      - uses: taiga-family/actions/setup-npm@81cb55a2c1685e45ea591772e6bc9fd1d6b83765 # v2.24.0
+      - uses: taiga-family/actions/setup-npm@6425bf6ff2294cf1e1c3ecfae6aa29a309b9c0bf # v2.33.0
       - run: npx ts-node ./scripts/publish-canary.ts
 
 concurrency:

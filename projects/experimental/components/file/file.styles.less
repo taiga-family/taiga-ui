@@ -83,6 +83,13 @@
 
     &[data-orientation='horizontal'] {
         grid-column: 1 / -1;
+        box-shadow: inset 0 1px var(--tui-border-normal);
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+
+        &:not([tuiCellStretch]) {
+            padding-inline: 0;
+        }
 
         &[data-size='m'] [tuiAvatar] {
             clip-path: inset(0 round var(--tui-radius-m));
@@ -114,7 +121,7 @@
 
             tui-icon,
             [tuiIconButton] {
-                --tui-icon-size: 1rem;
+                --tui-icon-size: 0.875rem;
             }
         }
 
@@ -131,6 +138,7 @@
         max-inline-size: 6rem;
         flex: 1 1 auto;
         border-radius: 1rem;
+        contain: inline-size;
 
         > label {
             flex-direction: column;

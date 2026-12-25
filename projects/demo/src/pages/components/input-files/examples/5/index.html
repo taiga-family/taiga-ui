@@ -1,44 +1,54 @@
 <label tuiInputFiles>
     <input
+        multiple
         tuiInputFiles
-        [formControl]="control"
+        [(ngModel)]="files"
     />
-    <ng-template let-dragged>
-        @if (dragged) {
-            <div
-                appearance="secondary"
-                size="l"
-                tuiAvatar="@tui.droplet"
-            ></div>
-            <div>
-                Drop it like it's hot!
-                <br />
-                <br />
-            </div>
-        } @else {
-            <div
-                appearance="secondary"
-                size="l"
-                tuiAvatar="@tui.cloud-upload"
-            ></div>
-            <div>
-                Drag and drop file here or
-                <a tuiLink>click to upload</a>
-            </div>
-            <div class="types">PNG, JPG, JPEG, PNG, etc</div>
-        }
-    </ng-template>
 </label>
 
-<tui-files>
-    <tui-file
-        [file]="file"
-        [leftContent]="content"
-    >
-        <span>file is on checking</span>
-    </tui-file>
-</tui-files>
+@if (files().length) {
+    <div class="files">
+        @for (file of files(); track file) {
+            @let error = (file | tuiFileRejected | async)?.content;
+            @let image = file.type.startsWith('image/');
 
-<ng-template #content>
-    <tui-icon icon="@tui.clock" />
-</ng-template>
+            <div
+                orientation="horizontal"
+                tuiFile
+            >
+                @if (image) {
+                    <img
+                        alt=""
+                        [src]="file | tuiFile"
+                    />
+                }
+                @if (!image || error) {
+                    <tui-icon
+                        [icon]="error ? '@tui.circle-x' : '@tui.file'"
+                        [tuiAppearance]="error ? 'action-destructive' : ''"
+                    />
+                }
+                <div
+                    tuiFade
+                    tuiTitle
+                >
+                    <div class="name">{{ file.name }}</div>
+                    <div tuiSubtitle>
+                        @if (error) {
+                            <span tuiAppearance="action-destructive">{{ error }}</span>
+                        } @else {
+                            {{ formatSize(['B', 'KB', 'MB'], file.size) }}
+                        }
+                    </div>
+                </div>
+                <button
+                    tuiButtonX
+                    type="button"
+                    (click)="remove(file)"
+                >
+                    Remove
+                </button>
+            </div>
+        }
+    </div>
+}

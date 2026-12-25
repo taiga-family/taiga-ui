@@ -29,12 +29,6 @@
     }
 
     &[data-inline='center'] {
-        @left: env(safe-area-inset-left);
-        @right: env(safe-area-inset-right);
-        @max-shift: ~'max(0px, (100vw - 100% - @{left} - @{right}) / 2)';
-
-        translate: ~'clamp(-1 * @{max-shift}, (@{right} - @{left}) / 2, @{max-shift})';
-
         --tui-from: translateY(-2rem);
     }
 

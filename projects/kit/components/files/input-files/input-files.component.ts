@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import {TUI_VERSION} from '@taiga-ui/cdk/constants';
 import {type TuiContext} from '@taiga-ui/cdk/types';
-import {type TuiSizeL} from '@taiga-ui/core/types';
+import {type TuiSizeL, type TuiSizeS} from '@taiga-ui/core/types';
 import {PolymorpheusComponent, PolymorpheusOutlet} from '@taiga-ui/polymorpheus';
 
 import {TuiInputFilesContent} from './input-files.content';
@@ -59,7 +59,7 @@ export class TuiInputFiles {
 
     public readonly input = contentChild(TuiInputFilesDirective);
 
-    public readonly size = input<TuiSizeL | ''>(this.options.size, {
+    public readonly size = input<TuiSizeL | TuiSizeS | ''>(this.options.size, {
         alias: 'tuiInputFiles',
     });
 
