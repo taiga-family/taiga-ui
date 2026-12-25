@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import {TUI_VERSION} from '@taiga-ui/cdk/constants';
 import {tuiTakeUntilDestroyed, tuiZonefree} from '@taiga-ui/cdk/observables';
-import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
+import {tuiInjectElement, tuiIsElementEditable} from '@taiga-ui/cdk/utils/dom';
 import {tuiIsFocusedIn, tuiMoveFocus} from '@taiga-ui/cdk/utils/focus';
 import {tuiIsPresent} from '@taiga-ui/cdk/utils/miscellaneous';
 import {TuiCell, tuiCellOptionsProvider} from '@taiga-ui/core/components/cell';
@@ -57,6 +57,8 @@ import {TuiOptionWithValue} from './option-with-value.directive';
         '(focusin)': 'onFocusIn($event.relatedTarget, $event.currentTarget)',
         '(keydown.arrowDown.prevent)': 'onKeyDownArrow($event.target, 1)',
         '(keydown.arrowUp.prevent)': 'onKeyDownArrow($event.target, -1)',
+        '(keydown.end)': 'onEdge($event, -1)',
+        '(keydown.home)': 'onEdge($event, 1)',
         '(keydown.shift.tab)': 'handleFocusLossIfNecessary()',
         '(keydown.tab)': 'handleFocusLossIfNecessary()',
         '(mousedown.prevent)': '(0)',
@@ -114,6 +116,21 @@ export class TuiDataListComponent<T>
         return this.el.parentElement?.closest('[role="menu"],[role="listbox"]')
             ? null
             : this.el.role;
+    }
+
+    protected onEdge(event: Event, step: number): void {
+        const {elements, origin} = this;
+
+        // Editable textfields get focus back and move the caret instead
+        if (
+            !elements.includes(event.target as HTMLElement) ||
+            (origin && tuiIsElementEditable(origin))
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+        tuiMoveFocus(step > 0 ? -1 : elements.length, elements, step);
     }
 
     protected onFocusIn(relatedTarget: HTMLElement, currentTarget: HTMLElement): void {
