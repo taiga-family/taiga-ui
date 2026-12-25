@@ -140,6 +140,10 @@ export class TuiRange extends TuiControl<[number, number]> {
     }
 
     protected changeByFraction(delta: number, target: HTMLElement): void {
+        if (!this.interactive()) {
+            return;
+        }
+
         const isEndThumb = this.isEndThumb(target);
         const index = isEndThumb ? 1 : 0;
         const value = this.value()[index];
@@ -150,6 +154,8 @@ export class TuiRange extends TuiControl<[number, number]> {
         const newValue = this.toValue(
             delta > 0 ? Math.min(fraction, max) : Math.max(fraction, min),
         );
+
+        this.lastActiveThumb = isEndThumb ? 'end' : 'start';
 
         if ((newValue - value) * delta > 0) {
             this.processValue(newValue, isEndThumb);
@@ -212,6 +218,9 @@ export class TuiRange extends TuiControl<[number, number]> {
     }
 
     private checkDistance(distance: number): boolean {
-        return tuiClamp(distance, this.margin(), this.limit()) === distance;
+        const allowed = tuiClamp(distance, this.margin(), this.limit());
+
+        // 0.3 - 0.1 is less than 0.2
+        return !tuiRound(allowed - distance, TUI_FLOATING_PRECISION);
     }
 }

@@ -16,6 +16,7 @@ describe('TuiRange Home, End, PageUp and PageDown keys', () => {
                 [margin]="margin()"
                 [max]="max()"
                 [min]="min()"
+                [readonly]="readonly()"
                 [step]="step()"
             />
         `,
@@ -28,6 +29,7 @@ describe('TuiRange Home, End, PageUp and PageDown keys', () => {
         public readonly margin = signal(0);
         public readonly max = signal(100);
         public readonly min = signal(0);
+        public readonly readonly = signal(false);
         public readonly step = signal(1);
     }
 
@@ -78,6 +80,14 @@ describe('TuiRange Home, End, PageUp and PageDown keys', () => {
     });
 
     it('move the last active thumb when the track is focused', () => {
+        press('Home', 'start');
+        press('PageUp', 'host');
+
+        expect(component.control.value).toEqual([10, 60]);
+    });
+
+    it('remember the active thumb even when it can not move', () => {
+        component.control.setValue([0, 60]);
         press('Home', 'start');
         press('PageUp', 'host');
 
@@ -168,6 +178,47 @@ describe('TuiRange Home, End, PageUp and PageDown keys', () => {
         press('End', 'end');
 
         expect(component.control.value).toEqual([0, 1000]);
+    });
+
+    it.each(['Home', 'End', 'PageDown', 'PageUp'])(
+        '%s does nothing when the control is read-only or disabled',
+        (key) => {
+            component.readonly.set(true);
+            press(key, 'start');
+            press(key, 'end');
+
+            expect(component.control.value).toEqual([40, 60]);
+
+            component.readonly.set(false);
+            component.control.disable();
+            press(key, 'host');
+
+            expect(component.control.value).toEqual([40, 60]);
+        },
+    );
+
+    it('reach the values allowed by margin and limit with a decimal step', () => {
+        component.max.set(1);
+        component.step.set(0.1);
+        component.margin.set(0.2);
+        component.control.setValue([0.1, 0.5]);
+        press('Home', 'end');
+
+        expect(component.control.value).toEqual([0.1, 0.3]);
+
+        component.margin.set(0);
+        component.limit.set(0.3);
+        press('End', 'end');
+
+        expect(component.control.value).toEqual([0.1, 0.4]);
+    });
+
+    it('end stops at the last full step like the native slider', () => {
+        component.step.set(30);
+        component.control.setValue([0, 60]);
+        press('End', 'end');
+
+        expect(component.control.value).toEqual([0, 90]);
     });
 
     it('do not emit when the thumb is already at the edge', () => {
