@@ -116,8 +116,10 @@ export class TuiTextfieldMultiComponent<T> extends TuiTextfieldComponent<T> {
         );
     }
 
-    protected onLeft(event: Event): void {
-        if (this.value() || !tuiIsElement(event.currentTarget)) {
+    protected onArrow(event: Event, left: boolean): void {
+        const rtl = !!this.el.closest('[dir="ltr"], [dir="rtl"]')?.matches('[dir="rtl"]');
+
+        if (left === rtl || this.value() || !tuiIsElement(event.currentTarget)) {
             return;
         }
 
