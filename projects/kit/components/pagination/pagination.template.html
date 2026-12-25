@@ -23,6 +23,7 @@
                 type="button"
                 class="t-button"
                 [appearance]="getElementMode(index)"
+                [attr.aria-current]="isActive(index) ? 'page' : null"
                 [disabled]="disabled()"
                 [size]="buttonSize()"
                 [tabIndex]="elementIsFocusable(index) ? 0 : -1"
