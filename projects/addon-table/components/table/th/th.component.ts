@@ -23,6 +23,7 @@ import {TUI_TABLE_OPTIONS, TuiSortDirection} from '../table.options';
     styleUrl: './th.style.less',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
+        '[attr.aria-sort]': 'ariaSort',
         '[class._sticky]': 'sticky()',
         '[style.max-width.px]': 'width() || maxWidth()',
         '[style.min-width.px]': 'width() || minWidth()',
@@ -71,6 +72,16 @@ export class TuiTableTh<T extends Partial<Record<keyof T, unknown>>> {
         }
 
         return this.options.sortIcons.off;
+    }
+
+    protected get ariaSort(): 'ascending' | 'descending' | null {
+        if (!this.isCurrent) {
+            return null;
+        }
+
+        return this.table?.direction() === TuiSortDirection.Asc
+            ? 'ascending'
+            : 'descending';
     }
 
     protected updateSorterAndDirection(): void {
