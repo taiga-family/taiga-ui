@@ -7,6 +7,7 @@ import {
     signal,
 } from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
+import {WA_NAVIGATOR} from '@ng-web-apis/common';
 import {TUI_DOC_COPY_PAGE_TEXTS, TUI_DOC_ICONS} from '@taiga-ui/addon-doc/tokens';
 import {TUI_FALSE_HANDLER} from '@taiga-ui/cdk/constants';
 import {TuiButton} from '@taiga-ui/core/components/button';
@@ -34,7 +35,8 @@ const COPIED_TIMEOUT = 1500;
 })
 export class TuiDocCopyPage {
     private readonly clipboard = inject(Clipboard);
-    private readonly cache = new Map<string, string>();
+    private readonly navigator = inject(WA_NAVIGATOR);
+    private readonly cache = new Map<string, Promise<string>>();
     private readonly copied$ = new Subject<void>();
 
     protected readonly icons = inject(TUI_DOC_ICONS);
@@ -58,27 +60,43 @@ export class TuiDocCopyPage {
     // Fetched lazily on click (not on every navigation) and cached per URL so a repeat click reuses it.
     protected async copy(): Promise<void> {
         const url = this.url();
-        const markdown = this.cache.get(url) ?? (await this.fetchMarkdown(url));
+        const markdown = this.cache.get(url) ?? this.fetchMarkdown(url);
 
-        if (!markdown || !this.clipboard.copy(markdown)) {
-            return;
+        if (await this.write(markdown)) {
+            this.cache.set(url, markdown);
+            this.copied$.next();
         }
-
-        this.cache.set(url, markdown);
-        this.copied$.next();
     }
 
-    private async fetchMarkdown(url: string): Promise<string | null> {
+    private async write(markdown: Promise<string>): Promise<boolean> {
         try {
-            const response = await fetch(url);
+            if (typeof ClipboardItem === 'undefined') {
+                return this.clipboard.copy(await markdown);
+            }
 
-            const isHtml = (response.headers.get('content-type') ?? '').includes(
-                'text/html',
-            );
+            // Handed over still loading: a write started once a slow twin arrives is past the click.
+            await this.navigator.clipboard.write([
+                new ClipboardItem({
+                    'text/plain': markdown.then(
+                        (text) => new Blob([text], {type: 'text/plain'}),
+                    ),
+                }),
+            ]);
 
-            return response.ok && !isHtml ? await response.text() : null;
+            return true;
         } catch {
-            return null;
+            return false;
         }
+    }
+
+    private async fetchMarkdown(url: string): Promise<string> {
+        const response = await fetch(url);
+        const isHtml = (response.headers.get('content-type') ?? '').includes('text/html');
+
+        if (!response.ok || isHtml) {
+            throw new Error(`No Markdown twin at ${url}`);
+        }
+
+        return response.text();
     }
 }

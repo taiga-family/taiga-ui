@@ -179,5 +179,78 @@ describe('Copy page', () => {
 
             expect(copy).not.toHaveBeenCalled();
         });
+
+        describe('in a secure context', () => {
+            class ClipboardItemStub {
+                constructor(public readonly items: Record<string, Promise<Blob>>) {}
+            }
+
+            const write = jest.fn(
+                async ([item]: ClipboardItemStub[]) => item?.items['text/plain'],
+            );
+
+            async function written(): Promise<string> {
+                const [[item]] = write.mock.calls[0] ?? [[]];
+                const blob = await item?.items['text/plain'];
+
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+
+                    reader.onload = () => resolve(String(reader.result));
+                    reader.readAsText(blob ?? new Blob());
+                });
+            }
+
+            function label(fixture: ComponentFixture<TuiDocCopyPage>): string {
+                fixture.detectChanges();
+
+                return fixture.nativeElement
+                    .querySelector('.t-action')
+                    .textContent.trim();
+            }
+
+            beforeEach(() => {
+                write.mockClear();
+                Object.defineProperty(window, 'ClipboardItem', {
+                    value: ClipboardItemStub,
+                    configurable: true,
+                });
+                Object.defineProperty(navigator, 'clipboard', {
+                    value: {write},
+                    configurable: true,
+                });
+            });
+
+            afterEach(() => {
+                Reflect.deleteProperty(window, 'ClipboardItem');
+                Reflect.deleteProperty(navigator, 'clipboard');
+            });
+
+            // Chrome and Firefox refuse a write made once a slow twin arrives, past the click.
+            it('starts writing within the click, before the twin arrives', async () => {
+                const fixture = await open('/simple');
+
+                stubMarkdown('# Simple');
+
+                const copying = copyAction(fixture);
+
+                expect(write).toHaveBeenCalledTimes(1);
+
+                await copying;
+
+                expect(await written()).toBe('# Simple');
+                expect(label(fixture)).toBe('Copied!');
+            });
+
+            it('copies nothing when the twin is missing', async () => {
+                const fixture = await open('/simple');
+
+                stubMarkdown('<!doctype html>', 'text/html');
+
+                await copyAction(fixture);
+
+                expect(label(fixture)).toBe('Copy page');
+            });
+        });
     });
 });
