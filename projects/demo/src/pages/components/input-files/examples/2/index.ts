@@ -1,53 +1,60 @@
-import {AsyncPipe} from '@angular/common';
-import {Component} from '@angular/core';
-import {
-    type AbstractControl,
-    FormControl,
-    ReactiveFormsModule,
-    type ValidatorFn,
-} from '@angular/forms';
+import {AsyncPipe, NgTemplateOutlet} from '@angular/common';
+import {Component, signal} from '@angular/core';
+import {FormControl, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {changeDetection} from '@demo/emulate/change-detection';
-import {encapsulation} from '@demo/emulate/encapsulation';
-import {TuiValidationError} from '@taiga-ui/cdk';
-import {TuiError} from '@taiga-ui/core';
-import {TuiFiles, tuiFilesAccepted} from '@taiga-ui/kit';
-import {map} from 'rxjs';
+import {TuiAppearance, TuiButtonX, TuiError, TuiIcon, TuiTitle} from '@taiga-ui/core';
+import {TuiFile, TuiFilePipe} from '@taiga-ui/experimental';
+import {
+    TuiFade,
+    TuiFileRejectedPipe,
+    tuiFormatSize,
+    TuiInputFiles,
+    TuiInputFilesDirective,
+    TuiLineClamp,
+    TuiSegmented,
+} from '@taiga-ui/kit';
+import {TuiItemGroup} from '@taiga-ui/layout';
 
 @Component({
-    imports: [AsyncPipe, ReactiveFormsModule, TuiError, TuiFiles],
+    imports: [
+        AsyncPipe,
+        FormsModule,
+        NgTemplateOutlet,
+        ReactiveFormsModule,
+        TuiAppearance,
+        TuiButtonX,
+        TuiError,
+        TuiFade,
+        TuiFile,
+        TuiFilePipe,
+        TuiFileRejectedPipe,
+        TuiIcon,
+        TuiInputFiles,
+        TuiInputFilesDirective,
+        TuiItemGroup,
+        TuiLineClamp,
+        TuiSegmented,
+        TuiTitle,
+    ],
     templateUrl: './index.html',
     styleUrl: './index.css',
-    encapsulation,
     changeDetection,
 })
 export default class Example {
-    protected readonly control = new FormControl<File[]>([], [maxFilesLength(5)]);
+    protected readonly sizes = ['s', 'm', 'l'] as const;
+    protected readonly layouts = ['List', 'Cards'] as const;
+    protected readonly size = signal<(typeof this.sizes)[number]>('m');
+    protected readonly layout = signal<(typeof this.layouts)[number]>('List');
+    protected readonly accept = '.jpg, .jpeg, .png, .pdf, .txt';
+    protected readonly maxFiles = 5;
+    protected readonly control = new FormControl<File[]>([], {
+        nonNullable: true,
+        validators: [Validators.maxLength(this.maxFiles)],
+    });
 
-    protected readonly accepted$ = this.control.valueChanges.pipe(
-        map(() => tuiFilesAccepted(this.control)),
-    );
+    protected readonly formatSize = tuiFormatSize;
 
-    protected rejected: readonly File[] = [];
-
-    protected onReject(files: readonly File[]): void {
-        this.rejected = Array.from(new Set(this.rejected.concat(files)));
+    protected remove(file: File): void {
+        this.control.setValue(this.control.value.filter((current) => current !== file));
     }
-
-    protected onRemove(file: File): void {
-        this.rejected = this.rejected.filter((rejected) => rejected !== file);
-        this.control.setValue(
-            this.control.value?.filter((current) => current !== file) ?? [],
-        );
-    }
-}
-
-export function maxFilesLength(maxLength: number): ValidatorFn {
-    return ({value}: AbstractControl) =>
-        value.length > maxLength
-            ? {
-                  maxLength: new TuiValidationError(
-                      'Error: maximum limit - 5 files for upload',
-                  ),
-              }
-            : null;
 }

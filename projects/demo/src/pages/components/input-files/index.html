@@ -20,25 +20,17 @@
                             Selecting one file at a time
                         }
                         @case (1) {
-                            Selecting and processing multiple files at once
+                            Selecting up to five images or documents and displaying them as a list or cards
                         }
                         @case (2) {
-                            Displaying file-like items without the input
-                        }
-                        @case (3) {
-                            Collapsing files list when it's too long
-                        }
-                        @case (4) {
                             Customizing drop area
                         }
-                        @case (5) {
+                        @case (3) {
                             The capture attribute works only on mobile browsers
                         }
-                        @case (6) {
-                            Using template driven forms
-                        }
-                        @case (7) {
-                            Uploading files with accept attribute containing multiple extensions separated by spaces
+                        @case (4) {
+                            Binding selected files with
+                            <code>ngModel</code>
                         }
                     }
                 </ng-template>
@@ -48,9 +40,8 @@
 
     <ng-template pageTab>
         <tui-doc-demo>
-            <label [tuiInputFiles]="size">
+            <label [tuiInputFiles]="zoneSize">
                 <input
-                    #validator="tuiInputFilesValidator"
                     tuiInputFiles
                     [accept]="accept"
                     [formControl]="control"
@@ -58,36 +49,51 @@
                     [maxFileSize]="maxFileSize"
                     [multiple]="multiple"
                     [tuiDisabled]="controlDoc.disabled"
-                    (reject)="updateRejected($event); reject.emitEvent($event)"
+                    (reject)="reject.emitEvent($event)"
                 />
             </label>
-            <tui-files
-                [max]="maxFilesCount"
-                [(expanded)]="expanded"
-            >
-                @for (file of files$ | async; track file) {
-                    <tui-file
-                        *tuiItem
-                        [file]="file"
-                        [showDelete]="showDelete"
-                        [showSize]="showSize"
-                        [size]="size"
-                        (remove)="removeFile(file); remove.emitEvent($event)"
-                    />
-                }
+            @for (file of files; track file) {
+                @let error = (file | tuiFileRejected: {accept, maxFileSize} | async)?.content;
+                @let image = file.type.startsWith('image/');
 
-                @for (file of rejected; track file) {
-                    <tui-file
-                        *tuiItem
-                        state="error"
-                        [file]="(file | tuiFileRejected: validator | async) || file"
-                        [showDelete]="showDelete"
-                        [showSize]="showSize"
-                        [size]="size"
-                        (remove)="removeFile(file); remove.emitEvent($event)"
-                    />
-                }
-            </tui-files>
+                <div
+                    orientation="horizontal"
+                    tuiFile
+                >
+                    @if (image) {
+                        <img
+                            alt=""
+                            [src]="file | tuiFile"
+                        />
+                    }
+                    @if (!image || error) {
+                        <tui-icon
+                            [icon]="error ? '@tui.circle-x' : '@tui.file'"
+                            [tuiAppearance]="error ? 'action-destructive' : ''"
+                        />
+                    }
+                    <div
+                        tuiFade
+                        tuiTitle
+                    >
+                        <div class="name">{{ file.name }}</div>
+                        <div tuiSubtitle>
+                            @if (error) {
+                                <span tuiAppearance="action-destructive">{{ error }}</span>
+                            } @else {
+                                {{ formatSize(units(), file.size, locale) }}
+                            }
+                        </div>
+                    </div>
+                    <button
+                        tuiButtonX
+                        type="button"
+                        (click)="removeFile(file)"
+                    >
+                        {{ fileTexts().remove }}
+                    </button>
+                </div>
+            }
         </tui-doc-demo>
         <h3>TuiInputFiles</h3>
         <table tuiDocAPI>
@@ -121,9 +127,9 @@
             <tr
                 name="[tuiInputFiles]"
                 tuiDocAPIItem
-                type="TuiSizeL"
-                [items]="sizeVariants"
-                [(value)]="size"
+                type="TuiSizeL | TuiSizeS"
+                [items]="zoneSizeVariants"
+                [(value)]="zoneSize"
             >
                 drop zone size
             </tr>
@@ -140,74 +146,6 @@
                 tuiDocControl
                 [hiddenOptions]="['readonly']"
             ></tbody>
-        </table>
-
-        <h3>TuiFiles</h3>
-        <table tuiDocAPI>
-            <tr
-                name="[max]"
-                tuiDocAPIItem
-                type="number"
-                [(value)]="maxFilesCount"
-            >
-                maximum number of displayed files
-            </tr>
-            <tr
-                name="[(expanded)]"
-                tuiDocAPIItem
-                type="boolean"
-                [(value)]="expanded"
-            >
-                expanded/collapsed state for multiple files that are limited by the max property
-            </tr>
-        </table>
-
-        <h3>TuiFile</h3>
-        <table tuiDocAPI>
-            <tr
-                name="[showDelete]"
-                tuiDocAPIItem
-                type="boolean | 'always'"
-                [items]="showDeleteVariants"
-                [(value)]="showDelete"
-            >
-                allow to delete file after attach it
-            </tr>
-            <tr
-                name="[file]"
-                tuiDocAPIItem
-                type="TuiFileLike"
-            ></tr>
-            <tr
-                name="[state]"
-                tuiDocAPIItem
-                type="TuiFileState"
-            >
-                state of the file
-            </tr>
-            <tr
-                name="[showSize]"
-                tuiDocAPIItem
-                type="boolean"
-                [(value)]="showSize"
-            >
-                show file size
-            </tr>
-            <tr
-                name="[size]"
-                tuiDocAPIItem
-                type="TuiSizeL"
-                [items]="sizeVariants"
-                [(value)]="size"
-            ></tr>
-            <tr
-                #remove
-                name="(remove)"
-                tuiDocAPIItem
-                type="void"
-            >
-                emits on click on close button. When subscribed to, close button appears.
-            </tr>
         </table>
     </ng-template>
 </tui-doc-page>

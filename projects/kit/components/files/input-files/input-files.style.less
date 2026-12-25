@@ -9,17 +9,26 @@ label[tuiInputFiles]:where(*&) {
     justify-content: center;
     align-items: center;
     text-align: center;
-    border-radius: var(--tui-radius-s);
+    border-radius: var(--tui-radius-m);
     font: var(--tui-typography-body-s);
     overflow-wrap: break-word;
     padding: 0.75rem 1rem;
-    gap: 0.5rem;
+    gap: 0.25rem;
+
+    &[data-size='s'] {
+        min-block-size: var(--tui-height-s);
+        border-radius: var(--tui-radius-m);
+        font: var(--tui-typography-body-s);
+        padding: 0.5rem 1rem;
+        gap: 0.125rem;
+    }
 
     &[data-size='l'] {
         min-block-size: var(--tui-height-l);
         border-radius: var(--tui-radius-l);
         font: var(--tui-typography-body-m);
         padding: 1rem;
+        gap: 0.125rem;
     }
 
     > :not(input) {
@@ -56,7 +65,7 @@ label[tuiInputFiles]:where(*&) {
 
     border-radius: inherit;
     box-sizing: border-box;
-    border: 1px dashed var(--tui-text-action);
+    border: 1px dashed var(--tui-text-tertiary);
     outline: none;
 
     tui-root._mobile & {
@@ -64,22 +73,19 @@ label[tuiInputFiles]:where(*&) {
     }
 
     [tuiInputFiles]._dragged & {
-        background: var(--tui-background-neutral-1);
-        border-color: var(--tui-text-action-hover);
+        background: var(--tui-background-neutral-1-hover);
     }
 
     .appearance-hover({
-        background: var(--tui-background-neutral-1);
-        border-color: var(--tui-text-action-hover);
-    });
-
-    .appearance-active({
         background: var(--tui-background-neutral-1-hover);
     });
 
+    .appearance-active({
+        background: var(--tui-background-neutral-1-pressed);
+    });
+
     .appearance-disabled({
-        background: transparent;
-        border-color: var(--tui-text-tertiary);
+        opacity: var(--tui-disabled-opacity);
     });
 
     .appearance-focus({
