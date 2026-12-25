@@ -10,7 +10,7 @@ import {
 import {toSignal} from '@angular/core/rxjs-interop';
 import {WA_NAVIGATOR} from '@ng-web-apis/common';
 import {TUI_DOC_COPY_PAGE_TEXTS, TUI_DOC_ICONS} from '@taiga-ui/addon-doc/tokens';
-import {TUI_FALSE_HANDLER} from '@taiga-ui/cdk/constants';
+import {EMPTY_FUNCTION, TUI_FALSE_HANDLER} from '@taiga-ui/cdk/constants';
 import {TuiButton} from '@taiga-ui/core/components/button';
 import {TuiDataList} from '@taiga-ui/core/components/data-list';
 import {TuiGroup, tuiGroupOptionsProvider} from '@taiga-ui/core/directives/group';
@@ -81,12 +81,13 @@ export class TuiDocCopyPage {
             }
 
             // Handed over still loading: a write started once a slow twin arrives is past the click.
+            const blob = markdown.then((text) => new Blob([text], {type: 'text/plain'}));
+
+            // A write refused up front never reads it, leaving its rejection unhandled.
+            blob.catch(EMPTY_FUNCTION);
+
             await this.navigator.clipboard.write([
-                new ClipboardItem({
-                    'text/plain': markdown.then(
-                        (text) => new Blob([text], {type: 'text/plain'}),
-                    ),
-                }),
+                new ClipboardItem({'text/plain': blob}),
             ]);
 
             return true;

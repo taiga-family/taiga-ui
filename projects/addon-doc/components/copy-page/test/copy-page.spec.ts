@@ -1,6 +1,6 @@
 import {Clipboard} from '@angular/cdk/clipboard';
 import {APP_BASE_HREF, HashLocationStrategy, LocationStrategy} from '@angular/common';
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component, NgZone} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter, Router, type Routes} from '@angular/router';
 import {
@@ -294,6 +294,22 @@ describe('Copy page', () => {
                 await copyAction(fixture);
 
                 expect(label(fixture)).toBe('Copy page');
+            });
+
+            // A denied permission refuses the write before it reads what it was handed.
+            it('leaves no error unhandled when the clipboard refuses up front', async () => {
+                const fixture = await open('/simple');
+                const errors: unknown[] = [];
+
+                TestBed.inject(NgZone).onError.subscribe((error) => errors.push(error));
+                stubMarkdown('<!doctype html>', 'text/html');
+                write.mockRejectedValueOnce(new DOMException('', 'NotAllowedError'));
+
+                fixture.nativeElement.querySelector('.t-action').click();
+                await fixture.whenStable();
+                await new Promise((resolve) => setTimeout(resolve));
+
+                expect(errors).toEqual([]);
             });
         });
     });
