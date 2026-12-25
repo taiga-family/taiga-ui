@@ -107,6 +107,25 @@ describe('Table sort', () => {
         expect(component.sortKey()).toBe('age');
     });
 
+    it('exposes direction of the sorted column only', () => {
+        const getState = (): Array<string | null> =>
+            headers().map(
+                (button) => button.closest('th')?.getAttribute('aria-sort') ?? null,
+            );
+
+        expect(getState()).toEqual(['descending', null]);
+
+        headers()[1]?.click();
+        fixture.detectChanges();
+
+        expect(getState()).toEqual([null, 'ascending']);
+
+        headers()[1]?.click();
+        fixture.detectChanges();
+
+        expect(getState()).toEqual([null, 'descending']);
+    });
+
     it('does not loop when sortKey and direction change simultaneously', () => {
         const [, ageHeader] = headers();
 
