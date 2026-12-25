@@ -13,6 +13,7 @@ describe('Preview arrow keys', () => {
             />
             <tui-preview-zoom />
             <textarea></textarea>
+            <textarea readonly></textarea>
         `,
         changeDetection: ChangeDetectionStrategy.OnPush,
     })
@@ -48,9 +49,13 @@ describe('Preview arrow keys', () => {
         expect(fixture.componentInstance.index()).toBe(expected);
     });
 
-    it.each(['input', 'textarea'])('are left to %s when it is focused', (selector) => {
-        expect(press(selector, 'ArrowLeft').defaultPrevented).toBe(false);
-        expect(press(selector, 'ArrowRight').defaultPrevented).toBe(false);
-        expect(fixture.componentInstance.index()).toBe(1);
-    });
+    it.each(['input', 'textarea', 'textarea[readonly]'])(
+        'are left to %s when it is focused',
+        (selector) => {
+            expect(press(selector, 'ArrowLeft').defaultPrevented).toBe(false);
+            expect(fixture.componentInstance.index()).toBe(1);
+            expect(press(selector, 'ArrowRight').defaultPrevented).toBe(false);
+            expect(fixture.componentInstance.index()).toBe(1);
+        },
+    );
 });

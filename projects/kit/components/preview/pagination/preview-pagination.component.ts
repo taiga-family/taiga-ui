@@ -3,7 +3,7 @@ import {
     tuiGetActualTarget,
     tuiIsElementEditable,
     tuiIsHTMLElement,
-    tuiIsInput,
+    tuiIsTextfield,
 } from '@taiga-ui/cdk/utils/dom';
 import {tuiClamp} from '@taiga-ui/cdk/utils/math';
 import {TuiButton} from '@taiga-ui/core/components/button';
@@ -40,7 +40,7 @@ export class TuiPreviewPagination {
         // Arrows inside inputs move the caret or the thumb, i.e. zoom slider
         if (
             tuiIsHTMLElement(target) &&
-            (tuiIsInput(target) || tuiIsElementEditable(target))
+            (tuiIsTextfield(target) || tuiIsElementEditable(target))
         ) {
             return;
         }
