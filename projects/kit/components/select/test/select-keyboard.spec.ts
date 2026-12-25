@@ -15,9 +15,24 @@ describe('Select Home and End keys', () => {
                         [(ngModel)]="value"
                     />
                     <tui-data-list *tuiDropdown>
-                        <button tuiOption>First</button>
-                        <button tuiOption>Second</button>
-                        <button tuiOption>Third</button>
+                        <button
+                            tuiOption
+                            value="First"
+                        >
+                            First
+                        </button>
+                        <button
+                            tuiOption
+                            value="Second"
+                        >
+                            Second
+                        </button>
+                        <button
+                            tuiOption
+                            value="Third"
+                        >
+                            Third
+                        </button>
                     </tui-data-list>
                 </tui-textfield>
             </tui-root>
@@ -26,7 +41,7 @@ describe('Select Home and End keys', () => {
     })
     class Test {
         public readonly open = signal(true);
-        public readonly value = signal<string | null>(null);
+        public readonly value = signal<string | null>('Second');
     }
 
     function press(key: string): void {
@@ -58,9 +73,15 @@ describe('Select Home and End keys', () => {
 
         expect(document.activeElement === options[2]).toBe(true);
 
+        expect(fixture.componentInstance.value()).toBe('Second');
+
         press('Home');
 
         expect(document.activeElement === options[0]).toBe(true);
-        expect(fixture.componentInstance.value()).toBeNull();
+        expect(fixture.componentInstance.value()).toBe('Second');
+
+        options[0]?.click();
+
+        expect(fixture.componentInstance.value()).toBe('First');
     });
 });
