@@ -1,6 +1,6 @@
 import {Clipboard} from '@angular/cdk/clipboard';
 import {APP_BASE_HREF} from '@angular/common';
-import {Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter, Router, type Routes} from '@angular/router';
 import {
@@ -10,7 +10,7 @@ import {
 } from '@taiga-ui/addon-doc';
 import {provideTaiga} from '@taiga-ui/core';
 
-@Component({template: ''})
+@Component({template: '', changeDetection: ChangeDetectionStrategy.OnPush})
 class Stub {}
 
 const ROUTES: Routes = [
