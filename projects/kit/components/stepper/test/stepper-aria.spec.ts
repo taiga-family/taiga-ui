@@ -26,6 +26,7 @@ describe('Stepper aria-current', () => {
             <tui-stepper>
                 <a
                     routerLink="/first"
+                    ariaCurrentWhenActive="page"
                     routerLinkActive
                     tuiStep
                 >
@@ -33,6 +34,7 @@ describe('Stepper aria-current', () => {
                 </a>
                 <a
                     routerLink="/second"
+                    ariaCurrentWhenActive="page"
                     routerLinkActive
                     tuiStep
                 >
@@ -44,7 +46,7 @@ describe('Stepper aria-current', () => {
     })
     class Routed {}
 
-    it('keeps the routed step marked when navigation does not change it', async () => {
+    it('leaves routed steps to RouterLinkActive', async () => {
         TestBed.configureTestingModule({
             imports: [Routed],
             providers: [provideTaiga(), provideRouter([{path: '**', children: []}])],
@@ -65,9 +67,9 @@ describe('Stepper aria-current', () => {
 
         fixture.detectChanges();
 
-        expect(await navigate('/first')).toEqual(['step', null]);
-        expect(await navigate('/first?page=2')).toEqual(['step', null]);
-        expect(await navigate('/second')).toEqual([null, 'step']);
+        expect(await navigate('/first')).toEqual(['page', null]);
+        expect(await navigate('/second')).toEqual([null, 'page']);
+        expect(await navigate('/second?page=2')).toEqual([null, 'page']);
     });
 
     it('marks the active step only', () => {
