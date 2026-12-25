@@ -213,6 +213,20 @@ describe('Copy page', () => {
             expect(copy).not.toHaveBeenCalled();
         });
 
+        it('copies nothing when the twin is empty', async () => {
+            const fixture = await open('/simple');
+
+            stubMarkdown('');
+
+            const copy = jest
+                .spyOn(TestBed.inject(Clipboard), 'copy')
+                .mockReturnValue(true);
+
+            await copyAction(fixture);
+
+            expect(copy).not.toHaveBeenCalled();
+        });
+
         it('drops a copy still loading once the page is left', async () => {
             const fixture = await open('/simple');
             const respond = stubSlowMarkdown('# Simple');
@@ -299,6 +313,17 @@ describe('Copy page', () => {
                 await copyAction(fixture);
 
                 expect(label(fixture)).toBe('Copy page');
+            });
+
+            it('copies nothing when the twin is empty', async () => {
+                const fixture = await open('/simple');
+
+                stubMarkdown('');
+
+                await copyAction(fixture);
+
+                expect(label(fixture)).toBe('Copy page');
+                await expect(written()).rejects.toThrow();
             });
 
             it('drops a copy still loading once the page is left', async () => {

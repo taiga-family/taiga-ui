@@ -99,11 +99,12 @@ export class TuiDocCopyPage {
     private async fetchMarkdown(url: string): Promise<string> {
         const response = await fetch(url, {signal: this.requests.signal});
         const isHtml = (response.headers.get('content-type') ?? '').includes('text/html');
+        const text = response.ok && !isHtml ? await response.text() : '';
 
-        if (!response.ok || isHtml) {
+        if (!text) {
             throw new Error(`No Markdown twin at ${url}`);
         }
 
-        return response.text();
+        return text;
     }
 }
