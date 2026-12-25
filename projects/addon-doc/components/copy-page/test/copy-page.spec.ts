@@ -1,6 +1,6 @@
 import {Clipboard} from '@angular/cdk/clipboard';
 import {APP_BASE_HREF, HashLocationStrategy, LocationStrategy} from '@angular/common';
-import {ChangeDetectionStrategy, Component, NgZone} from '@angular/core';
+import {ChangeDetectionStrategy, Component, NgZone, signal} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter, Router, type Routes} from '@angular/router';
 import {
@@ -9,6 +9,7 @@ import {
     TuiDocPageMarkdown,
 } from '@taiga-ui/addon-doc';
 import {provideTaiga} from '@taiga-ui/core';
+import {TUI_ENGLISH_LANGUAGE, TUI_LANGUAGE} from '@taiga-ui/i18n';
 
 @Component({template: '', changeDetection: ChangeDetectionStrategy.OnPush})
 class Stub {}
@@ -56,6 +57,12 @@ async function copyAction(fixture: ComponentFixture<TuiDocCopyPage>): Promise<vo
 
 function href(): string | null | undefined {
     return document.head.querySelector(MARKDOWN_LINK)?.getAttribute('href');
+}
+
+function label(fixture: ComponentFixture<TuiDocCopyPage>): string {
+    fixture.detectChanges();
+
+    return fixture.nativeElement.querySelector('.t-action').textContent.trim();
 }
 
 describe('Copy page', () => {
@@ -145,6 +152,38 @@ describe('Copy page', () => {
             fixture.detectChanges();
 
             expect(href()).toBe('/tabbed.md');
+        });
+    });
+
+    describe('texts', () => {
+        // Packs compiled against an older version have no copyPageTexts key at all.
+        it('falls back to English for a pack without copyPageTexts', async () => {
+            const pack = {...TUI_ENGLISH_LANGUAGE};
+
+            Reflect.deleteProperty(pack, 'copyPageTexts');
+
+            const fixture = await open('/simple', '/', [
+                {provide: TUI_LANGUAGE, useValue: signal(pack)},
+            ]);
+
+            expect(label(fixture)).toBe('Copy page');
+            expect(
+                fixture.nativeElement.querySelector('.t-toggle').textContent.trim(),
+            ).toBe('More');
+        });
+
+        it('uses the texts of the language pack', async () => {
+            const fixture = await open('/simple', '/', [
+                {
+                    provide: TUI_LANGUAGE,
+                    useValue: signal({
+                        ...TUI_ENGLISH_LANGUAGE,
+                        copyPageTexts: ['Скопировать', 'Готово', 'Ещё', 'Markdown'],
+                    }),
+                },
+            ]);
+
+            expect(label(fixture)).toBe('Скопировать');
         });
     });
 
@@ -262,14 +301,6 @@ describe('Copy page', () => {
                     reader.onload = () => resolve(String(reader.result));
                     reader.readAsText(blob ?? new Blob());
                 });
-            }
-
-            function label(fixture: ComponentFixture<TuiDocCopyPage>): string {
-                fixture.detectChanges();
-
-                return fixture.nativeElement
-                    .querySelector('.t-action')
-                    .textContent.trim();
             }
 
             beforeEach(() => {
