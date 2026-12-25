@@ -235,20 +235,22 @@ describe('TuiPaginationComponent', () => {
         );
 
         it('exposes the active page only', () => {
-            const getCurrent = (): string[] =>
-                pageObject
-                    .getAllByAutomationId(`${testContext.prefix}element`)
-                    .map(({nativeElement}) => nativeElement as HTMLElement)
-                    .filter((element) => element.getAttribute('aria-current') === 'page')
-                    .map((element) => element.textContent?.trim() ?? '');
+            const root: HTMLElement = fixture.nativeElement;
+
+            // Includes inactive pages, ellipses and arrows, none of them can have the attribute
+            const getCurrent = (): ReadonlyArray<[string | undefined, string | null]> =>
+                Array.from(root.querySelectorAll('[aria-current]')).map((element) => [
+                    element.textContent?.trim(),
+                    element.getAttribute('aria-current'),
+                ]);
 
             setParams({index: 0});
 
-            expect(getCurrent()).toEqual(['1']);
+            expect(getCurrent()).toEqual([['1', 'page']]);
 
             setParams({index: 25});
 
-            expect(getCurrent()).toEqual(['26']);
+            expect(getCurrent()).toEqual([['26', 'page']]);
         });
 
         it('if the first item is selected, the left arrow is disabled, the right arrow is enabled', () => {
