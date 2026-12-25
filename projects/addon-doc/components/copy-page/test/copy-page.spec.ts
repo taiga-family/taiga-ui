@@ -76,6 +76,10 @@ describe('Copy page', () => {
             expect(twin(await open('/tabbed/API'))).toBe('/tabbed.md');
         });
 
+        it('keeps the page of a tabbed route opened with a trailing slash', async () => {
+            expect(twin(await open('/tabbed/'))).toBe('/tabbed.md');
+        });
+
         it('resolves against the base href the portal is deployed under', async () => {
             expect(twin(await open('/simple', '/v5/'))).toBe('/v5/simple.md');
         });

@@ -48,8 +48,6 @@ export class TuiDocPageMarkdown {
 
     private resolve(): string {
         const [url = ''] = this.router.url.split(/[?#]/);
-        // Only the root route ends in a slash, and it reaches the handler as an empty string.
-        const page = url.replace(/\/$/, '');
         let route = this.router.routerState.snapshot.root;
 
         while (route.firstChild) {
@@ -57,10 +55,10 @@ export class TuiDocPageMarkdown {
         }
 
         // Tabbed pages live under a ':tab' child but share one base .md.
-        const base =
-            route.routeConfig?.path === ':tab'
-                ? page.slice(0, page.lastIndexOf('/'))
-                : page;
+        const page =
+            route.routeConfig?.path === ':tab' ? url.slice(0, url.lastIndexOf('/')) : url;
+        // The root route reaches the handler as an empty string.
+        const base = page.replace(/\/$/, '');
 
         return this.location.prepareExternalUrl(`${this.handler(base)}.md`);
     }
