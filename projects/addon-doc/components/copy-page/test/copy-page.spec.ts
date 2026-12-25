@@ -159,6 +159,27 @@ describe('Copy page', () => {
             });
         }
 
+        function stubSlowMarkdown(markdown: string): () => void {
+            let respond = (): void => {};
+
+            globalThis.fetch = jest.fn().mockImplementation(
+                async (_: unknown, init?: RequestInit) =>
+                    new Promise((resolve, reject) => {
+                        init?.signal?.addEventListener('abort', () =>
+                            reject(new Error()),
+                        );
+                        respond = () =>
+                            resolve({
+                                ok: true,
+                                headers: {get: () => 'text/markdown'},
+                                text: async () => Promise.resolve(markdown),
+                            });
+                    }),
+            );
+
+            return () => respond();
+        }
+
         afterEach(() => {
             globalThis.fetch = original;
         });
@@ -194,23 +215,7 @@ describe('Copy page', () => {
 
         it('drops a copy still loading once the page is left', async () => {
             const fixture = await open('/simple');
-            let respond = (): void => {};
-
-            globalThis.fetch = jest.fn().mockImplementation(
-                async (_: unknown, init?: RequestInit) =>
-                    new Promise((resolve, reject) => {
-                        init?.signal?.addEventListener('abort', () =>
-                            reject(new Error()),
-                        );
-                        respond = () =>
-                            resolve({
-                                ok: true,
-                                headers: {get: () => 'text/markdown'},
-                                text: async () => Promise.resolve('# Simple'),
-                            });
-                    }),
-            );
-
+            const respond = stubSlowMarkdown('# Simple');
             const copy = jest
                 .spyOn(TestBed.inject(Clipboard), 'copy')
                 .mockReturnValue(true);
@@ -294,6 +299,18 @@ describe('Copy page', () => {
                 await copyAction(fixture);
 
                 expect(label(fixture)).toBe('Copy page');
+            });
+
+            it('drops a copy still loading once the page is left', async () => {
+                const fixture = await open('/simple');
+                const respond = stubSlowMarkdown('# Simple');
+                const copying = copyAction(fixture);
+
+                fixture.destroy();
+                respond();
+                await copying;
+
+                await expect(written()).rejects.toThrow();
             });
 
             // A denied permission refuses the write before it reads what it was handed.
