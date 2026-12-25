@@ -1,12 +1,12 @@
 import {tuiCreateOptions} from '@taiga-ui/cdk/utils/di';
 import {type TuiAppearanceOptions} from '@taiga-ui/core/directives/appearance';
-import {type TuiSizeL} from '@taiga-ui/core/types';
+import {type TuiSizeL, type TuiSizeS} from '@taiga-ui/core/types';
 
 export interface TuiInputFilesOptions extends TuiAppearanceOptions {
     accept: string;
     maxFileSize: number;
     multiple: boolean;
-    size: TuiSizeL;
+    size: TuiSizeL | TuiSizeS;
 }
 
 export const TUI_INPUT_FILES_DEFAULT_OPTIONS: TuiInputFilesOptions = {
