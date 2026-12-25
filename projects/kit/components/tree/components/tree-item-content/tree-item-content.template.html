@@ -5,6 +5,7 @@
         tuiIconButton
         type="button"
         class="t-button"
+        [attr.aria-expanded]="context.$implicit.expanded()"
         [class.t-button_expanded]="context.$implicit.expanded()"
         [iconStart]="icons.more"
         [style.border-radius.%]="100"
