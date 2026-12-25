@@ -24,6 +24,7 @@ import {
     TUI_DOC_DEFAULT_TABS,
     TUI_DOC_EXAMPLE_CONTENT_PROCESSOR,
     TUI_DOC_LOGO,
+    TUI_DOC_MARKDOWN_ROUTE_HANDLER,
     TUI_DOC_PAGES,
     TUI_DOC_PAGES_ICONS,
     TUI_DOC_SEARCH_ENABLED,
@@ -67,7 +68,7 @@ import {metrikaOptionsProvider} from './metrika/metrika.service';
 import {pages} from './pages';
 import {SEARCH_CONFIG} from './search/env';
 import {TuiStackblitzService} from './stackblitz/stackblitz.service';
-import {exampleContentProcessor} from './utils';
+import {exampleContentProcessor, markdownRoute} from './utils';
 
 export const config: ApplicationConfig = {
     providers: [
@@ -174,6 +175,10 @@ export const config: ApplicationConfig = {
             useValue: ['Examples', 'API', 'Setup', 'How to use'],
         },
         tuiDocCopyPageProvider(),
+        {
+            provide: TUI_DOC_MARKDOWN_ROUTE_HANDLER,
+            useValue: markdownRoute,
+        },
         {
             provide: TUI_DOC_LOGO,
             useValue: LOGO_CONTENT,
