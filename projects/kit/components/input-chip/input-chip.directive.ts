@@ -122,11 +122,13 @@ export class TuiInputChipDirective<T>
             if (this.mobile || !this.textfield.item()) {
                 this.onChange(this.value().slice(0, -1));
             } else {
+                const rtl = this.textfield.el
+                    .closest('[dir="ltr"], [dir="rtl"]')
+                    ?.matches('[dir="rtl"]');
+
                 this.el.dispatchEvent(
                     new KeyboardEvent('keydown', {
-                        key: this.textfield.el.matches(TUI_RTL_SELECTOR)
-                            ? 'ArrowRight'
-                            : 'ArrowLeft',
+                        key: rtl ? 'ArrowRight' : 'ArrowLeft',
                         bubbles: true,
                     }),
                 );

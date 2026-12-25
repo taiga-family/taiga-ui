@@ -13,11 +13,7 @@ import {
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {WA_WINDOW} from '@ng-web-apis/common';
 import {TuiControl} from '@taiga-ui/cdk/classes';
-import {
-    TUI_DEFAULT_MATCHER,
-    TUI_RTL_SELECTOR,
-    TUI_VERSION,
-} from '@taiga-ui/cdk/constants';
+import {TUI_DEFAULT_MATCHER, TUI_VERSION} from '@taiga-ui/cdk/constants';
 import {TuiItem} from '@taiga-ui/cdk/directives/item';
 import {tuiZonefree} from '@taiga-ui/cdk/observables';
 import {tuiProvide} from '@taiga-ui/cdk/utils/di';
@@ -121,9 +117,9 @@ export class TuiTextfieldMultiComponent<T> extends TuiTextfieldComponent<T> {
     }
 
     protected onArrow(event: Event, left: boolean): void {
-        const next = left === this.el.matches(TUI_RTL_SELECTOR);
+        const rtl = !!this.el.closest('[dir="ltr"], [dir="rtl"]')?.matches('[dir="rtl"]');
 
-        if (next || this.value() || !tuiIsElement(event.currentTarget)) {
+        if (left === rtl || this.value() || !tuiIsElement(event.currentTarget)) {
             return;
         }
 

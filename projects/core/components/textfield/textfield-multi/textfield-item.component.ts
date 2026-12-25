@@ -1,5 +1,4 @@
 import {ChangeDetectionStrategy, Component, computed, inject} from '@angular/core';
-import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiInjectElement, tuiIsHTMLElement} from '@taiga-ui/cdk/utils/dom';
 import {TUI_ITEMS_HANDLERS} from '@taiga-ui/core/directives/items-handlers';
@@ -48,7 +47,11 @@ export class TuiTextfieldItemComponent<T> {
     );
 
     protected onArrow(left: boolean): void {
-        const previous = left !== this.textfield.el.matches(TUI_RTL_SELECTOR);
+        const rtl = !!this.textfield.el
+            .closest('[dir="ltr"], [dir="rtl"]')
+            ?.matches('[dir="rtl"]');
+
+        const previous = left !== rtl;
         const sibling = previous
             ? this.el.previousElementSibling
             : this.el.nextElementSibling;

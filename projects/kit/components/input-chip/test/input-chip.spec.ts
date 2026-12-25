@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, input} from '@angular/core';
+import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {By} from '@angular/platform-browser';
@@ -26,10 +26,7 @@ describe('TuiInputChipDirective', () => {
     @Component({
         imports: [ReactiveFormsModule, TuiInputChip, TuiItem],
         template: `
-            <tui-textfield
-                multi
-                [attr.dir]="dir()"
-            >
+            <tui-textfield multi>
                 <input
                     tuiInputChip
                     [formControl]="control"
@@ -40,7 +37,6 @@ describe('TuiInputChipDirective', () => {
         changeDetection: ChangeDetectionStrategy.OnPush,
     })
     class TestChips {
-        public readonly dir = input('ltr');
         public readonly control = new FormControl(['First', 'Second', 'Third']);
     }
 
@@ -88,34 +84,44 @@ describe('TuiInputChipDirective', () => {
             chips.detectChanges();
         });
 
+        afterEach(() => document.body.removeAttribute('dir'));
+
         it.each([
-            {dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
-            {dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
-        ])('follows the visual direction in $dir', ({dir, next, previous}) => {
-            chips.componentRef.setInput('dir', dir);
-            chips.detectChanges();
-            chips.nativeElement.querySelector('input[tuiInputChip]').focus();
+            {page: 'ltr', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+            {page: 'ltr', dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
+            {page: 'rtl', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+        ])(
+            'follows the visual direction in $dir inside $page',
+            ({page, dir, next, previous}) => {
+                document.body.dir = page;
+                chips.nativeElement.dir = dir;
+                chips.nativeElement.querySelector('input[tuiInputChip]').focus();
 
-            press(next);
+                press(next);
 
-            expect(document.activeElement?.matches('input[tuiInputChip]')).toBe(true);
+                expect(document.activeElement?.matches('input[tuiInputChip]')).toBe(true);
 
-            press(previous);
+                press(previous);
 
-            expect(getFocused()).toBe('Third');
+                expect(getFocused()).toBe('Third');
 
-            press(previous);
+                press(previous);
 
-            expect(getFocused()).toBe('Second');
+                expect(getFocused()).toBe('Second');
 
-            press(next);
+                press(next);
 
-            expect(getFocused()).toBe('Third');
-        });
+                expect(getFocused()).toBe('Third');
+            },
+        );
 
-        it.each(['ltr', 'rtl'])('focuses the last chip on Backspace in %s', (dir) => {
-            chips.componentRef.setInput('dir', dir);
-            chips.detectChanges();
+        it.each([
+            ['ltr', 'ltr'],
+            ['rtl', 'ltr'],
+            ['ltr', 'rtl'],
+        ])('focuses the last chip on Backspace in %s inside %s', (dir, page) => {
+            document.body.dir = page;
+            chips.nativeElement.dir = dir;
             chips.nativeElement.querySelector('input[tuiInputChip]').focus();
 
             press('Backspace');
