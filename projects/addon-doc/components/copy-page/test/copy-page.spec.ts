@@ -184,6 +184,38 @@ describe('Copy page', () => {
             expect(copy).not.toHaveBeenCalled();
         });
 
+        it('drops a copy still loading once the page is left', async () => {
+            const fixture = await open('/simple');
+            let respond = (): void => {};
+
+            globalThis.fetch = jest.fn().mockImplementation(
+                async (_: unknown, init?: RequestInit) =>
+                    new Promise((resolve, reject) => {
+                        init?.signal?.addEventListener('abort', () =>
+                            reject(new Error()),
+                        );
+                        respond = () =>
+                            resolve({
+                                ok: true,
+                                headers: {get: () => 'text/markdown'},
+                                text: async () => Promise.resolve('# Simple'),
+                            });
+                    }),
+            );
+
+            const copy = jest
+                .spyOn(TestBed.inject(Clipboard), 'copy')
+                .mockReturnValue(true);
+
+            const copying = copyAction(fixture);
+
+            fixture.destroy();
+            respond();
+            await copying;
+
+            expect(copy).not.toHaveBeenCalled();
+        });
+
         describe('in a secure context', () => {
             class ClipboardItemStub {
                 constructor(public readonly items: Record<string, Promise<Blob>>) {}

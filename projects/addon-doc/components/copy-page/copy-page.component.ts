@@ -3,6 +3,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    DestroyRef,
     inject,
     signal,
 } from '@angular/core';
@@ -38,6 +39,7 @@ export class TuiDocCopyPage {
     private readonly navigator = inject(WA_NAVIGATOR);
     private readonly cache = new Map<string, Promise<string>>();
     private readonly copied$ = new Subject<void>();
+    private readonly requests = new AbortController();
 
     protected readonly icons = inject(TUI_DOC_ICONS);
     protected readonly texts = inject(TUI_DOC_COPY_PAGE_TEXTS);
@@ -56,6 +58,10 @@ export class TuiDocCopyPage {
     protected readonly icon = computed(() =>
         this.copied() ? this.icons.copied : this.icons.copy,
     );
+
+    constructor() {
+        inject(DestroyRef).onDestroy(() => this.requests.abort());
+    }
 
     // Fetched lazily on click (not on every navigation) and cached per URL so a repeat click reuses it.
     protected async copy(): Promise<void> {
@@ -90,7 +96,7 @@ export class TuiDocCopyPage {
     }
 
     private async fetchMarkdown(url: string): Promise<string> {
-        const response = await fetch(url);
+        const response = await fetch(url, {signal: this.requests.signal});
         const isHtml = (response.headers.get('content-type') ?? '').includes('text/html');
 
         if (!response.ok || isHtml) {
