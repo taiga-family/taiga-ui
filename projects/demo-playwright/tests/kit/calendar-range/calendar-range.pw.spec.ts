@@ -39,7 +39,7 @@ describe('CalendarRange', () => {
                 );
 
             await calendarRange.selectItem(1);
-            await calendarRange.itemHasCheckmark(1);
+            await expect.poll(async () => calendarRange.getAriaChecked(1)).toBe('true');
 
             await expect
                 .soft(example)

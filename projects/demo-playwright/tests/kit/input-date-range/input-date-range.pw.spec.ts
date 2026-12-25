@@ -362,7 +362,9 @@ test.describe('InputDateRange', () => {
             await inputDateRange.textfield.click();
 
             expect(await inputDateRange.itemHasCheckmark(1)).toBeFalsy();
-            expect(await inputDateRange.itemHasCheckmark(2)).toBeTruthy();
+            expect(await inputDateRange.itemHasCheckmark(2)).toBeFalsy();
+            expect(await inputDateRange.getAriaChecked(1)).toBe('false');
+            expect(await inputDateRange.getAriaChecked(2)).toBe('true');
 
             await expect(inputDateRange.template).toHaveText(' Yesterday ');
             await expect
