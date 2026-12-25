@@ -1,4 +1,4 @@
-import {DOCUMENT, Location} from '@angular/common';
+import {APP_BASE_HREF, DOCUMENT, Location, PlatformLocation} from '@angular/common';
 import {DestroyRef, effect, inject, Injectable, type Signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {NavigationEnd, Router} from '@angular/router';
@@ -15,8 +15,11 @@ import {distinctUntilChanged, filter, map, startWith} from 'rxjs';
 @Injectable()
 export class TuiDocPageMarkdown {
     private readonly router = inject(Router);
-    private readonly location = inject(Location);
     private readonly handler = inject(TUI_DOC_MARKDOWN_ROUTE_HANDLER);
+    // Location.prepareExternalUrl would turn the twin into a '#/…' fragment under hash routing.
+    private readonly baseHref =
+        inject(APP_BASE_HREF, {optional: true}) ??
+        inject(PlatformLocation).getBaseHrefFromDOM();
 
     public readonly url: Signal<string> = toSignal(
         this.router.events.pipe(
@@ -60,6 +63,6 @@ export class TuiDocPageMarkdown {
         // The root route reaches the handler as an empty string.
         const base = page.replace(/\/$/, '');
 
-        return this.location.prepareExternalUrl(`${this.handler(base)}.md`);
+        return Location.joinWithSlash(this.baseHref, `${this.handler(base)}.md`);
     }
 }

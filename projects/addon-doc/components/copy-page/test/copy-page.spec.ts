@@ -1,5 +1,5 @@
 import {Clipboard} from '@angular/cdk/clipboard';
-import {APP_BASE_HREF} from '@angular/common';
+import {APP_BASE_HREF, HashLocationStrategy, LocationStrategy} from '@angular/common';
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter, Router, type Routes} from '@angular/router';
@@ -82,6 +82,14 @@ describe('Copy page', () => {
 
         it('resolves against the base href the portal is deployed under', async () => {
             expect(twin(await open('/simple', '/v5/'))).toBe('/v5/simple.md');
+        });
+
+        it('points at a file rather than a fragment under hash routing', async () => {
+            const fixture = await open('/simple', '/', [
+                {provide: LocationStrategy, useClass: HashLocationStrategy},
+            ]);
+
+            expect(twin(fixture)).toBe('/simple.md');
         });
 
         // A portal may serve one page at two URLs — an empty route aliasing a named one —
