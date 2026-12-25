@@ -17,7 +17,6 @@ import {
     TUI_TRUE_HANDLER,
 } from '@taiga-ui/cdk/constants';
 import {type TuiBooleanHandler} from '@taiga-ui/cdk/types';
-import {tuiProvide} from '@taiga-ui/cdk/utils/di';
 import {
     tuiInjectElement,
     tuiIsElement,
@@ -33,7 +32,7 @@ import {
     type TuiRectAccessor,
 } from '@taiga-ui/core/classes';
 import {TUI_SELECTION_STREAM} from '@taiga-ui/core/tokens';
-import {tuiAnchorDelegate, tuiGetWordRange} from '@taiga-ui/core/utils/dom';
+import {TuiAnchorDelegate, tuiGetWordRange} from '@taiga-ui/core/utils/dom';
 import {
     combineLatest,
     distinctUntilChanged,
@@ -54,13 +53,14 @@ import {TUI_DROPDOWN_ANCHOR} from './dropdown.providers';
     providers: [
         tuiAsDriver(TuiDropdownSelection),
         tuiAsRectAccessor(TuiDropdownSelection),
-        tuiProvide(TUI_DROPDOWN_ANCHOR, TuiDropdownSelection),
+        {provide: TUI_DROPDOWN_ANCHOR, useClass: TuiAnchorDelegate},
     ],
 })
 export class TuiDropdownSelection
     extends TuiDriver
     implements ElementRef<HTMLElement>, TuiRectAccessor, OnDestroy
 {
+    private readonly anchor = inject(TUI_DROPDOWN_ANCHOR);
     private ghost?: HTMLElement;
 
     protected readonly doc = inject(DOCUMENT);
@@ -104,7 +104,9 @@ export class TuiDropdownSelection
             const textfield = focus && tuiIsTextfield(focus) && this.el.contains(focus);
             const show = visible && textfield ? this.isCaretVisible(this.range) : visible;
 
-            this.updateAnchor();
+            if (show) {
+                this.updateAnchor();
+            }
 
             return show;
         }),
@@ -115,7 +117,6 @@ export class TuiDropdownSelection
         : ({} as unknown as Range);
 
     public readonly type = 'dropdown';
-    public readonly nativeElement = tuiAnchorDelegate();
     public readonly tuiDropdownSelection = input<TuiBooleanHandler<Range> | string>('');
     public readonly tuiDropdownSelectionPosition = input<'selection' | 'tag' | 'word'>(
         'selection',
@@ -125,9 +126,12 @@ export class TuiDropdownSelection
         super((subscriber) => this.stream$.subscribe(subscriber));
     }
 
-    public ngOnDestroy(): void {
-        this.nativeElement.parentNode?.removeChild(this.nativeElement);
+    /** @deprecated Inject {@link TUI_DROPDOWN_ANCHOR} instead. */
+    public get nativeElement(): HTMLElement {
+        return this.anchor.nativeElement;
+    }
 
+    public ngOnDestroy(): void {
         if (this.ghost) {
             this.ghostHost.removeChild(this.ghost);
         }
@@ -268,7 +272,7 @@ export class TuiDropdownSelection
         const rect = this.getClientRect();
         const {top, left} = this.el.getBoundingClientRect();
 
-        Object.assign(this.nativeElement.style, {
+        Object.assign(this.anchor.nativeElement.style, {
             top: `calc(anchor(top) + ${rect.top - top}px)`,
             left: `calc(anchor(left, -100000px) + ${rect.left - left}px)`,
             blockSize: tuiPx(rect.height),
