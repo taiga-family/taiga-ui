@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
+import {provideRouter, Router, RouterLink, RouterLinkActive} from '@angular/router';
 import {provideTaiga} from '@taiga-ui/core';
 import {TuiStepper} from '@taiga-ui/kit';
 
@@ -18,6 +19,56 @@ describe('Stepper aria-current', () => {
     class Test {
         public readonly index = signal(1);
     }
+
+    @Component({
+        imports: [RouterLink, RouterLinkActive, TuiStepper],
+        template: `
+            <tui-stepper>
+                <a
+                    routerLink="/first"
+                    routerLinkActive
+                    tuiStep
+                >
+                    First
+                </a>
+                <a
+                    routerLink="/second"
+                    routerLinkActive
+                    tuiStep
+                >
+                    Second
+                </a>
+            </tui-stepper>
+        `,
+        changeDetection: ChangeDetectionStrategy.OnPush,
+    })
+    class Routed {}
+
+    it('keeps the routed step marked when navigation does not change it', async () => {
+        TestBed.configureTestingModule({
+            imports: [Routed],
+            providers: [provideTaiga(), provideRouter([{path: '**', children: []}])],
+        });
+
+        const fixture = TestBed.createComponent(Routed);
+        const element: HTMLElement = fixture.nativeElement;
+
+        const navigate = async (url: string): Promise<Array<string | null>> => {
+            await TestBed.inject(Router).navigateByUrl(url);
+            await fixture.whenStable();
+            fixture.detectChanges();
+
+            return Array.from(element.querySelectorAll('a')).map((step) =>
+                step.getAttribute('aria-current'),
+            );
+        };
+
+        fixture.detectChanges();
+
+        expect(await navigate('/first')).toEqual(['step', null]);
+        expect(await navigate('/first?page=2')).toEqual(['step', null]);
+        expect(await navigate('/second')).toEqual([null, 'step']);
+    });
 
     it('marks the active step only', () => {
         TestBed.configureTestingModule({imports: [Test], providers: [provideTaiga()]});

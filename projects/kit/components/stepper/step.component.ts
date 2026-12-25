@@ -72,6 +72,15 @@ export class TuiStep {
             (this.stepState() === 'error' ? this.icons.error : this.icons.check),
     );
 
+    constructor() {
+        const link = inject(RouterLinkActive, {self: true, optional: true});
+
+        // Otherwise it removes aria-current after each navigation
+        if (link) {
+            link.ariaCurrentWhenActive = 'step';
+        }
+    }
+
     protected get index(): number {
         return this.stepper.indexOf(this.el);
     }
