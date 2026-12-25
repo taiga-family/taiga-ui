@@ -124,7 +124,9 @@ export class TuiInputChipDirective<T>
             } else {
                 this.el.dispatchEvent(
                     new KeyboardEvent('keydown', {
-                        key: 'ArrowLeft',
+                        key: this.textfield.el.matches(TUI_RTL_SELECTOR)
+                            ? 'ArrowRight'
+                            : 'ArrowLeft',
                         bubbles: true,
                     }),
                 );

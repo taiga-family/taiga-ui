@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, inject} from '@angular/core';
+import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {type TuiContext} from '@taiga-ui/cdk/types';
 import {tuiInjectElement, tuiIsHTMLElement} from '@taiga-ui/cdk/utils/dom';
 import {TUI_ITEMS_HANDLERS} from '@taiga-ui/core/directives/items-handlers';
@@ -29,8 +30,8 @@ export interface TuiTextfieldItem<T> {
     host: {
         '[class._disabled]': 'handlers.disabledItemHandler()(context.$implicit.item)',
         '[class._string]': '!textfield.item()',
-        '(keydown.arrowLeft.prevent)': 'focus(el.previousElementSibling)',
-        '(keydown.arrowRight.prevent)': 'focus(el.nextElementSibling)',
+        '(keydown.arrowLeft.prevent)': 'onArrow(true)',
+        '(keydown.arrowRight.prevent)': 'onArrow(false)',
         '(pointerdown.self)': 'prevent($event)',
     },
 })
@@ -46,7 +47,12 @@ export class TuiTextfieldItemComponent<T> {
             this.handlers.stringify()(this.context.$implicit.item),
     );
 
-    protected focus(sibling: Element | null): void {
+    protected onArrow(left: boolean): void {
+        const previous = left !== this.textfield.el.matches(TUI_RTL_SELECTOR);
+        const sibling = previous
+            ? this.el.previousElementSibling
+            : this.el.nextElementSibling;
+
         const element = sibling?.firstElementChild;
 
         if (tuiIsHTMLElement(element)) {
