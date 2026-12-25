@@ -38,6 +38,17 @@ describe('tuiGetClosestFocusable', () => {
         document.body.removeChild(root);
     });
 
+    it('skips a button with a negative tabindex when going forwards', () => {
+        const root = document.createElement('div');
+        const excluded = document.createElement('button');
+        const included = document.createElement('button');
+
+        excluded.tabIndex = -2;
+        root.append(excluded, included);
+
+        expect(tuiGetClosestFocusable({initial: root, root})).toBe(included);
+    });
+
     it('returns null if there is no focusable elements', () => {
         const root = document.createElement('div');
         const divElement = document.createElement('div');

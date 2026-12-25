@@ -33,7 +33,8 @@ function isValidFocusout(target: any, removedElement: Element | null = null): bo
         // Not due to element being removed from DOM
         !removedElement?.contains(target) &&
         // Not due to scrollable element became non-scrollable
-        (target.getAttribute('tabIndex') === '-1' || tuiIsFocusable(target))
+        (Number.parseInt(target.getAttribute('tabindex') ?? '', 10) < 0 ||
+            tuiIsFocusable(target))
     );
 }
 

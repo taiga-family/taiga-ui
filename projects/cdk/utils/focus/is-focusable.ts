@@ -7,13 +7,16 @@ import {tuiIsHTMLElement} from '@taiga-ui/cdk/utils/dom';
  * circumstances could prevent actual focus.
  */
 export function tuiIsFocusable(element: Element): boolean {
-    if (element.matches(':disabled') || element.getAttribute('tabIndex') === '-1') {
+    if (
+        element.matches(':disabled') ||
+        Number.parseInt(element.getAttribute('tabindex') ?? '', 10) < 0
+    ) {
         return false;
     }
 
     if (
         (tuiIsHTMLElement(element) && element.isContentEditable) ||
-        element.getAttribute('tabIndex') === '0'
+        element.getAttribute('tabindex') === '0'
     ) {
         return true;
     }
