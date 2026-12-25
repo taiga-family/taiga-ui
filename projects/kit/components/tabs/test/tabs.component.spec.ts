@@ -50,12 +50,24 @@ describe('Tabs', () => {
     })
     class WithHint {}
 
+    @Component({
+        imports: [TuiTabs],
+        template: `
+            <tui-tabs vertical>
+                <button tuiTab>First</button>
+                <button tuiTab>Second</button>
+                <button tuiTab>Third</button>
+            </tui-tabs>
+        `,
+    })
+    class Vertical {}
+
     let fixture: ComponentFixture<Test>;
     let component: Test;
 
     beforeEach(async () => {
         TestBed.configureTestingModule({
-            imports: [Test, WithHint],
+            imports: [Test, WithHint, Vertical],
             providers: [provideTaiga()],
         });
         await TestBed.compileComponents();
@@ -89,6 +101,47 @@ describe('Tabs', () => {
         expect(first.classList.contains('_active')).toBe(false);
         expect(second.classList.contains('_active')).toBe(true);
         expect(first.style.getPropertyValue('--tui-anchor')).toMatch(/^--/);
+    });
+
+    describe('Home and End keys', () => {
+        function press(key: string): void {
+            document.activeElement?.dispatchEvent(
+                new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}),
+            );
+        }
+
+        it('move focus to the first and the last tab without activating it', () => {
+            const tabs = getTabs().map((tab) => tab.nativeElement as HTMLButtonElement);
+
+            tabs[1]?.focus();
+            press('End');
+
+            expect(document.activeElement === tabs[2]).toBe(true);
+
+            press('Home');
+
+            expect(document.activeElement === tabs[0]).toBe(true);
+            expect(component.activeItemIndex()).toBe(0);
+        });
+
+        it('work in vertical tabs', () => {
+            const vertical = TestBed.createComponent(Vertical);
+
+            vertical.detectChanges();
+
+            const tabs = Array.from<HTMLButtonElement>(
+                vertical.nativeElement.querySelectorAll('[tuiTab]'),
+            );
+
+            tabs[1]?.focus();
+            press('End');
+
+            expect(document.activeElement === tabs[2]).toBe(true);
+
+            press('Home');
+
+            expect(document.activeElement === tabs[0]).toBe(true);
+        });
     });
 
     describe('Tabs component', () => {
