@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Drop e2e report site
-        uses: w9jds/firebase-action@e4858a50087e63ea18ef9926e75b70bc1a1cf479 # v15.40.0
+        uses: w9jds/firebase-action@1e119a521bc08f3473e7c7b882df84924449f283 # v16.0.1
         continue-on-error: true
         with:
           args: hosting:channel:delete ${{ env.channel }}-e2e --site taiga-previews-e2e -f
@@ -43,7 +43,7 @@ jobs:
           GCP_SA_KEY: ${{ secrets.FIREBASE_TAIGA_PREVIEWS_SA }}
           PROJECT_ID: taiga-previews-a7bbb
       - name: Drop preview demo site
-        uses: w9jds/firebase-action@e4858a50087e63ea18ef9926e75b70bc1a1cf479 # v15.40.0
+        uses: w9jds/firebase-action@1e119a521bc08f3473e7c7b882df84924449f283 # v16.0.1
         continue-on-error: true
         with:
           args: hosting:channel:delete ${{ env.channel }}-demo --site taiga-preview -f
