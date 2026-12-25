@@ -21,6 +21,7 @@ import {TuiStepperComponent} from './stepper.component';
     hostDirectives: [{directive: TuiCell, inputs: ['tuiCell: size']}, TuiWithAppearance],
     host: {
         type: 'button',
+        '[attr.aria-current]': 'isActive() ? "step" : null',
         '[class._active]': 'isActive()',
         '[class._vertical]': 'stepper.orientation() === "vertical"',
         '[tabIndex]': 'isActive() ? 0 : -1',
