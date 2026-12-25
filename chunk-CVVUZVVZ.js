@@ -1,0 +1,1 @@
+import{c as i}from"./chunk-LN562M24.js";import{a as s}from"./chunk-H6LL43SL.js";import{Aa as e,xa as t}from"./chunk-ASKEABNW.js";var c=new t(""),I=[{provide:c,useFactory:()=>{let o=e(s),E=(o.querySelector("base")?.href??"").replace(o.location.origin,""),r=e(i).reduce((T,n)=>T.set(n.baseHref,n),new Map);return r.get(E)??r.get("/")??null}}];export{c as a,I as b};
