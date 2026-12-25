@@ -1,0 +1,17 @@
+<tui-textfield class="tui-space_bottom-4">
+    <label tuiLabel>Amount</label>
+    <input
+        tuiUnmaskNumberExample
+        [formControl]="control"
+        [tuiUnmaskHandler]="unmask"
+    />
+</tui-textfield>
+
+<p>
+    Form control value (numeric string):
+    <code>{{ control.value }}</code>
+</p>
+<p>
+    Parsed as number:
+    <code>{{ numericValue }}</code>
+</p>
