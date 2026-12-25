@@ -170,16 +170,18 @@ test.describe('Navigation', () => {
                 .locator('input')
                 .first();
 
-            const last = page
-                .locator('tui-input-search-content tui-scrollbar [tuiCell]')
-                .last();
+            const scrollbar = page.locator('tui-input-search-content tui-scrollbar');
+            const last = scrollbar.locator('[tuiCell]').last();
 
             await cdp.send('Emulation.setSafeAreaInsetsOverride', {
                 insets: {top: 82, bottom: 34},
             });
             await input.focus();
             await page.keyboard.type('a');
-            await last.scrollIntoViewIfNeeded();
+            await last.waitFor();
+            await scrollbar.evaluate((element) =>
+                element.scrollTo({top: element.scrollHeight}),
+            );
 
             await expect
                 .poll(async () =>
