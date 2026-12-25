@@ -1,5 +1,13 @@
-import {InjectionToken, type Signal, signal} from '@angular/core';
+import {computed, inject, InjectionToken, type Signal, signal} from '@angular/core';
+import {TUI_LANGUAGE} from '@taiga-ui/i18n/tokens';
 import {tuiExtractI18n} from '@taiga-ui/i18n/utils';
+
+const DEFAULT_COPY_PAGE_TEXTS: [
+    copy: string,
+    copied: string,
+    more: string,
+    view: string,
+] = ['Copy page', 'Copied!', 'More', 'View as Markdown'];
 
 export const TUI_DOC_DEMO_TEXTS = new InjectionToken<Signal<[string, string, string]>>(
     ngDevMode ? 'TUI_DOC_DEMO_TEXTS' : '',
@@ -35,6 +43,16 @@ export const TUI_DOC_SOURCE_CODE_TEXT = new InjectionToken<Signal<string>>(
     ngDevMode ? 'TUI_DOC_SOURCE_CODE_TEXT' : '',
     {factory: tuiExtractI18n('sourceCodeText')},
 );
+
+export const TUI_DOC_COPY_PAGE_TEXTS = new InjectionToken<
+    Signal<[copy: string, copied: string, more: string, view: string]>
+>(ngDevMode ? 'TUI_DOC_COPY_PAGE_TEXTS' : '', {
+    factory: () => {
+        const language = inject(TUI_LANGUAGE);
+
+        return computed(() => language().copyPageTexts ?? DEFAULT_COPY_PAGE_TEXTS);
+    },
+});
 
 export const TUI_DOC_SEARCH_ENABLED = new InjectionToken(
     ngDevMode ? 'TUI_DOC_SEARCH_ENABLED' : '',
