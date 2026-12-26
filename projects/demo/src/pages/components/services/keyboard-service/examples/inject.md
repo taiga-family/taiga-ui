@@ -1,6 +1,6 @@
 ```ts
 import {inject} from '@angular/core';
-import {TuiKeyboardService} from '@taiga-ui/cdk';
+import {TuiKeyboardService} from '@taiga-ui/addon-mobile';
 
 // ...
 export class Example {
