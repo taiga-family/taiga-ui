@@ -40,6 +40,13 @@ describe('Stepper aria-current', () => {
                 >
                     Second
                 </a>
+                <a
+                    routerLink="/third"
+                    routerLinkActive
+                    tuiStep
+                >
+                    Third
+                </a>
             </tui-stepper>
         `,
         changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,9 +74,10 @@ describe('Stepper aria-current', () => {
 
         fixture.detectChanges();
 
-        expect(await navigate('/first')).toEqual(['page', null]);
-        expect(await navigate('/second')).toEqual([null, 'page']);
-        expect(await navigate('/second?page=2')).toEqual([null, 'page']);
+        expect(await navigate('/first')).toEqual(['page', null, null]);
+        expect(await navigate('/second')).toEqual([null, 'page', null]);
+        expect(await navigate('/second?page=2')).toEqual([null, 'page', null]);
+        expect(await navigate('/third')).toEqual([null, null, null]);
     });
 
     it('marks the active step only', () => {
