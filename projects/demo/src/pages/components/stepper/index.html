@@ -4,6 +4,16 @@
     type="components"
 >
     <ng-template pageTab>
+        <div tuiNotification>
+            If you use
+            <code>routerLink</code>
+            you must also add
+            <code>routerLinkActive</code>
+            directive. Add
+            <code>ariaCurrentWhenActive="step"</code>
+            too, so that a screen reader can announce the active step.
+        </div>
+
         @for (example of examples; track example) {
             <tui-doc-example
                 [component]="$index + 1 | tuiComponent"
