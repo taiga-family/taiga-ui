@@ -23,263 +23,265 @@ import {
     TuiRoot,
 } from '@taiga-ui/core';
 
-describe('Hint on mobile', () => {
-    @Component({
-        imports: [TuiHint, TuiRoot],
-        template: `
-            <tui-root>
-                <button
-                    id="hint-host"
-                    tuiHint="Tooltip text"
-                    type="button"
-                    [tuiHintShowDelay]="showDelay()"
-                    (click)="onClick()"
-                >
-                    Tooltip host
-                </button>
-                <span
-                    id="non-interactive-hint-host"
-                    tuiHint="Hint on a non-interactive host"
-                >
-                    Tooltip host without a primary action
-                </span>
-                <ng-template #dialogContent>
+describe('TuiHintHover', () => {
+    describe('on mobile', () => {
+        @Component({
+            imports: [TuiHint, TuiRoot],
+            template: `
+                <tui-root>
                     <button
-                        id="dialog-hint-host"
-                        tuiHint="Hint inside dialog"
+                        id="hint-host"
+                        tuiHint="Tooltip text"
                         type="button"
+                        [tuiHintShowDelay]="showDelay()"
+                        (click)="onClick()"
                     >
-                        Tooltip host inside dialog
+                        Tooltip host
                     </button>
-                </ng-template>
-            </tui-root>
-        `,
-        changeDetection: ChangeDetectionStrategy.OnPush,
-    })
-    class Test {
-        private readonly dialogs = inject(TuiDialogService);
+                    <span
+                        id="non-interactive-hint-host"
+                        tuiHint="Hint on a non-interactive host"
+                    >
+                        Tooltip host without a primary action
+                    </span>
+                    <ng-template #dialogContent>
+                        <button
+                            id="dialog-hint-host"
+                            tuiHint="Hint inside dialog"
+                            type="button"
+                        >
+                            Tooltip host inside dialog
+                        </button>
+                    </ng-template>
+                </tui-root>
+            `,
+            changeDetection: ChangeDetectionStrategy.OnPush,
+        })
+        class Test {
+            private readonly dialogs = inject(TuiDialogService);
 
-        public readonly showDelay = signal(500);
-        public readonly dialogContent =
-            viewChild.required<TemplateRef<unknown>>('dialogContent');
+            public readonly showDelay = signal(500);
+            public readonly dialogContent =
+                viewChild.required<TemplateRef<unknown>>('dialogContent');
 
-        public openDialog = false;
+            public openDialog = false;
 
-        protected onClick(): void {
-            if (this.openDialog) {
-                this.dialogs.open('Dialog').subscribe();
+            protected onClick(): void {
+                if (this.openDialog) {
+                    this.dialogs.open('Dialog').subscribe();
+                }
             }
         }
-    }
 
-    let fixture: ComponentFixture<Test>;
+        let fixture: ComponentFixture<Test>;
 
-    beforeEach(async () => {
-        TestBed.configureTestingModule({
-            imports: [Test],
-            providers: [provideTaiga(), {provide: WA_IS_MOBILE, useValue: true}],
+        beforeEach(async () => {
+            TestBed.configureTestingModule({
+                imports: [Test],
+                providers: [provideTaiga(), {provide: WA_IS_MOBILE, useValue: true}],
+            });
+            await TestBed.compileComponents();
+            fixture = TestBed.createComponent(Test);
+            fixture.detectChanges();
         });
-        await TestBed.compileComponents();
-        fixture = TestBed.createComponent(Test);
-        fixture.detectChanges();
-    });
 
-    afterEach(() => {
-        jest.restoreAllMocks();
-    });
+        afterEach(() => {
+            jest.restoreAllMocks();
+        });
 
-    it.each([0, 500, 750])(
-        'shows immediately on longtap when tuiHintShowDelay is %i',
-        fakeAsync((showDelay: number) => {
-            fixture.componentInstance.showDelay.set(showDelay);
+        it.each([0, 500, 750])(
+            'shows immediately on longtap when tuiHintShowDelay is %i',
+            fakeAsync((showDelay: number) => {
+                fixture.componentInstance.showDelay.set(showDelay);
+                fixture.detectChanges();
+
+                document.querySelector('#hint-host')!.dispatchEvent(new Event('longtap'));
+                tick(0);
+                fixture.detectChanges();
+                discardPeriodicTasks();
+
+                expect(document.querySelector('tui-hint')).not.toBeNull();
+            }),
+        );
+
+        it('does not show over a dialog opened by the same tap', fakeAsync(() => {
+            const host = document.querySelector<HTMLElement>('#hint-host')!;
+
+            jest.spyOn(host, 'getBoundingClientRect').mockReturnValue({
+                ...EMPTY_CLIENT_RECT,
+                right: 40,
+                bottom: 40,
+                width: 40,
+                height: 40,
+            });
+            jest.spyOn(document, 'elementFromPoint').mockImplementation(
+                () => document.querySelector('tui-modal') || host,
+            );
+            fixture.componentInstance.openDialog = true;
+
+            host.dispatchEvent(new Event('mouseenter'));
+            tick(0);
+            host.click();
+            fixture.detectChanges();
+            tick(0);
+            fixture.detectChanges();
+            discardPeriodicTasks();
+
+            expect(document.querySelector('tui-dialog')).not.toBeNull();
+            expect(document.querySelector('tui-hint')).toBeNull();
+        }));
+
+        it('hides on outside pointerdown and reopens on longtap', fakeAsync(() => {
+            const host = document.querySelector<HTMLElement>('#hint-host')!;
+
+            host.dispatchEvent(new Event('longtap'));
+            tick(0);
             fixture.detectChanges();
 
-            document.querySelector('#hint-host')!.dispatchEvent(new Event('longtap'));
+            expect(document.querySelector('tui-hint')).not.toBeNull();
+
+            document.body.dispatchEvent(new Event('pointerdown', {bubbles: true}));
+            tick(100);
+            fixture.detectChanges();
+
+            expect(document.querySelector('tui-hint')).toBeNull();
+
+            host.dispatchEvent(new Event('longtap'));
             tick(0);
             fixture.detectChanges();
             discardPeriodicTasks();
 
             expect(document.querySelector('tui-hint')).not.toBeNull();
-        }),
-    );
+        }));
 
-    it('does not show over a dialog opened by the same tap', fakeAsync(() => {
-        const host = document.querySelector<HTMLElement>('#hint-host')!;
+        it('shows for a host inside the open dialog', fakeAsync(() => {
+            TestBed.inject(TuiDialogService)
+                .open(fixture.componentInstance.dialogContent())
+                .subscribe();
+            fixture.detectChanges();
+            tick(0);
+            fixture.detectChanges();
 
-        jest.spyOn(host, 'getBoundingClientRect').mockReturnValue({
-            ...EMPTY_CLIENT_RECT,
-            right: 40,
-            bottom: 40,
-            width: 40,
-            height: 40,
-        });
-        jest.spyOn(document, 'elementFromPoint').mockImplementation(
-            () => document.querySelector('tui-modal') || host,
-        );
-        fixture.componentInstance.openDialog = true;
+            const host = document.querySelector<HTMLElement>('#dialog-hint-host')!;
+            const modal = document.querySelector('tui-modal');
 
-        host.dispatchEvent(new Event('mouseenter'));
-        tick(0);
-        host.click();
-        fixture.detectChanges();
-        tick(0);
-        fixture.detectChanges();
-        discardPeriodicTasks();
+            expect(modal).not.toBeNull();
 
-        expect(document.querySelector('tui-dialog')).not.toBeNull();
-        expect(document.querySelector('tui-hint')).toBeNull();
-    }));
+            jest.spyOn(host, 'getBoundingClientRect').mockReturnValue({
+                ...EMPTY_CLIENT_RECT,
+                right: 40,
+                bottom: 40,
+                width: 40,
+                height: 40,
+            });
+            jest.spyOn(document, 'elementFromPoint').mockReturnValue(modal);
 
-    it('hides on outside pointerdown and reopens on longtap', fakeAsync(() => {
-        const host = document.querySelector<HTMLElement>('#hint-host')!;
+            host.dispatchEvent(new Event('longtap'));
+            tick(0);
+            fixture.detectChanges();
+            discardPeriodicTasks();
 
-        host.dispatchEvent(new Event('longtap'));
-        tick(0);
-        fixture.detectChanges();
+            expect(document.querySelector('tui-hint')?.textContent?.trim()).toBe(
+                'Hint inside dialog',
+            );
+        }));
 
-        expect(document.querySelector('tui-hint')).not.toBeNull();
+        it('hides after the second longtap with the mobile hide delay', fakeAsync(() => {
+            const host = document.querySelector<HTMLElement>('#hint-host')!;
 
-        document.body.dispatchEvent(new Event('pointerdown', {bubbles: true}));
-        tick(100);
-        fixture.detectChanges();
+            host.dispatchEvent(new Event('longtap'));
+            tick(0);
+            fixture.detectChanges();
 
-        expect(document.querySelector('tui-hint')).toBeNull();
+            expect(document.querySelector('tui-hint')).not.toBeNull();
 
-        host.dispatchEvent(new Event('longtap'));
-        tick(0);
-        fixture.detectChanges();
-        discardPeriodicTasks();
+            host.dispatchEvent(new Event('longtap'));
+            tick(99);
+            fixture.detectChanges();
 
-        expect(document.querySelector('tui-hint')).not.toBeNull();
-    }));
+            expect(document.querySelector('tui-hint')).not.toBeNull();
 
-    it('shows for a host inside the open dialog', fakeAsync(() => {
-        TestBed.inject(TuiDialogService)
-            .open(fixture.componentInstance.dialogContent())
-            .subscribe();
-        fixture.detectChanges();
-        tick(0);
-        fixture.detectChanges();
+            tick(1);
+            fixture.detectChanges();
+            discardPeriodicTasks();
 
-        const host = document.querySelector<HTMLElement>('#dialog-hint-host')!;
-        const modal = document.querySelector('tui-modal');
+            expect(document.querySelector('tui-hint')).toBeNull();
+        }));
 
-        expect(modal).not.toBeNull();
+        it('stays open after the first tap which also emulates mouseenter', fakeAsync(() => {
+            const host = document.querySelector('#non-interactive-hint-host')!;
 
-        jest.spyOn(host, 'getBoundingClientRect').mockReturnValue({
-            ...EMPTY_CLIENT_RECT,
-            right: 40,
-            bottom: 40,
-            width: 40,
-            height: 40,
-        });
-        jest.spyOn(document, 'elementFromPoint').mockReturnValue(modal);
+            host.dispatchEvent(new Event('mouseenter'));
+            tick(0);
+            host.dispatchEvent(new Event('click'));
+            tick(500);
+            fixture.detectChanges();
+            discardPeriodicTasks();
 
-        host.dispatchEvent(new Event('longtap'));
-        tick(0);
-        fixture.detectChanges();
-        discardPeriodicTasks();
+            expect(document.querySelector('tui-hint')).not.toBeNull();
+        }));
+    });
 
-        expect(document.querySelector('tui-hint')?.textContent?.trim()).toBe(
-            'Hint inside dialog',
-        );
-    }));
-
-    it('hides after the second longtap with the mobile hide delay', fakeAsync(() => {
-        const host = document.querySelector<HTMLElement>('#hint-host')!;
-
-        host.dispatchEvent(new Event('longtap'));
-        tick(0);
-        fixture.detectChanges();
-
-        expect(document.querySelector('tui-hint')).not.toBeNull();
-
-        host.dispatchEvent(new Event('longtap'));
-        tick(99);
-        fixture.detectChanges();
-
-        expect(document.querySelector('tui-hint')).not.toBeNull();
-
-        tick(1);
-        fixture.detectChanges();
-        discardPeriodicTasks();
-
-        expect(document.querySelector('tui-hint')).toBeNull();
-    }));
-
-    it('stays open after the first tap which also emulates mouseenter', fakeAsync(() => {
-        const host = document.querySelector('#non-interactive-hint-host')!;
-
-        host.dispatchEvent(new Event('mouseenter'));
-        tick(0);
-        host.dispatchEvent(new Event('click'));
-        tick(500);
-        fixture.detectChanges();
-        discardPeriodicTasks();
-
-        expect(document.querySelector('tui-hint')).not.toBeNull();
-    }));
-});
-
-describe('Hint inside dropdown', () => {
-    @Component({
-        imports: [TuiDropdown, TuiHint, TuiRoot],
-        template: `
-            <tui-root>
-                <button
-                    id="dropdown-host"
-                    tuiHint="button hint"
-                    type="button"
-                    [tuiDropdown]="dropdown"
-                    [tuiDropdownManual]="true"
-                >
-                    Dropdown
-                </button>
-                <ng-template #dropdown>
-                    <span
-                        id="dropdown-hint-host"
-                        tuiHint="span hint"
+    describe('inside dropdown', () => {
+        @Component({
+            imports: [TuiDropdown, TuiHint, TuiRoot],
+            template: `
+                <tui-root>
+                    <button
+                        id="dropdown-host"
+                        tuiHint="button hint"
+                        type="button"
+                        [tuiDropdown]="dropdown"
+                        [tuiDropdownManual]="true"
                     >
-                        Span
-                    </span>
-                </ng-template>
-            </tui-root>
-        `,
-        changeDetection: ChangeDetectionStrategy.OnPush,
-    })
-    class Test {}
+                        Dropdown
+                    </button>
+                    <ng-template #dropdown>
+                        <span
+                            id="dropdown-hint-host"
+                            tuiHint="span hint"
+                        >
+                            Span
+                        </span>
+                    </ng-template>
+                </tui-root>
+            `,
+            changeDetection: ChangeDetectionStrategy.OnPush,
+        })
+        class Test {}
 
-    it('does not show the dropdown host hint', fakeAsync(async () => {
-        TestBed.configureTestingModule({
-            imports: [Test],
-            providers: [provideTaiga()],
-        });
-        await TestBed.compileComponents();
-        const fixture = TestBed.createComponent(Test);
+        it('does not show the dropdown host hint', fakeAsync(async () => {
+            TestBed.configureTestingModule({
+                imports: [Test],
+                providers: [provideTaiga()],
+            });
+            await TestBed.compileComponents();
+            const fixture = TestBed.createComponent(Test);
 
-        fixture.detectChanges();
-        tick(0);
-        fixture.detectChanges();
+            fixture.detectChanges();
+            tick(0);
+            fixture.detectChanges();
 
-        document
-            .querySelector('#dropdown-hint-host')!
-            .dispatchEvent(new Event('mouseenter'));
-        tick(500);
-        fixture.detectChanges();
+            document
+                .querySelector('#dropdown-hint-host')!
+                .dispatchEvent(new Event('mouseenter'));
+            tick(500);
+            fixture.detectChanges();
 
-        const hint = document.querySelector('tui-hint');
+            const hint = document.querySelector('tui-hint');
 
-        expect(hint?.textContent?.trim()).toBe('span hint');
+            expect(hint?.textContent?.trim()).toBe('span hint');
 
-        hint!.dispatchEvent(new Event('mouseenter'));
-        tick(500);
-        fixture.detectChanges();
-        discardPeriodicTasks();
+            hint!.dispatchEvent(new Event('mouseenter'));
+            tick(500);
+            fixture.detectChanges();
+            discardPeriodicTasks();
 
-        expect(
-            Array.from(document.querySelectorAll('tui-hint')).map((el) =>
-                el.textContent?.trim(),
-            ),
-        ).toEqual(['span hint']);
-    }));
+            expect(
+                Array.from(document.querySelectorAll('tui-hint')).map((el) =>
+                    el.textContent?.trim(),
+                ),
+            ).toEqual(['span hint']);
+        }));
+    });
 });
