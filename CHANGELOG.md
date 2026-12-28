@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file. See
 [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.39.0](https://github.com/taiga-family/taiga-ui/compare/v5.38.0...v5.39.0) (2026-12-28)
+
+### 🐞 Bug Fixes
+
+- **addon-mobile:** `SheetDialog` centers on the physical screen in wide landscape PWAs
+  ([#15666](https://github.com/taiga-family/taiga-ui/issues/15666))
+  ([ce0e159](https://github.com/taiga-family/taiga-ui/commit/ce0e15911eccb838c8ff8bf258006f56f0b75cff))
+- **core:** `Dialog` prevent from reaching into safe zones
+  ([#15648](https://github.com/taiga-family/taiga-ui/issues/15648))
+  ([0accf70](https://github.com/taiga-family/taiga-ui/commit/0accf70d46387e2163f88c326358bdeb95508cc2))
+- **kit:** `Toast` should be centered within the safe area on devices with asymmetric safe-area insets
+  ([#15672](https://github.com/taiga-family/taiga-ui/issues/15672))
+  ([05400cf](https://github.com/taiga-family/taiga-ui/commit/05400cf656938372cc9e78ddc6ae914a383963f8))
+
+### 🚀 Features
+
+- **kit:** `File`, `InputFiles` update styles and support small drop zones
+  ([#15659](https://github.com/taiga-family/taiga-ui/issues/15659))
+  ([8f286a6](https://github.com/taiga-family/taiga-ui/commit/8f286a6e3ea730c31d8b0706a04b3d52dfd6f6b2))
+
 ## [5.38.0](https://github.com/taiga-family/taiga-ui/compare/v5.37.0...v5.38.0) (2026-12-21)
 
 ### 🚀 Features
