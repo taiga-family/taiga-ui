@@ -15,7 +15,13 @@ import {
 } from '@angular/core/testing';
 import {WA_IS_MOBILE} from '@ng-web-apis/platform';
 import {EMPTY_CLIENT_RECT} from '@taiga-ui/cdk';
-import {provideTaiga, TuiDialogService, TuiHint, TuiRoot} from '@taiga-ui/core';
+import {
+    provideTaiga,
+    TuiDialogService,
+    TuiDropdown,
+    TuiHint,
+    TuiRoot,
+} from '@taiga-ui/core';
 
 describe('Hint on mobile', () => {
     @Component({
@@ -212,5 +218,68 @@ describe('Hint on mobile', () => {
         discardPeriodicTasks();
 
         expect(document.querySelector('tui-hint')).not.toBeNull();
+    }));
+});
+
+describe('Hint inside dropdown', () => {
+    @Component({
+        imports: [TuiDropdown, TuiHint, TuiRoot],
+        template: `
+            <tui-root>
+                <button
+                    id="dropdown-host"
+                    tuiHint="button hint"
+                    type="button"
+                    [tuiDropdown]="dropdown"
+                    [tuiDropdownManual]="true"
+                >
+                    Dropdown
+                </button>
+                <ng-template #dropdown>
+                    <span
+                        id="dropdown-hint-host"
+                        tuiHint="span hint"
+                    >
+                        Span
+                    </span>
+                </ng-template>
+            </tui-root>
+        `,
+        changeDetection: ChangeDetectionStrategy.OnPush,
+    })
+    class Test {}
+
+    it('does not show the dropdown host hint', fakeAsync(async () => {
+        TestBed.configureTestingModule({
+            imports: [Test],
+            providers: [provideTaiga()],
+        });
+        await TestBed.compileComponents();
+        const fixture = TestBed.createComponent(Test);
+
+        fixture.detectChanges();
+        tick(0);
+        fixture.detectChanges();
+
+        document
+            .querySelector('#dropdown-hint-host')!
+            .dispatchEvent(new Event('mouseenter'));
+        tick(500);
+        fixture.detectChanges();
+
+        const hint = document.querySelector('tui-hint');
+
+        expect(hint?.textContent?.trim()).toBe('span hint');
+
+        hint!.dispatchEvent(new Event('mouseenter'));
+        tick(500);
+        fixture.detectChanges();
+        discardPeriodicTasks();
+
+        expect(
+            Array.from(document.querySelectorAll('tui-hint')).map((el) =>
+                el.textContent?.trim(),
+            ),
+        ).toEqual(['span hint']);
     }));
 });

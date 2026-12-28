@@ -100,7 +100,12 @@ export class TuiHintHover extends TuiDriver {
 
     public toggle(visible = !this.visible): void {
         this.toggle$.next(visible);
-        this.parent?.toggle(visible);
+
+        // Dropdown/dialog content inherits the host injector, so an ancestor
+        // hint is not necessarily a DOM ancestor. Only propagate within it.
+        if (this.parent?.el.contains(this.el)) {
+            this.parent.toggle(visible);
+        }
     }
 
     /** @deprecated TODO remove in v6 */
