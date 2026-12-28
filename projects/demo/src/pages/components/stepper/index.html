@@ -11,7 +11,9 @@
             <code>routerLinkActive</code>
             directive. Add
             <code>ariaCurrentWhenActive="step"</code>
-            too, so that a screen reader can announce the active step.
+            too, so that a screen reader can announce the active step. If one step route is nested in another, add
+            <code>[routerLinkActiveOptions]="&#123;exact: true&#125;"</code>
+            as well, so that only one of them is active.
         </div>
 
         @for (example of examples; track example) {
