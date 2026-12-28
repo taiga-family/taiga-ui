@@ -25072,10 +25072,14 @@ An input for uploading one or several files using native input file capabilities
 ### Example
 
 ```html
-&lt;label [tuiInputFiles]=&quot;size&quot;&gt;
-&lt;input #validator=&quot;tuiInputFilesValidator&quot; tuiInputFiles [accept]=&quot;accept&quot; [formControl]=&quot;control&quot; [invalid]=&quot;controlDoc.invalid&quot; [maxFileSize]=&quot;maxFileSize&quot; [multiple]=&quot;multiple&quot; [tuiDisabled]=&quot;controlDoc.disabled&quot; (reject)=&quot;updateRejected($event); reject.emitEvent($event)&quot; /&gt;
-&lt;/label&gt;
-&lt;tui-files [max]=&quot;maxFilesCount&quot; [(expanded)]=&quot;expanded&quot; &gt; @for (file of files$ | async; track file) { &lt;tui-file *tuiItem [file]=&quot;file&quot; [showDelete]=&quot;showDelete&quot; [showSize]=&quot;showSize&quot; [size]=&quot;size&quot; (remove)=&quot;removeFile(file); remove.emitEvent($event)&quot; /&gt; } @for (file of rejected; track file) { &lt;tui-file *tuiItem state=&quot;error&quot; [file]=&quot;(file | tuiFileRejected: validator | async) || file&quot; [showDelete]=&quot;showDelete&quot; [showSize]=&quot;showSize&quot; [size]=&quot;size&quot; (remove)=&quot;removeFile(file); remove.emitEvent($event)&quot; /&gt; } &lt;/tui-files&gt;
+&lt;label [tuiInputFiles]=&quot;zoneSize&quot;&gt;
+&lt;input tuiInputFiles [accept]=&quot;accept&quot; [formControl]=&quot;control&quot; [invalid]=&quot;controlDoc.invalid&quot; [maxFileSize]=&quot;maxFileSize&quot; [multiple]=&quot;multiple&quot; [tuiDisabled]=&quot;controlDoc.disabled&quot; (reject)=&quot;reject.emitEvent($event)&quot; /&gt;
+&lt;/label&gt; @for (file of files; track file) { @let error = (file | tuiFileRejected: {accept, maxFileSize} | async)?.content; @let image = file.type.startsWith(&#039;image/&#039;); &lt;div orientation=&quot;horizontal&quot; tuiFile &gt; @if (image) { &lt;img alt=&quot;&quot; [src]=&quot;file | tuiFile&quot; /&gt; } @if (!image || error) { &lt;tui-icon [icon]=&quot;error ? &#039;@tui.circle-x&#039; : &#039;@tui.file&#039;&quot; [tuiAppearance]=&quot;error ? &#039;action-destructive&#039; : &#039;&#039;&quot; /&gt; } &lt;div tuiFade tuiTitle &gt;
+&lt;div class=&quot;name&quot;&gt;{{ file.name }}&lt;/div&gt;
+&lt;div tuiSubtitle&gt; @if (error) { &lt;span tuiAppearance=&quot;action-destructive&quot;&gt;{{ error }}&lt;/span&gt; } @else { {{ formatSize(units(), file.size, locale) }} } &lt;/div&gt;
+&lt;/div&gt;
+&lt;button tuiButtonX type=&quot;button&quot; (click)=&quot;removeFile(file)&quot; &gt; {{ fileTexts().remove }} &lt;/button&gt;
+&lt;/div&gt; }
 ```
 
 ### API - Inputs
@@ -25085,36 +25089,13 @@ An input for uploading one or several files using native input file capabilities
 | [accept] | `string` | allowed formats |
 | [maxFileSize] | `number` | max file size in bytes (30 MB by default — 30 * 1000 * 1000) |
 | [multiple] | `boolean` | allows to upload several files |
-| [tuiInputFiles] | `TuiSizeL` | drop zone size |
+| [tuiInputFiles] | `TuiSizeL \| TuiSizeS` | drop zone size |
 
 ### API - Outputs
 
 | Event | Type | Description |
 |-------|------|-------------|
 | (reject) | `TuiFileLike[]` | emits files that were rejected. |
-
-### TuiFiles - Inputs
-
-| Property | Type | Description |
-|----------|-----|----------|
-| [max] | `number` | maximum number of displayed files |
-| [(expanded)] | `boolean` | expanded/collapsed state for multiple files that are limited by the max property |
-
-### TuiFile - Inputs
-
-| Property | Type | Description |
-|----------|-----|----------|
-| [showDelete] | `boolean \| &#039;always&#039;` | allow to delete file after attach it |
-| [file] | `TuiFileLike` | — |
-| [state] | `TuiFileState` | state of the file |
-| [showSize] | `boolean` | show file size |
-| [size] | `TuiSizeL` | — |
-
-### TuiFile - Outputs
-
-| Event | Type | Description |
-|-------|------|-------------|
-| (remove) | `void` | emits on click on close button. When subscribed to, close button appears. |
 
 ### Usage Examples
 
@@ -25124,282 +25105,230 @@ Selecting one file at a time
 
 **Template:**
 ```html
-@if (!control.value) { &lt;label tuiInputFiles&gt;
-&lt;input accept=&quot;image/*&quot; tuiInputFiles [formControl]=&quot;control&quot; /&gt;
-&lt;/label&gt; } &lt;tui-files&gt; @if (control.value | tuiFileRejected: {accept: &#039;image/*&#039;} | async; as file) { &lt;tui-file state=&quot;error&quot; [file]=&quot;file&quot; (remove)=&quot;removeFile()&quot; /&gt; } @if (loadedFiles$ | async; as file) { &lt;tui-file size=&quot;l&quot; [file]=&quot;file&quot; (remove)=&quot;removeFile()&quot; /&gt; } @if (failedFiles$ | async; as file) { &lt;tui-file state=&quot;error&quot; [file]=&quot;file&quot; (remove)=&quot;removeFile()&quot; /&gt; } @if (loadingFiles$ | async; as file) { &lt;tui-file state=&quot;loading&quot; [file]=&quot;file&quot; (remove)=&quot;removeFile()&quot; /&gt; } &lt;/tui-files&gt;
+@if (control.value; as file) { @let error = (file | tuiFileRejected | async)?.content; @let image = file.type.startsWith(&#039;image/&#039;); &lt;div orientation=&quot;horizontal&quot; tuiFile &gt; @if (image) { &lt;img alt=&quot;&quot; [src]=&quot;file | tuiFile&quot; /&gt; } @if (!image || error) { &lt;tui-icon [icon]=&quot;error ? &#039;@tui.circle-x&#039; : &#039;@tui.file&#039;&quot; [tuiAppearance]=&quot;error ? &#039;action-destructive&#039; : &#039;&#039;&quot; /&gt; } &lt;div tuiFade tuiTitle &gt;
+&lt;div class=&quot;name&quot;&gt;{{ file.name }}&lt;/div&gt;
+&lt;div tuiSubtitle&gt; @if (error) { &lt;span tuiAppearance=&quot;action-destructive&quot;&gt;{{ error }}&lt;/span&gt; } @else { {{ formatSize([&#039;B&#039;, &#039;KB&#039;, &#039;MB&#039;], file.size) }} } &lt;/div&gt;
+&lt;/div&gt;
+&lt;button tuiButtonX type=&quot;button&quot; (click)=&quot;control.reset()&quot; &gt; Remove &lt;/button&gt;
+&lt;/div&gt; } @else { &lt;label tuiInputFiles&gt;
+&lt;input tuiInputFiles [formControl]=&quot;control&quot; /&gt;
+&lt;/label&gt; }
 ```
 
 **TypeScript:**
 ```ts
 import {AsyncPipe} from &#039;@angular/common&#039;;
 import {Component} from &#039;@angular/core&#039;;
-import {FormControl, ReactiveFormsModule, Validators} from &#039;@angular/forms&#039;;
+import {FormControl, ReactiveFormsModule} from &#039;@angular/forms&#039;;
 import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
-import {encapsulation} from &#039;@demo/emulate/encapsulation&#039;;
-import {type TuiFileLike, TuiFiles} from &#039;@taiga-ui/kit&#039;;
-import {finalize, map, type Observable, of, Subject, switchMap, timer} from &#039;rxjs&#039;;
+import {TuiAppearance, TuiButtonX, TuiIcon, TuiTitle} from &#039;@taiga-ui/core&#039;;
+import {TuiFile, TuiFilePipe} from &#039;@taiga-ui/experimental&#039;;
+import {
+    TuiFade,
+    TuiFileRejectedPipe,
+    tuiFormatSize,
+    TuiInputFiles,
+    TuiInputFilesDirective,
+} from &#039;@taiga-ui/kit&#039;;
 
 @Component({
-    imports: [AsyncPipe, ReactiveFormsModule, TuiFiles],
+    imports: [
+        AsyncPipe,
+        ReactiveFormsModule,
+        TuiAppearance,
+        TuiButtonX,
+        TuiFade,
+        TuiFile,
+        TuiFilePipe,
+        TuiFileRejectedPipe,
+        TuiIcon,
+        TuiInputFiles,
+        TuiInputFilesDirective,
+        TuiTitle,
+    ],
     templateUrl: &#039;./index.html&#039;,
     styleUrl: &#039;./index.css&#039;,
-    encapsulation,
     changeDetection,
 })
 export default class Example {
-    protected readonly control = new FormControl&lt;TuiFileLike | null&gt;(
-        null,
-        Validators.required,
-    );
-
-    protected readonly failedFiles$ = new Subject&lt;TuiFileLike | null&gt;();
-    protected readonly loadingFiles$ = new Subject&lt;TuiFileLike | null&gt;();
-
-    protected readonly loadedFiles$ = this.control.valueChanges.pipe(
-        switchMap((file) =&gt; this.processFile(file)),
-    );
-
-    protected removeFile(): void {
-        this.control.setValue(null);
-    }
-
-    protected processFile(file: TuiFileLike | null): Observable&lt;TuiFileLike | null&gt; {
-        this.failedFiles$.next(null);
-
-        if (this.control.invalid || !file) {
-            return of(null);
-        }
-
-        this.loadingFiles$.next(file);
-
-        return timer(1000).pipe(
-            map(() =&gt; {
-                if (Math.random() &gt; 0.5) {
-                    return file;
-                }
-
-                this.failedFiles$.next(file);
-
-                return null;
-            }),
-            finalize(() =&gt; this.loadingFiles$.next(null)),
-        );
-    }
+    protected readonly control = new FormControl&lt;File | null&gt;(null);
+    protected readonly formatSize = tuiFormatSize;
 }
 ```
 
 **CSS:**
 ```css
-tui-files {
-    margin-block-start: 0.25rem;
+.name {
+    white-space: nowrap;
 }
 ```
 
 #### Multiple
 
-Selecting and processing multiple files at once
+Selecting up to five images or documents and displaying them as a list or cards
 
 **Template:**
 ```html
-&lt;label tuiInputFiles&gt;
-&lt;input #validator=&quot;tuiInputFilesValidator&quot; accept=&quot;image/*&quot; tuiInputFiles [formControl]=&quot;control&quot; [multiple]=&quot;true&quot; (reject)=&quot;onReject($event)&quot; /&gt;
-&lt;/label&gt;
-&lt;tui-files&gt; @for (file of accepted$ | async; track file) { &lt;tui-file [file]=&quot;file&quot; (remove)=&quot;onRemove(file)&quot; /&gt; } @for (file of rejected; track file) { &lt;tui-file state=&quot;error&quot; [file]=&quot;(file | tuiFileRejected: validator | async) || file&quot; (remove)=&quot;onRemove(file)&quot; /&gt; } &lt;/tui-files&gt;
-&lt;tui-error [formControl]=&quot;control&quot; [order]=&quot;[&#039;maxLength&#039;]&quot; /&gt;
+&lt;div tuiItemGroup class=&quot;controls&quot; &gt;
+&lt;div&gt;
+&lt;div id=&quot;files-size&quot;&gt;Size&lt;/div&gt;
+&lt;tui-segmented aria-labelledby=&quot;files-size&quot; role=&quot;group&quot; class=&quot;sizes&quot; &gt; @for (option of sizes; track option) { &lt;label&gt; {{ option }} &lt;input name=&quot;zone-size&quot; type=&quot;radio&quot; [value]=&quot;option&quot; [(ngModel)]=&quot;size&quot; /&gt;
+&lt;/label&gt; } &lt;/tui-segmented&gt;
+&lt;/div&gt;
+&lt;div&gt;
+&lt;div id=&quot;files-layout&quot;&gt;Layout&lt;/div&gt;
+&lt;tui-segmented aria-labelledby=&quot;files-layout&quot; role=&quot;group&quot; &gt; @for (option of layouts; track option) { &lt;label&gt; {{ option }} &lt;input name=&quot;files-layout&quot; type=&quot;radio&quot; [value]=&quot;option&quot; [(ngModel)]=&quot;layout&quot; /&gt;
+&lt;/label&gt; } &lt;/tui-segmented&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;label [tuiInputFiles]=&quot;size()&quot;&gt;
+&lt;input multiple tuiInputFiles [accept]=&quot;accept&quot; [formControl]=&quot;control&quot; /&gt;
+&lt;ng-template let-dragged&gt;
+&lt;span class=&quot;drop-content&quot;&gt;
+&lt;tui-icon aria-hidden=&quot;true&quot; icon=&quot;@tui.cloud-upload&quot; tuiAppearance=&quot;action&quot; class=&quot;upload-icon&quot; /&gt;
+&lt;span class=&quot;main-text&quot;&gt; @if (dragged) { Drop files here } @else { &lt;span tuiAppearance=&quot;action&quot;&gt;Choose files&lt;/span&gt; or drag them here } &lt;/span&gt;
+&lt;span class=&quot;formats&quot;&gt;JPG, JPEG, PNG, PDF, TXT&lt;/span&gt;
+&lt;/span&gt;
+&lt;/ng-template&gt;
+&lt;/label&gt; @if (control.value.length) { &lt;div class=&quot;files&quot; [class.cards]=&quot;layout() === &#039;Cards&#039;&quot; &gt; @for (file of control.value; track file) { @let error = (file | tuiFileRejected: {accept} | async)?.content; @let image = file.type.startsWith(&#039;image/&#039;); &lt;div tuiFile [orientation]=&quot;layout() === &#039;List&#039; ? &#039;horizontal&#039; : &#039;vertical&#039;&quot; [size]=&quot;layout() === &#039;List&#039; ? size() : &#039;l&#039;&quot; &gt; @if (image) { &lt;img alt=&quot;&quot; [src]=&quot;file | tuiFile&quot; /&gt; } @if (!image || error) { &lt;tui-icon [icon]=&quot;error ? &#039;@tui.circle-x&#039; : &#039;@tui.file&#039;&quot; [tuiAppearance]=&quot;error ? &#039;action-destructive&#039; : &#039;&#039;&quot; /&gt; } @if (layout() === &#039;List&#039;) { &lt;div tuiFade tuiTitle &gt;
+&lt;div class=&quot;name&quot;&gt;{{ file.name }}&lt;/div&gt;
+&lt;ng-container *ngTemplateOutlet=&quot;subtitle&quot; /&gt;
+&lt;/div&gt; } @else { &lt;div tuiTitle&gt;
+&lt;tui-line-clamp [content]=&quot;file.name&quot; [lineHeight]=&quot;20&quot; [linesLimit]=&quot;2&quot; /&gt;
+&lt;ng-container *ngTemplateOutlet=&quot;subtitle&quot; /&gt;
+&lt;/div&gt; } &lt;ng-template #subtitle&gt;
+&lt;div tuiSubtitle&gt; @if (error) { &lt;span tuiAppearance=&quot;action-destructive&quot;&gt;{{ error }}&lt;/span&gt; } @else { {{ formatSize([&#039;B&#039;, &#039;KB&#039;, &#039;MB&#039;], file.size) }} } &lt;/div&gt;
+&lt;/ng-template&gt;
+&lt;button tuiButtonX type=&quot;button&quot; (click)=&quot;remove(file)&quot; &gt; Remove &lt;/button&gt;
+&lt;/div&gt; } &lt;/div&gt; } &lt;tui-error [error]=&quot;control.hasError(&#039;maxlength&#039;) ? `Select up to ${maxFiles} files` : null&quot; /&gt;
 ```
 
 **TypeScript:**
 ```ts
-import {AsyncPipe} from &#039;@angular/common&#039;;
-import {Component} from &#039;@angular/core&#039;;
-import {
-    type AbstractControl,
-    FormControl,
-    ReactiveFormsModule,
-    type ValidatorFn,
-} from &#039;@angular/forms&#039;;
+import {AsyncPipe, NgTemplateOutlet} from &#039;@angular/common&#039;;
+import {Component, signal} from &#039;@angular/core&#039;;
+import {FormControl, FormsModule, ReactiveFormsModule, Validators} from &#039;@angular/forms&#039;;
 import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
-import {encapsulation} from &#039;@demo/emulate/encapsulation&#039;;
-import {TuiValidationError} from &#039;@taiga-ui/cdk&#039;;
-import {TuiError} from &#039;@taiga-ui/core&#039;;
-import {TuiFiles, tuiFilesAccepted} from &#039;@taiga-ui/kit&#039;;
-import {map} from &#039;rxjs&#039;;
+import {TuiAppearance, TuiButtonX, TuiError, TuiIcon, TuiTitle} from &#039;@taiga-ui/core&#039;;
+import {TuiFile, TuiFilePipe} from &#039;@taiga-ui/experimental&#039;;
+import {
+    TuiFade,
+    TuiFileRejectedPipe,
+    tuiFormatSize,
+    TuiInputFiles,
+    TuiInputFilesDirective,
+    TuiLineClamp,
+    TuiSegmented,
+} from &#039;@taiga-ui/kit&#039;;
+import {TuiItemGroup} from &#039;@taiga-ui/layout&#039;;
 
 @Component({
-    imports: [AsyncPipe, ReactiveFormsModule, TuiError, TuiFiles],
+    imports: [
+        AsyncPipe,
+        FormsModule,
+        NgTemplateOutlet,
+        ReactiveFormsModule,
+        TuiAppearance,
+        TuiButtonX,
+        TuiError,
+        TuiFade,
+        TuiFile,
+        TuiFilePipe,
+        TuiFileRejectedPipe,
+        TuiIcon,
+        TuiInputFiles,
+        TuiInputFilesDirective,
+        TuiItemGroup,
+        TuiLineClamp,
+        TuiSegmented,
+        TuiTitle,
+    ],
     templateUrl: &#039;./index.html&#039;,
     styleUrl: &#039;./index.css&#039;,
-    encapsulation,
     changeDetection,
 })
 export default class Example {
-    protected readonly control = new FormControl&lt;File[]&gt;([], [maxFilesLength(5)]);
+    protected readonly sizes = [&#039;s&#039;, &#039;m&#039;, &#039;l&#039;] as const;
+    protected readonly layouts = [&#039;List&#039;, &#039;Cards&#039;] as const;
+    protected readonly size = signal&lt;(typeof this.sizes)[number]&gt;(&#039;m&#039;);
+    protected readonly layout = signal&lt;(typeof this.layouts)[number]&gt;(&#039;List&#039;);
+    protected readonly accept = &#039;.jpg, .jpeg, .png, .pdf, .txt&#039;;
+    protected readonly maxFiles = 5;
+    protected readonly control = new FormControl&lt;File[]&gt;([], {
+        nonNullable: true,
+        validators: [Validators.maxLength(this.maxFiles)],
+    });
 
-    protected readonly accepted$ = this.control.valueChanges.pipe(
-        map(() =&gt; tuiFilesAccepted(this.control)),
-    );
+    protected readonly formatSize = tuiFormatSize;
 
-    protected rejected: readonly File[] = [];
-
-    protected onReject(files: readonly File[]): void {
-        this.rejected = Array.from(new Set(this.rejected.concat(files)));
+    protected remove(file: File): void {
+        this.control.setValue(this.control.value.filter((current) =&gt; current !== file));
     }
-
-    protected onRemove(file: File): void {
-        this.rejected = this.rejected.filter((rejected) =&gt; rejected !== file);
-        this.control.setValue(
-            this.control.value?.filter((current) =&gt; current !== file) ?? [],
-        );
-    }
-}
-
-export function maxFilesLength(maxLength: number): ValidatorFn {
-    return ({value}: AbstractControl) =&gt;
-        value.length &gt; maxLength
-            ? {
-                  maxLength: new TuiValidationError(
-                      &#039;Error: maximum limit - 5 files for upload&#039;,
-                  ),
-              }
-            : null;
 }
 ```
 
 **CSS:**
 ```css
-tui-files {
-    margin-block-start: 0.25rem;
+:host {
+    display: block;
+    inline-size: 20rem;
+    max-inline-size: 100%;
 }
-```
 
-#### Standalone
-
-Displaying file-like items without the input
-
-**Template:**
-```html
-&lt;tui-files&gt; @for (file of files; track file) { &lt;tui-file state=&quot;normal&quot; [file]=&quot;file&quot; [showDelete]=&quot;control.enabled&quot; /&gt; } @for (file of rejectedFiles; track file) { &lt;tui-file state=&quot;error&quot; [file]=&quot;file&quot; [showDelete]=&quot;control.enabled&quot; /&gt; } @if (loadingFile &amp;&amp; !isE2E) { &lt;tui-file state=&quot;loading&quot; [file]=&quot;loadingFile&quot; [showDelete]=&quot;control.enabled&quot; (remove)=&quot;removeLoading()&quot; /&gt; } &lt;/tui-files&gt;
-&lt;h4&gt;With link&lt;/h4&gt;
-&lt;tui-files&gt;
-&lt;a *tuiItem rel=&quot;noreferrer&quot; state=&quot;normal&quot; target=&quot;_blank&quot; tuiFile [file]=&quot;fileWithLink&quot; [href]=&quot;fileWithLink.src&quot; [showDelete]=&quot;control.enabled&quot; &gt;&lt;/a&gt;
-&lt;/tui-files&gt;
-&lt;h4&gt;With deleted state&lt;/h4&gt;
-&lt;tui-files&gt; @for (file of removedFiles; track file) { &lt;tui-file size=&quot;l&quot; state=&quot;deleted&quot; [file]=&quot;file&quot; [showDelete]=&quot;control.enabled&quot; &gt;
-&lt;button tuiLink type=&quot;button&quot; (click)=&quot;restore(file)&quot; &gt; Restore &lt;/button&gt;
-&lt;/tui-file&gt; } @for (file of restoredFiles; track file) { &lt;tui-file size=&quot;l&quot; state=&quot;normal&quot; [file]=&quot;file&quot; [leftContent]=&quot;icon&quot; [showDelete]=&quot;control.enabled&quot; (remove)=&quot;remove(file)&quot; /&gt; } &lt;/tui-files&gt;
-&lt;ng-template #icon&gt;
-&lt;tui-icon src=&quot;@tui.file&quot; /&gt;
-&lt;/ng-template&gt;
-```
-
-**TypeScript:**
-```ts
-import {Component, inject} from &#039;@angular/core&#039;;
-import {FormControl} from &#039;@angular/forms&#039;;
-import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
-import {encapsulation} from &#039;@demo/emulate/encapsulation&#039;;
-import {WA_IS_E2E} from &#039;@ng-web-apis/platform&#039;;
-import {TuiItem} from &#039;@taiga-ui/cdk&#039;;
-import {TuiIcon, TuiLink} from &#039;@taiga-ui/core&#039;;
-import {type TuiFileLike, TuiFiles} from &#039;@taiga-ui/kit&#039;;
-
-@Component({
-    imports: [TuiFiles, TuiIcon, TuiItem, TuiLink],
-    templateUrl: &#039;./index.html&#039;,
-    encapsulation,
-    changeDetection,
-})
-export default class Example {
-    protected readonly isE2E = inject(WA_IS_E2E);
-    protected readonly control = new FormControl&lt;TuiFileLike | null&gt;(null);
-
-    protected readonly files: readonly TuiFileLike[] = [
-        {name: &#039;Loaded.txt&#039;},
-        {
-            name: &#039;A file with a very very long title to check that it can be cut correctly.txt&#039;,
-        },
-    ];
-
-    protected loadingFile: TuiFileLike | null = {name: &#039;Loading file.txt&#039;};
-
-    protected readonly rejectedFiles: readonly TuiFileLike[] = [
-        {
-            name: &#039;File with an error.txt&#039;,
-            content: &#039;Something went wrong this time&#039;,
-        },
-    ];
-
-    protected readonly fileWithLink: TuiFileLike = {
-        name: &#039;with link.txt&#039;,
-        src: &#039;https://tools.ietf.org/html/rfc675&#039;,
-    };
-
-    protected removedFiles = [this.loadingFile as unknown as TuiFileLike];
-    protected restoredFiles: TuiFileLike[] = [];
-
-    protected removeLoading(): void {
-        this.loadingFile = null;
-    }
-
-    protected restore(file: TuiFileLike | null): void {
-        if (!file) {
-            return;
-        }
-
-        this.restoredFiles = [...this.restoredFiles, file];
-        this.removedFiles = this.removedFiles.filter(
-            (removed) =&gt; file.name !== removed?.name,
-        );
-    }
-
-    protected remove(file: TuiFileLike): void {
-        this.removedFiles = [...this.removedFiles, file];
-        this.restoredFiles = this.restoredFiles.filter(
-            (restored) =&gt; file.name !== restored?.name,
-        );
-    }
+.controls {
+    margin-block-end: 0.5rem;
 }
-```
 
-#### With button
+.sizes {
+    text-transform: uppercase;
+}
 
-Collapsing files list when it&#039;s too long
+.drop-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: inherit;
+}
 
-**Template:**
-```html
-&lt;tui-files [max]=&quot;3&quot;&gt; @for (file of files; track file) { &lt;tui-file *tuiItem state=&quot;normal&quot; [file]=&quot;file&quot; /&gt; } @for (file of rejectedFiles; track file) { &lt;a *tuiItem rel=&quot;noreferrer&quot; state=&quot;error&quot; target=&quot;_blank&quot; tuiFile [file]=&quot;file&quot; &gt;&lt;/a&gt; } &lt;/tui-files&gt;
-```
+.upload-icon {
+    --tui-icon-size: 1.75rem;
 
-**TypeScript:**
-```ts
-import {Component} from &#039;@angular/core&#039;;
-import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
-import {encapsulation} from &#039;@demo/emulate/encapsulation&#039;;
-import {TuiItem} from &#039;@taiga-ui/cdk&#039;;
-import {type TuiFileLike, TuiFiles} from &#039;@taiga-ui/kit&#039;;
+    font-size: 1.75rem;
+}
 
-@Component({
-    imports: [TuiFiles, TuiItem],
-    templateUrl: &#039;./index.html&#039;,
-    encapsulation,
-    changeDetection,
-})
-export default class Example {
-    protected height = 3;
+[data-size=&#039;s&#039;] .upload-icon {
+    --tui-icon-size: 1.5rem;
 
-    protected readonly files: readonly TuiFileLike[] = [
-        {name: &#039;Loaded.txt&#039;},
-        {name: &#039;one_more_file.txt&#039;},
-        {name: &#039;one_more_file.txt&#039;},
-        {name: &#039;one_more_file.txt&#039;},
-        {name: &#039;one_more_file.txt&#039;},
-        {name: &#039;one_more_file.txt&#039;},
-        {name: &#039;last_file.txt&#039;},
-    ];
+    font-size: 1.5rem;
+}
 
-    protected readonly rejectedFiles: readonly TuiFileLike[] = [
-        {name: &#039;File with an error.txt&#039;},
-    ];
+.main-text {
+    font: var(--tui-typography-ui-s);
+}
+
+[data-size=&#039;l&#039;] .main-text {
+    font: var(--tui-typography-ui-m);
+}
+
+.formats {
+    color: var(--tui-text-secondary);
+    font: var(--tui-typography-ui-2xs);
+}
+
+.files {
+    margin-block-start: 0.5rem;
+}
+
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 1rem;
+    margin-block-start: 1rem;
+}
+
+.name {
+    white-space: nowrap;
 }
 ```
 
@@ -25411,64 +25340,43 @@ Customizing drop area
 ```html
 &lt;label tuiInputFiles&gt;
 &lt;input tuiInputFiles [formControl]=&quot;control&quot; /&gt;
-&lt;ng-template let-dragged&gt; @if (dragged) { &lt;div appearance=&quot;secondary&quot; size=&quot;l&quot; tuiAvatar=&quot;@tui.droplet&quot; &gt;&lt;/div&gt;
-&lt;div&gt; Drop it like it&#039;s hot! &lt;br /&gt;
-&lt;br /&gt;
-&lt;/div&gt; } @else { &lt;div appearance=&quot;secondary&quot; size=&quot;l&quot; tuiAvatar=&quot;@tui.cloud-upload&quot; &gt;&lt;/div&gt;
-&lt;div&gt; Drag and drop file here or &lt;a tuiLink&gt;click to upload&lt;/a&gt;
-&lt;/div&gt;
-&lt;div class=&quot;types&quot;&gt;PNG, JPG, JPEG, PNG, etc&lt;/div&gt; } &lt;/ng-template&gt;
-&lt;/label&gt;
-&lt;tui-files&gt;
-&lt;tui-file [file]=&quot;file&quot; [leftContent]=&quot;content&quot; &gt;
-&lt;span&gt;file is on checking&lt;/span&gt;
-&lt;/tui-file&gt;
-&lt;/tui-files&gt;
-&lt;ng-template #content&gt;
-&lt;tui-icon icon=&quot;@tui.clock&quot; /&gt;
-&lt;/ng-template&gt;
+&lt;ng-template let-dragged&gt;
+&lt;tui-icon icon=&quot;@tui.cloud-upload&quot; /&gt; {{ dragged ? &#039;Drop the file here&#039; : &#039;Choose a file or drag it here&#039; }} &lt;/ng-template&gt;
+&lt;/label&gt; @if (control.value; as file) { @if ((file | tuiFileRejected | async)?.content; as error) { &lt;p tuiAppearance=&quot;action-destructive&quot;&gt;{{ error }}&lt;/p&gt; } @else { &lt;p class=&quot;name&quot;&gt;Selected file: {{ file.name }}&lt;/p&gt; } }
 ```
 
 **TypeScript:**
 ```ts
+import {AsyncPipe} from &#039;@angular/common&#039;;
 import {Component} from &#039;@angular/core&#039;;
 import {FormControl, ReactiveFormsModule} from &#039;@angular/forms&#039;;
 import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
-import {encapsulation} from &#039;@demo/emulate/encapsulation&#039;;
-import {TuiIcon, TuiLink} from &#039;@taiga-ui/core&#039;;
-import {TuiAvatar, type TuiFileLike, TuiFiles} from &#039;@taiga-ui/kit&#039;;
+import {TuiAppearance, TuiIcon} from &#039;@taiga-ui/core&#039;;
+import {TuiFileRejectedPipe, TuiInputFiles, TuiInputFilesDirective} from &#039;@taiga-ui/kit&#039;;
 
 @Component({
-    imports: [ReactiveFormsModule, TuiAvatar, TuiFiles, TuiIcon, TuiLink],
+    imports: [
+        AsyncPipe,
+        ReactiveFormsModule,
+        TuiAppearance,
+        TuiFileRejectedPipe,
+        TuiIcon,
+        TuiInputFiles,
+        TuiInputFilesDirective,
+    ],
     templateUrl: &#039;./index.html&#039;,
     styleUrl: &#039;./index.css&#039;,
-    encapsulation,
     changeDetection,
 })
 export default class Example {
-    protected readonly control = new FormControl&lt;TuiFileLike | null&gt;(null);
-    protected readonly file: TuiFileLike = {name: &#039;custom.txt&#039;};
+    protected readonly control = new FormControl&lt;File | null&gt;(null);
 }
 ```
 
 **CSS:**
 ```css
-:host {
-    display: block;
-    min-inline-size: 25rem;
-}
-
-.types {
-    color: var(--tui-text-secondary);
-    font-size: 0.6875rem;
-}
-
-tui-files {
-    margin-block-start: 1rem;
-}
-
-span {
-    font: var(--tui-typography-ui-s);
+.name {
+    overflow-wrap: anywhere;
 }
 ```
 
@@ -25478,9 +25386,14 @@ The capture attribute works only on mobile browsers
 
 **Template:**
 ```html
-@if (!control.value) { &lt;label tuiInputFiles&gt;
-&lt;input accept=&quot;image/*&quot; capture=&quot;user&quot; title=&quot;Choose files (no limits)&quot; tuiInputFiles [formControl]=&quot;control&quot; /&gt;
-&lt;/label&gt; } &lt;tui-files&gt; @if (control.valueChanges | async; as file) { &lt;tui-file [file]=&quot;file&quot; (remove)=&quot;removeFile()&quot; /&gt; } &lt;/tui-files&gt;
+@if (control.value; as file) { @let error = (file | tuiFileRejected: {accept} | async)?.content; @let image = file.type.startsWith(&#039;image/&#039;); &lt;div orientation=&quot;horizontal&quot; tuiFile &gt; @if (image) { &lt;img alt=&quot;&quot; [src]=&quot;file | tuiFile&quot; /&gt; } @if (!image || error) { &lt;tui-icon [icon]=&quot;error ? &#039;@tui.circle-x&#039; : &#039;@tui.file&#039;&quot; [tuiAppearance]=&quot;error ? &#039;action-destructive&#039; : &#039;&#039;&quot; /&gt; } &lt;div tuiFade tuiTitle &gt;
+&lt;div class=&quot;name&quot;&gt;{{ file.name }}&lt;/div&gt;
+&lt;div tuiSubtitle&gt; @if (error) { &lt;span tuiAppearance=&quot;action-destructive&quot;&gt;{{ error }}&lt;/span&gt; } @else { {{ formatSize([&#039;B&#039;, &#039;KB&#039;, &#039;MB&#039;], file.size) }} } &lt;/div&gt;
+&lt;/div&gt;
+&lt;button tuiButtonX type=&quot;button&quot; (click)=&quot;control.reset()&quot; &gt; Remove &lt;/button&gt;
+&lt;/div&gt; } @else { &lt;label tuiInputFiles&gt;
+&lt;input capture=&quot;user&quot; tuiInputFiles [accept]=&quot;accept&quot; [formControl]=&quot;control&quot; /&gt;
+&lt;/label&gt; }
 ```
 
 **TypeScript:**
@@ -25489,151 +25402,118 @@ import {AsyncPipe} from &#039;@angular/common&#039;;
 import {Component} from &#039;@angular/core&#039;;
 import {FormControl, ReactiveFormsModule} from &#039;@angular/forms&#039;;
 import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
-import {encapsulation} from &#039;@demo/emulate/encapsulation&#039;;
-import {type TuiFileLike, TuiFiles} from &#039;@taiga-ui/kit&#039;;
+import {TuiAppearance, TuiButtonX, TuiIcon, TuiTitle} from &#039;@taiga-ui/core&#039;;
+import {TuiFile, TuiFilePipe} from &#039;@taiga-ui/experimental&#039;;
+import {
+    TuiFade,
+    TuiFileRejectedPipe,
+    tuiFormatSize,
+    TuiInputFiles,
+    TuiInputFilesDirective,
+} from &#039;@taiga-ui/kit&#039;;
 
 @Component({
-    imports: [AsyncPipe, ReactiveFormsModule, TuiFiles],
+    imports: [
+        AsyncPipe,
+        ReactiveFormsModule,
+        TuiAppearance,
+        TuiButtonX,
+        TuiFade,
+        TuiFile,
+        TuiFilePipe,
+        TuiFileRejectedPipe,
+        TuiIcon,
+        TuiInputFiles,
+        TuiInputFilesDirective,
+        TuiTitle,
+    ],
     templateUrl: &#039;./index.html&#039;,
     styleUrl: &#039;./index.css&#039;,
-    encapsulation,
     changeDetection,
 })
 export default class Example {
-    protected readonly control = new FormControl&lt;TuiFileLike | null&gt;(null);
-
-    protected removeFile(): void {
-        this.control.setValue(null);
-    }
+    protected readonly accept = &#039;image/*&#039;;
+    protected readonly control = new FormControl&lt;File | null&gt;(null);
+    protected readonly formatSize = tuiFormatSize;
 }
 ```
 
 **CSS:**
 ```css
-tui-files {
-    margin-block-start: 0.25rem;
+.name {
+    white-space: nowrap;
 }
 ```
 
-#### Model
+#### Template-driven forms
 
-Using template driven forms
+Binding selected files with `ngModel`
 
 **Template:**
 ```html
 &lt;label tuiInputFiles&gt;
-&lt;input #validator=&quot;tuiInputFilesValidator&quot; accept=&quot;image/*&quot; tuiInputFiles [multiple]=&quot;true&quot; [ngModel]=&quot;files&quot; (ngModelChange)=&quot;onChange($event)&quot; (reject)=&quot;onReject($event)&quot; /&gt;
-&lt;/label&gt;
-&lt;tui-files&gt; @for (file of rejected; track file) { &lt;tui-file state=&quot;error&quot; [file]=&quot;(file | tuiFileRejected: validator | async) || file&quot; (remove)=&quot;onRemove(file)&quot; /&gt; } @for (file of files; track file) { &lt;tui-file state=&quot;normal&quot; [file]=&quot;file&quot; (remove)=&quot;onRemove(file)&quot; /&gt; } &lt;/tui-files&gt;
+&lt;input multiple tuiInputFiles [(ngModel)]=&quot;files&quot; /&gt;
+&lt;/label&gt; @if (files().length) { &lt;div class=&quot;files&quot;&gt; @for (file of files(); track file) { @let error = (file | tuiFileRejected | async)?.content; @let image = file.type.startsWith(&#039;image/&#039;); &lt;div orientation=&quot;horizontal&quot; tuiFile &gt; @if (image) { &lt;img alt=&quot;&quot; [src]=&quot;file | tuiFile&quot; /&gt; } @if (!image || error) { &lt;tui-icon [icon]=&quot;error ? &#039;@tui.circle-x&#039; : &#039;@tui.file&#039;&quot; [tuiAppearance]=&quot;error ? &#039;action-destructive&#039; : &#039;&#039;&quot; /&gt; } &lt;div tuiFade tuiTitle &gt;
+&lt;div class=&quot;name&quot;&gt;{{ file.name }}&lt;/div&gt;
+&lt;div tuiSubtitle&gt; @if (error) { &lt;span tuiAppearance=&quot;action-destructive&quot;&gt;{{ error }}&lt;/span&gt; } @else { {{ formatSize([&#039;B&#039;, &#039;KB&#039;, &#039;MB&#039;], file.size) }} } &lt;/div&gt;
+&lt;/div&gt;
+&lt;button tuiButtonX type=&quot;button&quot; (click)=&quot;remove(file)&quot; &gt; Remove &lt;/button&gt;
+&lt;/div&gt; } &lt;/div&gt; }
 ```
 
 **TypeScript:**
 ```ts
 import {AsyncPipe} from &#039;@angular/common&#039;;
-import {Component} from &#039;@angular/core&#039;;
+import {Component, signal} from &#039;@angular/core&#039;;
 import {FormsModule} from &#039;@angular/forms&#039;;
 import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
-import {encapsulation} from &#039;@demo/emulate/encapsulation&#039;;
-import {TuiFiles} from &#039;@taiga-ui/kit&#039;;
+import {TuiAppearance, TuiButtonX, TuiIcon, TuiTitle} from &#039;@taiga-ui/core&#039;;
+import {TuiFile, TuiFilePipe} from &#039;@taiga-ui/experimental&#039;;
+import {
+    TuiFade,
+    TuiFileRejectedPipe,
+    tuiFormatSize,
+    TuiInputFiles,
+    TuiInputFilesDirective,
+} from &#039;@taiga-ui/kit&#039;;
 
 @Component({
-    imports: [AsyncPipe, FormsModule, TuiFiles],
-    templateUrl: &#039;./index.html&#039;,
-    styleUrl: &#039;./index.css&#039;,
-    encapsulation,
-    changeDetection,
-})
-export default class Example {
-    protected files: File[] = [];
-    protected rejected: File[] = [];
-
-    protected onRemove(remove: File): void {
-        this.files = this.files.filter((file) =&gt; file !== remove);
-        this.rejected = this.rejected.filter((file) =&gt; file !== remove);
-    }
-
-    protected onChange(files: File[]): void {
-        this.files = files.filter((file) =&gt; !this.rejected.includes(file));
-    }
-
-    protected onReject(rejected: File[]): void {
-        this.rejected = rejected;
-    }
-}
-```
-
-**CSS:**
-```css
-tui-files {
-    margin-block-start: 0.25rem;
-}
-```
-
-#### Accept
-
-Uploading files with accept attribute containing multiple extensions separated by spaces
-
-**Template:**
-```html
-&lt;label tuiInputFiles&gt;
-&lt;input #validator=&quot;tuiInputFilesValidator&quot; tuiInputFiles [formControl]=&quot;control&quot; [multiple]=&quot;true&quot; (reject)=&quot;onReject($event)&quot; /&gt;
-&lt;/label&gt;
-&lt;tui-files&gt; @for (file of accepted$ | async; track file) { &lt;tui-file [file]=&quot;file&quot; (remove)=&quot;onRemove(file)&quot; /&gt; } @for (file of rejected; track file) { &lt;tui-file state=&quot;error&quot; [file]=&quot;(file | tuiFileRejected: validator | async) || file&quot; (remove)=&quot;onRemove(file)&quot; /&gt; } &lt;/tui-files&gt;
-```
-
-**TypeScript:**
-```ts
-import {AsyncPipe} from &#039;@angular/common&#039;;
-import {Component} from &#039;@angular/core&#039;;
-import {FormControl, ReactiveFormsModule} from &#039;@angular/forms&#039;;
-import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
-import {encapsulation} from &#039;@demo/emulate/encapsulation&#039;;
-import {TuiFiles, tuiFilesAccepted, tuiInputFilesOptionsProvider} from &#039;@taiga-ui/kit&#039;;
-import {map, startWith} from &#039;rxjs&#039;;
-
-@Component({
-    standalone: true,
-    imports: [AsyncPipe, ReactiveFormsModule, TuiFiles],
-    templateUrl: &#039;./index.html&#039;,
-    styleUrl: &#039;./index.css&#039;,
-    encapsulation,
-    changeDetection,
-    providers: [
-        tuiInputFilesOptionsProvider({
-            accept: &#039;.jpeg, .jpg, .png, .pdf, .doc, .docx, .zip, .tif&#039;,
-        }),
+    imports: [
+        AsyncPipe,
+        FormsModule,
+        TuiAppearance,
+        TuiButtonX,
+        TuiFade,
+        TuiFile,
+        TuiFilePipe,
+        TuiFileRejectedPipe,
+        TuiIcon,
+        TuiInputFiles,
+        TuiInputFilesDirective,
+        TuiTitle,
     ],
+    templateUrl: &#039;./index.html&#039;,
+    styleUrl: &#039;./index.css&#039;,
+    changeDetection,
 })
 export default class Example {
-    protected readonly control = new FormControl([
-        new File([&#039;mock zip content&#039;], &#039;valid.zip&#039;, {type: &#039;application/zip&#039;}),
-        new File([&#039;Lorem ipsum&#039;], &#039;wrong.txt&#039;, {type: &#039;application/txt&#039;}),
-    ]);
+    protected readonly files = signal&lt;readonly File[]&gt;([]);
+    protected readonly formatSize = tuiFormatSize;
 
-    protected readonly accepted$ = this.control.valueChanges.pipe(
-        startWith(this.control.value),
-        map(() =&gt; tuiFilesAccepted(this.control)),
-    );
-
-    protected rejected: readonly File[] = [];
-
-    protected onReject(files: readonly File[]): void {
-        this.rejected = Array.from(new Set(this.rejected.concat(files)));
-    }
-
-    protected onRemove(file: File): void {
-        this.rejected = this.rejected.filter((current) =&gt; current !== file);
-        this.control.setValue(
-            this.control.value?.filter((current) =&gt; current !== file) ?? [],
-        );
+    protected remove(file: File): void {
+        this.files.update((files) =&gt; files.filter((current) =&gt; current !== file));
     }
 }
 ```
 
 **CSS:**
 ```css
-tui-files {
-    margin-block-start: 0.25rem;
+.files {
+    margin-block-start: 0.5rem;
+}
+
+.name {
+    white-space: nowrap;
 }
 ```
 
@@ -25641,17 +25521,48 @@ tui-files {
 ### TypeScript
 
 ```ts
-import {Component} from &#039;@angular/core&#039;;
+import {AsyncPipe} from &#039;@angular/common&#039;;
+import {Component, inject, LOCALE_ID} from &#039;@angular/core&#039;;
 import {FormControl, ReactiveFormsModule} from &#039;@angular/forms&#039;;
 import {TuiDocControl} from &#039;@demo/components/control&#039;;
 import {changeDetection} from &#039;@demo/emulate/change-detection&#039;;
 import {TuiDemo} from &#039;@demo/utils&#039;;
-import {type TuiSizeL} from &#039;@taiga-ui/core&#039;;
-import {TuiFiles, tuiFilesAccepted} from &#039;@taiga-ui/kit&#039;;
-import {map} from &#039;rxjs&#039;;
+import {
+    TuiAppearance,
+    TuiButtonX,
+    TuiIcon,
+    type TuiSizeL,
+    type TuiSizeS,
+    TuiTitle,
+} from &#039;@taiga-ui/core&#039;;
+import {TuiFile, TuiFilePipe} from &#039;@taiga-ui/experimental&#039;;
+import {
+    TUI_DIGITAL_INFORMATION_UNITS,
+    TUI_FILE_OPTIONS,
+    TUI_FILE_TEXTS,
+    TuiFade,
+    TuiFileRejectedPipe,
+    TuiInputFiles,
+    TuiInputFilesDirective,
+} from &#039;@taiga-ui/kit&#039;;
 
 @Component({
-    imports: [ReactiveFormsModule, TuiDemo, TuiDocControl, TuiFiles],
+    imports: [
+        AsyncPipe,
+        ReactiveFormsModule,
+        TuiAppearance,
+        TuiButtonX,
+        TuiDemo,
+        TuiDocControl,
+        TuiFade,
+        TuiFile,
+        TuiFilePipe,
+        TuiFileRejectedPipe,
+        TuiIcon,
+        TuiInputFiles,
+        TuiInputFilesDirective,
+        TuiTitle,
+    ],
     templateUrl: &#039;./index.html&#039;,
     styleUrl: &#039;./index.css&#039;,
     changeDetection,
@@ -25660,22 +25571,21 @@ export default class PageComponent {
     protected readonly examples = [
         &#039;Single&#039;,
         &#039;Multiple&#039;,
-        &#039;Standalone&#039;,
-        &#039;With button&#039;,
         &#039;Custom content&#039;,
         &#039;Camera capture&#039;,
-        &#039;Model&#039;,
-        &#039;Accept&#039;,
+        &#039;Template-driven forms&#039;,
     ];
 
-    protected multiple = true;
-    protected showSize = true;
-    protected showDelete: boolean | &#039;always&#039; = true;
-    protected expanded = false;
-    protected maxFilesCount = 3;
-    protected accept = &#039;&#039;;
-    protected acceptVariants = [&#039;image/*&#039;, &#039;application/pdf&#039;, &#039;image/*,application/pdf&#039;];
-    protected readonly showDeleteVariants = [true, false, &#039;always&#039;];
+    protected readonly locale = inject(LOCALE_ID);
+    protected readonly units = inject(TUI_DIGITAL_INFORMATION_UNITS);
+    protected readonly fileTexts = inject(TUI_FILE_TEXTS);
+    protected readonly formatSize = inject(TUI_FILE_OPTIONS).formatSize;
+    protected readonly control = new FormControl&lt;File | File[] | null&gt;(null);
+    protected readonly acceptVariants = [
+        &#039;image/*&#039;,
+        &#039;application/pdf&#039;,
+        &#039;image/*,application/pdf&#039;,
+    ];
 
     protected readonly maxFileSizeVariants = [
         100,
@@ -25684,30 +25594,37 @@ export default class PageComponent {
         2.2 * 1000 * 1000,
     ];
 
-    protected rejected: readonly File[] = [];
-    protected maxFileSize = this.maxFileSizeVariants[2]!;
-    protected readonly sizeVariants: readonly TuiSizeL[] = [&#039;m&#039;, &#039;l&#039;];
-    protected size = this.sizeVariants[0]!;
-    protected readonly control = new FormControl&lt;File[] | null&gt;(null);
+    protected readonly zoneSizeVariants: ReadonlyArray&lt;TuiSizeL | TuiSizeS&gt; = [
+        &#039;s&#039;,
+        &#039;m&#039;,
+        &#039;l&#039;,
+    ];
 
-    protected readonly files$ = this.control.valueChanges.pipe(
-        map(() =&gt; tuiFilesAccepted(this.control)),
-    );
+    protected multiple = true;
+    protected accept = &#039;&#039;;
+    protected maxFileSize = this.maxFileSizeVariants[2]!;
+    protected zoneSize = this.zoneSizeVariants[1]!;
+
+    protected get files(): readonly File[] {
+        const {value} = this.control;
+
+        if (!value) {
+            return [];
+        }
+
+        return Array.isArray(value) ? value : [value];
+    }
 
     protected removeFile(file: File): void {
-        this.rejected = this.rejected.filter((current) =&gt; current !== file);
+        const {value} = this.control;
+
         this.control.setValue(
-            this.control.value?.filter((current) =&gt; current !== file) || null,
+            Array.isArray(value) ? value.filter((current) =&gt; current !== file) : null,
         );
     }
 
-    protected updateRejected(rejected: readonly File[]): void {
-        this.rejected = rejected;
-    }
-
     protected multipleChange(multiple: boolean): void {
-        this.rejected = [];
-        this.control.setValue(null);
+        this.control.reset();
         this.multiple = multiple;
     }
 }
@@ -25716,8 +25633,12 @@ export default class PageComponent {
 ### CSS
 
 ```css
-tui-files {
-    margin-block-start: 0.5rem;
+label[tuiInputFiles]:has(+ [tuiFile]) {
+    margin-block-end: 0.5rem;
+}
+
+.name {
+    white-space: nowrap;
 }
 ```
 
