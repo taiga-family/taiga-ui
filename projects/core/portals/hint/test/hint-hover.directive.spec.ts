@@ -284,4 +284,76 @@ describe('TuiHintHover', () => {
             ).toEqual(['span hint']);
         }));
     });
+
+    describe('nested', () => {
+        @Component({
+            imports: [TuiHint, TuiRoot],
+            template: `
+                <tui-root>
+                    <span
+                        id="outer-hint-host"
+                        [tuiHint]="outerHint"
+                    >
+                        Outer
+                        <ng-template #outerHint>
+                            <a
+                                id="inner-hint-host"
+                                tuiHint="inner hint"
+                            >
+                                Hover again
+                            </a>
+                        </ng-template>
+                    </span>
+                </tui-root>
+            `,
+            changeDetection: ChangeDetectionStrategy.OnPush,
+        })
+        class Test {}
+
+        it('keeps the outer hint open when entering the inner hint', fakeAsync(async () => {
+            TestBed.configureTestingModule({
+                imports: [Test],
+                providers: [provideTaiga()],
+            });
+            await TestBed.compileComponents();
+            const fixture = TestBed.createComponent(Test);
+
+            fixture.detectChanges();
+            tick(0);
+            fixture.detectChanges();
+
+            document
+                .querySelector('#outer-hint-host')!
+                .dispatchEvent(new Event('mouseenter'));
+            tick(500);
+            fixture.detectChanges();
+
+            const outerHint = document.querySelector('tui-hint')!;
+
+            expect(outerHint.querySelector('#inner-hint-host')).not.toBeNull();
+
+            outerHint.dispatchEvent(new Event('mouseenter'));
+            document
+                .querySelector('#inner-hint-host')!
+                .dispatchEvent(new Event('mouseenter'));
+            tick(500);
+            fixture.detectChanges();
+
+            const hints = Array.from(document.querySelectorAll('tui-hint'));
+            const innerHint = hints.find((el) => el !== outerHint)!;
+
+            expect(innerHint.textContent?.trim()).toBe('inner hint');
+
+            outerHint.dispatchEvent(new Event('mouseleave'));
+            document
+                .querySelector('#inner-hint-host')!
+                .dispatchEvent(new Event('mouseleave'));
+            innerHint.dispatchEvent(new Event('mouseenter'));
+            tick(500);
+            fixture.detectChanges();
+            discardPeriodicTasks();
+
+            expect(document.querySelectorAll('tui-hint')).toHaveLength(2);
+        }));
+    });
 });
