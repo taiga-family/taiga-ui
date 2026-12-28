@@ -6,6 +6,7 @@ import {
     type TemplateRef,
     viewChild,
 } from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {
     type ComponentFixture,
     discardPeriodicTasks,
@@ -14,14 +15,18 @@ import {
     tick,
 } from '@angular/core/testing';
 import {WA_IS_MOBILE} from '@ng-web-apis/platform';
-import {EMPTY_CLIENT_RECT} from '@taiga-ui/cdk';
+import {EMPTY_CLIENT_RECT, TuiHoveredService} from '@taiga-ui/cdk';
 import {
     provideTaiga,
+    TUI_HINT_COMPONENT,
     TuiDialogService,
     TuiDropdown,
     TuiHint,
+    TuiHintDirective,
+    TuiHintHover,
     TuiRoot,
 } from '@taiga-ui/core';
+import {PolymorpheusOutlet} from '@taiga-ui/polymorpheus';
 
 describe('TuiHintHover', () => {
     describe('on mobile', () => {
@@ -282,6 +287,100 @@ describe('TuiHintHover', () => {
                     el.textContent?.trim(),
                 ),
             ).toEqual(['span hint']);
+        }));
+    });
+
+    describe('nested in a custom hint component', () => {
+        @Component({
+            selector: 'test-hint',
+            imports: [PolymorpheusOutlet],
+            template:
+                '<span *polymorpheusOutlet="hint.content() as text">{{ text }}</span>',
+            changeDetection: ChangeDetectionStrategy.OnPush,
+            providers: [TuiHoveredService],
+        })
+        class CustomHint {
+            protected readonly hint = inject(TuiHintDirective);
+
+            constructor() {
+                const hover = inject(TuiHintHover);
+
+                inject(TuiHoveredService)
+                    .pipe(takeUntilDestroyed())
+                    .subscribe((value) => hover.toggle(value));
+            }
+        }
+
+        @Component({
+            imports: [TuiHint, TuiRoot],
+            template: `
+                <tui-root>
+                    <span
+                        id="custom-outer-host"
+                        [tuiHint]="outerHint"
+                    >
+                        Outer
+                        <ng-template #outerHint>
+                            <span
+                                id="custom-inner-host"
+                                tuiHint="inner hint"
+                            >
+                                Hover again
+                            </span>
+                        </ng-template>
+                    </span>
+                </tui-root>
+            `,
+            changeDetection: ChangeDetectionStrategy.OnPush,
+            providers: [{provide: TUI_HINT_COMPONENT, useValue: CustomHint}],
+        })
+        class Test {}
+
+        it('keeps the outer custom hint open while hovering the inner tooltip', fakeAsync(async () => {
+            TestBed.configureTestingModule({
+                imports: [Test],
+                providers: [provideTaiga()],
+            });
+            await TestBed.compileComponents();
+            const fixture = TestBed.createComponent(Test);
+
+            fixture.detectChanges();
+            tick(0);
+            fixture.detectChanges();
+
+            document
+                .querySelector('#custom-outer-host')!
+                .dispatchEvent(new Event('mouseenter'));
+            tick(500);
+            fixture.detectChanges();
+
+            const outerHint = document.querySelector('test-hint')!;
+
+            expect(outerHint.querySelector('#custom-inner-host')).not.toBeNull();
+
+            outerHint.dispatchEvent(new Event('mouseenter'));
+            document
+                .querySelector('#custom-inner-host')!
+                .dispatchEvent(new Event('mouseenter'));
+            tick(500);
+            fixture.detectChanges();
+
+            const innerHint = Array.from(document.querySelectorAll('test-hint')).find(
+                (el) => el !== outerHint,
+            )!;
+
+            expect(innerHint.textContent?.trim()).toBe('inner hint');
+
+            outerHint.dispatchEvent(new Event('mouseleave'));
+            document
+                .querySelector('#custom-inner-host')!
+                .dispatchEvent(new Event('mouseleave'));
+            innerHint.dispatchEvent(new Event('mouseenter'));
+            tick(500);
+            fixture.detectChanges();
+            discardPeriodicTasks();
+
+            expect(document.querySelectorAll('test-hint')).toHaveLength(2);
         }));
     });
 
