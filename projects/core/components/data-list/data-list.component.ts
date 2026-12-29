@@ -15,8 +15,8 @@ import {
 } from '@angular/core';
 import {TUI_VERSION} from '@taiga-ui/cdk/constants';
 import {tuiTakeUntilDestroyed, tuiZonefree} from '@taiga-ui/cdk/observables';
-import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
-import {tuiIsFocusedIn, tuiMoveFocus} from '@taiga-ui/cdk/utils/focus';
+import {tuiInjectElement, tuiIsTextarea, tuiIsTextfield} from '@taiga-ui/cdk/utils/dom';
+import {tuiGetFocused, tuiIsFocusedIn, tuiMoveFocus} from '@taiga-ui/cdk/utils/focus';
 import {tuiIsPresent} from '@taiga-ui/cdk/utils/miscellaneous';
 import {TuiCell, tuiCellOptionsProvider} from '@taiga-ui/core/components/cell';
 import {TUI_NOTHING_FOUND_MESSAGE, tuiAsAuxiliary} from '@taiga-ui/core/tokens';
@@ -55,13 +55,13 @@ import {TuiOptionWithValue} from './option-with-value.directive';
         '[attr.data-size]': 'size()',
         '[attr.role]': 'role',
         '(focusin)': 'onFocusIn($event.relatedTarget, $event.currentTarget)',
-        '(keydown.arrowDown.prevent)': 'onKeyDownArrow($event.target, 1)',
-        '(keydown.arrowUp.prevent)': 'onKeyDownArrow($event.target, -1)',
+        '(keydown.arrowDown)': 'onArrow($event, 1)',
+        '(keydown.arrowUp)': 'onArrow($event, -1)',
         '(keydown.shift.tab)': 'handleFocusLossIfNecessary()',
         '(keydown.tab)': 'handleFocusLossIfNecessary()',
-        '(mousedown.prevent)': '(0)',
-        '(mouseleave)': 'handleFocusLossIfNecessary($event.target)',
-        '(wheel.zoneless.passive)': 'handleFocusLossIfNecessary()',
+        '(mousedown)': 'isTextfield($event.target) || $event.preventDefault()',
+        '(mouseleave)': 'onPointerLoss()',
+        '(wheel.zoneless.passive)': 'onPointerLoss()',
     },
 })
 export class TuiDataListComponent<T>
@@ -114,6 +114,33 @@ export class TuiDataListComponent<T>
         return this.el.parentElement?.closest('[role="menu"],[role="listbox"]')
             ? null
             : this.el.role;
+    }
+
+    protected onArrow(event: Event, step: number): void {
+        const target = event.target as HTMLElement;
+
+        // Vertical arrows move the caret between lines
+        if (tuiIsTextarea(target)) {
+            return;
+        }
+
+        event.preventDefault();
+        this.onKeyDownArrow(target, step);
+    }
+
+    protected onPointerLoss(): void {
+        if (!this.isTextfield(tuiGetFocused(this.el.ownerDocument))) {
+            this.handleFocusLossIfNecessary();
+        }
+    }
+
+    // Checkbox and radio are parts of an option, they should not take focus from the origin
+    protected isTextfield(element: Element | null): boolean {
+        return (
+            !!element &&
+            tuiIsTextfield(element) &&
+            !element.matches('[type="checkbox"], [type="radio"]')
+        );
     }
 
     protected onFocusIn(relatedTarget: HTMLElement, currentTarget: HTMLElement): void {
