@@ -45,7 +45,7 @@ export class TuiHighlight implements OnChanges {
     }
 
     protected get match(): boolean {
-        return this.indexOf(this.el.textContent) !== -1;
+        return this.findMatch(this.el.textContent) !== null;
     }
 
     private updateStyles(): void {
@@ -58,16 +58,16 @@ export class TuiHighlight implements OnChanges {
         this.treeWalker.currentNode = this.el;
 
         do {
-            const index = this.indexOf(this.treeWalker.currentNode.nodeValue);
+            const match = this.findMatch(this.treeWalker.currentNode.nodeValue);
 
-            if (index === -1) {
+            if (!match) {
                 continue;
             }
 
             const range = this.doc.createRange();
 
-            range.setStart(this.treeWalker.currentNode, index);
-            range.setEnd(this.treeWalker.currentNode, index + this.tuiHighlight().length);
+            range.setStart(this.treeWalker.currentNode, match.start);
+            range.setEnd(this.treeWalker.currentNode, match.end);
 
             const hostRect = this.el.getBoundingClientRect();
             const {left, top, width, height} = range.getBoundingClientRect();
@@ -84,10 +84,49 @@ export class TuiHighlight implements OnChanges {
         } while (this.treeWalker.nextNode());
     }
 
-    private indexOf(source: string | null): number {
-        return !source || !this.tuiHighlight()
-            ? -1
-            : source.toLowerCase().indexOf(this.tuiHighlight().toLowerCase());
+    private findMatch(source: string | null): {start: number; end: number} | null {
+        const query = this.tuiHighlight().toLowerCase();
+
+        if (!source || !query) {
+            return null;
+        }
+
+        const normalized = source.toLowerCase();
+        const start = normalized.indexOf(query);
+
+        if (start === -1) {
+            return null;
+        }
+
+        const end = start + query.length;
+
+        if (normalized.length === source.length) {
+            return {start, end};
+        }
+
+        // Lowercasing can expand a character (e.g. İ → i + combining dot).
+        // Translate the normalized UTF-16 offsets back to the original text.
+        let originalOffset = 0;
+        let normalizedOffset = 0;
+        let originalStart = 0;
+
+        for (const character of source) {
+            const nextNormalized = normalizedOffset + character.toLowerCase().length;
+            const nextOriginal = originalOffset + character.length;
+
+            if (start >= normalizedOffset && start < nextNormalized) {
+                originalStart = originalOffset;
+            }
+
+            if (end <= nextNormalized) {
+                return {start: originalStart, end: nextOriginal};
+            }
+
+            originalOffset = nextOriginal;
+            normalizedOffset = nextNormalized;
+        }
+
+        return null;
     }
 
     private setUpHighlight(): HTMLElement {

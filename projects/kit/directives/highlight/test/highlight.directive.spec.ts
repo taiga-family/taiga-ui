@@ -1,5 +1,5 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
-import {TestBed} from '@angular/core/testing';
+import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
+import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideTaiga} from '@taiga-ui/core';
 import {TuiHighlight} from '@taiga-ui/kit';
 
@@ -26,10 +26,21 @@ describe('TuiHighlight directive', () => {
             >
                 aaabbb
             </div>
+            <div
+                id="unicode"
+                [tuiHighlight]="needle()"
+            >
+                {{ text() }}
+            </div>
         `,
         changeDetection: ChangeDetectionStrategy.OnPush,
     })
-    class Test {}
+    class Test {
+        public readonly text = signal('');
+        public readonly needle = signal('');
+    }
+
+    let fixture: ComponentFixture<Test>;
 
     beforeEach(async () => {
         TestBed.configureTestingModule({
@@ -37,7 +48,7 @@ describe('TuiHighlight directive', () => {
             providers: [provideTaiga()],
         });
         await TestBed.compileComponents();
-        const fixture = TestBed.createComponent(Test);
+        fixture = TestBed.createComponent(Test);
 
         fixture.detectChanges();
     });
@@ -53,6 +64,44 @@ describe('TuiHighlight directive', () => {
 
         expect(element.style.display).toBe('none');
     });
+
+    it.each([
+        ['İx', 'x', 1, 2],
+        ['İx', 'i', 0, 1],
+        ['i\u0307x', 'İ', 0, 2],
+        ['AİBİC', 'c', 4, 5],
+        ['İx', '\u0307', 0, 1],
+        ['a😀x', 'x', 3, 4],
+    ])(
+        'highlights %s with query %s using original node offsets',
+        (text, query, start, end) => {
+            fixture.componentInstance.text.set(text);
+            fixture.detectChanges();
+
+            const element = document.querySelector('#unicode')!;
+            const node = [...element.childNodes].find((child) =>
+                child.nodeValue?.includes(text),
+            )!;
+
+            const prefix = node.nodeValue!.indexOf(text);
+            const startSpy = jest.spyOn(Range.prototype, 'setStart');
+            const endSpy = jest.spyOn(Range.prototype, 'setEnd');
+
+            try {
+                fixture.componentInstance.needle.set(query);
+                fixture.detectChanges();
+
+                expect(startSpy).toHaveBeenCalledWith(node, prefix + start);
+                expect(endSpy).toHaveBeenCalledWith(node, prefix + end);
+                expect((element.firstElementChild as HTMLElement).style.display).toBe(
+                    'block',
+                );
+            } finally {
+                startSpy.mockRestore();
+                endSpy.mockRestore();
+            }
+        },
+    );
 
     it('highlight color is yellow', () => {
         const element = document.querySelector('#aaa')?.firstElementChild as HTMLElement;
