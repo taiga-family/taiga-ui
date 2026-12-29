@@ -63,8 +63,6 @@ export class TuiButtonCopy {
     public readonly tuiButtonCopy = input('');
 
     protected copy(target: HTMLElement): void {
-        this.copied.set(
-            this.el === target && this.clipboard.copy(this.tuiButtonCopy()),
-        );
+        this.copied.set(this.el === target && this.clipboard.copy(this.tuiButtonCopy()));
     }
 }
