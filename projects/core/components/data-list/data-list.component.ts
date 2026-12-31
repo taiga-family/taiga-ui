@@ -15,10 +15,15 @@ import {
 } from '@angular/core';
 import {TUI_VERSION} from '@taiga-ui/cdk/constants';
 import {tuiTakeUntilDestroyed, tuiZonefree} from '@taiga-ui/cdk/observables';
-import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
+import {
+    tuiInjectElement,
+    tuiIsElementEditable,
+    tuiIsHTMLElement,
+} from '@taiga-ui/cdk/utils/dom';
 import {tuiIsFocusedIn, tuiMoveFocus} from '@taiga-ui/cdk/utils/focus';
 import {tuiIsPresent} from '@taiga-ui/cdk/utils/miscellaneous';
 import {TuiCell, tuiCellOptionsProvider} from '@taiga-ui/core/components/cell';
+import {TUI_DROPDOWN_HOST} from '@taiga-ui/core/portals/dropdown';
 import {TUI_NOTHING_FOUND_MESSAGE, tuiAsAuxiliary} from '@taiga-ui/core/tokens';
 import {type PolymorpheusContent, PolymorpheusOutlet} from '@taiga-ui/polymorpheus';
 import {timer} from 'rxjs';
@@ -57,6 +62,8 @@ import {TuiOptionWithValue} from './option-with-value.directive';
         '(focusin)': 'onFocusIn($event.relatedTarget, $event.currentTarget)',
         '(keydown.arrowDown.prevent)': 'onKeyDownArrow($event.target, 1)',
         '(keydown.arrowUp.prevent)': 'onKeyDownArrow($event.target, -1)',
+        '(keydown.end)': 'onEdge($event, -1)',
+        '(keydown.home)': 'onEdge($event, 1)',
         '(keydown.shift.tab)': 'handleFocusLossIfNecessary()',
         '(keydown.tab)': 'handleFocusLossIfNecessary()',
         '(mousedown.prevent)': '(0)',
@@ -72,6 +79,7 @@ export class TuiDataListComponent<T>
     private readonly destroyRef = inject(DestroyRef);
     private readonly el = tuiInjectElement();
     private readonly cdr = inject(ChangeDetectorRef);
+    private readonly dropdownHost = inject(TUI_DROPDOWN_HOST, {optional: true});
     private readonly optionsQuery = contentChildren<TuiOptionWithValue<T>>(
         forwardRef(() => TuiOptionWithValue),
         {descendants: true},
@@ -114,6 +122,24 @@ export class TuiDataListComponent<T>
         return this.el.parentElement?.closest('[role="menu"],[role="listbox"]')
             ? null
             : this.el.role;
+    }
+
+    protected onEdge(event: Event, step: number): void {
+        const host = this.dropdownHost?.nativeElement;
+
+        // Editable textfields get focus back and move the caret instead
+        if (
+            !this.elements.includes(event.target as HTMLElement) ||
+            (tuiIsHTMLElement(host) && tuiIsElementEditable(host))
+        ) {
+            return;
+        }
+
+        // Disabled links can still be focused
+        const enabled = this.elements.filter((element) => !element.matches('[disabled]'));
+
+        event.preventDefault();
+        tuiMoveFocus(step > 0 ? -1 : enabled.length, enabled, step);
     }
 
     protected onFocusIn(relatedTarget: HTMLElement, currentTarget: HTMLElement): void {
