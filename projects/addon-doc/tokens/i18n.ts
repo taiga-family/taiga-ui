@@ -1,6 +1,16 @@
 import {InjectionToken, type Signal, signal} from '@angular/core';
 import {tuiExtractI18n} from '@taiga-ui/i18n/utils';
 
+export const TUI_DOC_API_COPY_ERROR_TEXT = new InjectionToken<Signal<string>>(
+    ngDevMode ? 'TUI_DOC_API_COPY_ERROR_TEXT' : '',
+    {factory: tuiExtractI18n('apiCopyErrorText')},
+);
+
+export const TUI_DOC_API_COPY_MANUAL_TEXT = new InjectionToken<Signal<string>>(
+    ngDevMode ? 'TUI_DOC_API_COPY_MANUAL_TEXT' : '',
+    {factory: tuiExtractI18n('apiCopyManualText')},
+);
+
 export const TUI_DOC_DEMO_TEXTS = new InjectionToken<Signal<[string, string, string]>>(
     ngDevMode ? 'TUI_DOC_DEMO_TEXTS' : '',
     {factory: tuiExtractI18n('demoTexts')},
