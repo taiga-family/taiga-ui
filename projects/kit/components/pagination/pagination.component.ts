@@ -143,7 +143,11 @@ export class TuiPagination {
     }
 
     protected getElementMode(index = -1): string {
-        return this.options.appearance(this.index() === index);
+        return this.options.appearance(this.isActive(index));
+    }
+
+    protected isActive(index: number): boolean {
+        return this.index() === index;
     }
 
     protected onElementClick(index: number): void {
