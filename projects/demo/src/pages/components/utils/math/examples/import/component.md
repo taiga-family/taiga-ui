@@ -1,7 +1,7 @@
 ```ts
-import {clamp} from '@taiga-ui/cdk';
+import {tuiClamp} from '@taiga-ui/cdk';
 
 // ...
-clamped = clamp(value, min, max);
+clamped = tuiClamp(value, min, max);
 // ...
 ```

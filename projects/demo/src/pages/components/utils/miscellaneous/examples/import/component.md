@@ -1,7 +1,7 @@
 ```ts
-import {getPaymentSystem} from '@taiga-ui/kit';
+import {tuiGetPaymentSystem} from '@taiga-ui/addon-commerce';
 
 //...
-paymentSystem = getPaymentSystem(cardNumber);
+paymentSystem = tuiGetPaymentSystem(cardNumber);
 // ...
 ```
