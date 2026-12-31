@@ -37,7 +37,9 @@
             [iconStart]="icons.rotate"
             [tuiHint]="texts().rotate"
             (click)="rotate()"
-        ></button>
+        >
+            {{ texts().rotate }}
+        </button>
     }
     @if (zoomable()) {
         <tui-preview-zoom
