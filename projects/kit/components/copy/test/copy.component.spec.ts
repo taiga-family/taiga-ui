@@ -17,6 +17,12 @@ describe('Copy', () => {
             >
                 {{ value() }}
             </tui-copy>
+            <button
+                id="button-copy"
+                tuiButtonCopy="Taiga UI"
+            >
+                Name
+            </button>
         `,
         changeDetection: ChangeDetectionStrategy.OnPush,
     })
@@ -100,6 +106,44 @@ describe('Copy', () => {
 
             expect(processor).toHaveBeenCalledTimes(1);
             expect(clipboard.copy).toHaveBeenCalledWith('Taiga UI');
+        });
+    });
+
+    describe('tuiButtonCopy', () => {
+        function button(): HTMLButtonElement {
+            return fixture.debugElement.query(By.css('#button-copy'))
+                .nativeElement as HTMLButtonElement;
+        }
+
+        it('shows the copied text when copying succeeds', () => {
+            button().click();
+            fixture.detectChanges();
+
+            expect(clipboard.copy).toHaveBeenCalledWith('Taiga UI');
+            expect(button().textContent).toContain('Copied');
+        });
+
+        it('keeps the original text when copying fails', () => {
+            jest.spyOn(clipboard, 'copy').mockReturnValue(false);
+
+            button().click();
+            fixture.detectChanges();
+
+            expect(button().textContent).toContain('Name');
+            expect(button().textContent).not.toContain('Copied');
+        });
+
+        it('resets after a successful copy when a repeat copy fails', () => {
+            button().click();
+            fixture.detectChanges();
+            expect(button().textContent).toContain('Copied');
+
+            jest.spyOn(clipboard, 'copy').mockReturnValue(false);
+            button().click();
+            fixture.detectChanges();
+
+            expect(button().textContent).toContain('Name');
+            expect(button().textContent).not.toContain('Copied');
         });
     });
 });
