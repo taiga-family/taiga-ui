@@ -3,7 +3,8 @@
     [size]="size()"
     [underline]="underline()"
     [(activeItemIndex)]="activeItemIndex"
-    (keydown.arrowRight)="onArrowRight($event)"
+    (keydown.arrowLeft)="rtl && onNextArrow($event)"
+    (keydown.arrowRight)="!rtl && onNextArrow($event)"
 >
     @for (item of items(); track item) {
         @if ($index <= lastVisibleIndex) {
@@ -30,7 +31,8 @@
         [tabIndex]="isMoreFocusable ? 0 : -1"
         [tuiDropdown]="dropdownContent() || dropdown"
         [(tuiDropdownOpen)]="open"
-        (keydown.arrowLeft.prevent)="onArrowLeft()"
+        (keydown.arrowLeft.prevent)="!rtl && onPreviousArrow()"
+        (keydown.arrowRight.prevent)="rtl && onPreviousArrow()"
     >
         <ng-container *polymorpheusOutlet="moreContent() as text">
             {{ text }}
@@ -48,7 +50,8 @@
         [tabIndex]="isMoreFocusable ? 0 : -1"
         [tuiDropdown]="dropdownContent() || dropdown"
         [(tuiDropdownOpen)]="open"
-        (keydown.arrowLeft.prevent)="onArrowLeft()"
+        (keydown.arrowLeft.prevent)="!rtl && onPreviousArrow()"
+        (keydown.arrowRight.prevent)="rtl && onPreviousArrow()"
     >
         {{ moreWord() }}
     </button>

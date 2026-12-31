@@ -116,6 +116,41 @@ describe('TuiPaginationComponent', () => {
         ]);
     });
 
+    afterEach(() => document.body.removeAttribute('dir'));
+
+    it.each([
+        {page: 'ltr', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+        {page: 'ltr', dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight'},
+        {page: 'rtl', dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft'},
+    ])(
+        'moves focus in the visual direction in $dir inside $page',
+        ({page, dir, next, previous}) => {
+            setParams({index: 1, length: 3});
+            document.body.dir = page;
+            fixture.nativeElement.dir = dir;
+
+            const buttons = pageObject
+                .getAllByAutomationId(`${testContext.prefix}element`)
+                .map<HTMLElement>(({nativeElement}) => nativeElement);
+
+            const press = (key: string): void => {
+                document.activeElement?.dispatchEvent(
+                    new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}),
+                );
+            };
+
+            buttons[1]?.focus();
+            press(next);
+
+            expect(document.activeElement?.textContent?.trim()).toBe('3');
+
+            press(previous);
+            press(previous);
+
+            expect(document.activeElement?.textContent?.trim()).toBe('1');
+        },
+    );
+
     describe('number of points', () => {
         describe('less than length', () => {
             beforeEach(() => {
