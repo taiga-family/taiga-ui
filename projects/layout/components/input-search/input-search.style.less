@@ -1,13 +1,20 @@
 @import '@taiga-ui/styles/utils';
 
 :host {
+    @width: 50rem;
+    @left: ~'calc(0.5rem + env(safe-area-inset-left))';
+    @right: ~'calc(0.5rem + env(safe-area-inset-right))';
+    @max-shift: ~'max(0px, (100% - @{width} - @{left} - @{right}) / 2)';
+    @shift: ~'clamp(-1 * @{max-shift}, (@{right} - @{left}) / 2, @{max-shift})';
+
     .fullsize(fixed, inset);
 
     display: grid;
     gap: 0.25rem;
-    grid-template: min-content / minmax(auto, 50rem);
+    grid-template: min-content / minmax(auto, @width);
     place-content: start center;
-    padding: 0.5rem;
+    padding: ~'calc(0.5rem + env(safe-area-inset-top))' calc(@right - @shift)
+        ~'calc(0.5rem + env(safe-area-inset-bottom))' calc(@left + @shift);
     background: var(--tui-service-backdrop);
     box-shadow: 0 0 0 5rem var(--tui-service-backdrop);
 
@@ -17,5 +24,7 @@
 }
 
 .t-content {
+    display: grid;
+    grid-auto-rows: minmax(0, auto);
     overflow: hidden;
 }
