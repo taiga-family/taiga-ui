@@ -97,6 +97,10 @@ export class TuiRange extends TuiControl<[number, number]> {
     );
 
     public processValue(value: number, end: boolean): void {
+        if (!this.interactive()) {
+            return;
+        }
+
         if (end) {
             this.updateEnd(value);
         } else {
