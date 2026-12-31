@@ -21,6 +21,14 @@ describe('isNativeKeyboardFocusable', () => {
         expect(tuiIsFocusable(element)).toBe(true);
     });
 
+    it.each([-1, -2])('button with tabindex = %s is not focusable', (tabIndex) => {
+        const element = document.createElement('button');
+
+        element.tabIndex = tabIndex;
+
+        expect(tuiIsFocusable(element)).toBe(false);
+    });
+
     it('select is focusable', () => {
         const element = document.createElement('SELECT');
 
