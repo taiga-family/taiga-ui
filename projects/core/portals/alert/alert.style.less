@@ -7,12 +7,12 @@
     place-self: start start;
     isolation: isolate;
 
-    --tui-from: translateX(-100%);
+    --tui-from: translateX(calc(-100% * var(--tui-inline)));
 
     &[data-inline='end'] {
         justify-self: end;
 
-        --tui-from: translateX(100%);
+        --tui-from: translateX(calc(100% * var(--tui-inline)));
     }
 
     &[data-inline='center'] {

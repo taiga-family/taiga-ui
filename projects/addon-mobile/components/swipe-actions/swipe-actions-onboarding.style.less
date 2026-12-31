@@ -1,43 +1,19 @@
 @import '@taiga-ui/styles/utils';
 
 tui-swipe-actions._onboarding:where(*&) {
+    @exit: @tui-duration-slow calc(@tui-duration-slow + var(--tui-duration));
+
     scroll-snap-type: none;
+    animation: tuiPresent @exit;
 
-    & > * {
+    & > .t-content,
+    & > .t-actions {
+        --tui-from: translateX(0);
+
+        transform: translateX(calc(-1px * var(--t-actions-width) * var(--tui-inline)));
+        // TODO: Use the generated reverse of --tui-curve-expressive-entrance https://github.com/taiga-family/taiga-ui/issues/15640
         animation:
-            tuiOnboardingEnter @tui-duration-slow var(--tui-curve-expressive-entrance),
-            tuiOnboardingShow var(--tui-duration) linear @tui-duration-slow,
-            tuiOnboardingExit @tui-duration-slow var(--tui-curve-expressive-entrance)
-                calc(@tui-duration-slow + var(--tui-duration));
-
-        @keyframes tuiOnboardingEnter {
-            0% {
-                transform: translateX(0);
-            }
-
-            100% {
-                transform: translateX(calc(-1px * var(--t-actions-width)));
-            }
-        }
-
-        @keyframes tuiOnboardingShow {
-            0% {
-                transform: translateX(calc(-1px * var(--t-actions-width)));
-            }
-
-            100% {
-                transform: translateX(calc(-1px * var(--t-actions-width)));
-            }
-        }
-
-        @keyframes tuiOnboardingExit {
-            0% {
-                transform: translateX(calc(-1px * var(--t-actions-width)));
-            }
-
-            100% {
-                transform: translateX(0);
-            }
-        }
+            tuiSlide @tui-duration-slow var(--tui-curve-expressive-entrance),
+            tuiSlide @exit cubic-bezier(0.75, 0, 0.65, -0.3) reverse forwards;
     }
 }

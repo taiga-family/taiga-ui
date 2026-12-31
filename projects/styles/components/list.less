@@ -18,16 +18,11 @@
     & > li::before {
         content: counters(item, '.') '.';
         display: inline-flex;
-        float: left;
+        float: var(--tui-inline-start);
         unicode-bidi: plaintext;
         font-variant-numeric: tabular-nums;
         margin-block: 0;
         margin-inline: -1.5rem 0.5625rem;
-    }
-
-    [dir='rtl'] & > li::before,
-    &[dir='rtl'] > li::before {
-        float: right;
     }
 
     &:is(ul) > li::before {

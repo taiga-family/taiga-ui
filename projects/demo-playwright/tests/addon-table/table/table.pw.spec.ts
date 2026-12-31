@@ -3,6 +3,20 @@ import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
 import {expect, test} from '@playwright/test';
 
 test.describe('Table', () => {
+    test('footer pagination follows the inline end of the table', async ({page}) => {
+        await tuiGoto(page, DemoRoute.Table);
+        const example = new TuiDocumentationPagePO(page).getExample('#footer');
+        const pagination = example.locator('caption tui-pagination');
+
+        await expect(pagination).toHaveCSS('float', 'right');
+        await example.evaluate((element) => element.setAttribute('dir', 'rtl'));
+        await expect(pagination).toHaveCSS('float', 'left');
+        await example
+            .locator('table')
+            .evaluate((element) => element.setAttribute('dir', 'ltr'));
+        await expect(pagination).toHaveCSS('float', 'right');
+    });
+
     test('table input stays at the top and accepts clicks at the bottom of a growing row', async ({
         page,
     }) => {
@@ -29,6 +43,28 @@ test.describe('Table', () => {
 
     for (const dir of ['ltr', 'rtl']) {
         const offset = dir === 'ltr' ? 4 : -4;
+
+        test(`dragging the column divider in ${dir}`, async ({page}) => {
+            await tuiGoto(page, DemoRoute.Table);
+            const example = new TuiDocumentationPagePO(page).getExample('#resizing');
+            const header = example.getByRole('columnheader', {name: 'Name'});
+
+            await example.evaluate((el, dir) => el.setAttribute('dir', dir), dir);
+            await header.locator('.t-bar').hover();
+
+            const {x, y, width} = (await header.boundingBox())!;
+
+            await page.mouse.down();
+            await page.mouse.move(dir === 'rtl' ? x - 50 : x + width + 50, y + 10);
+            await page.mouse.up();
+
+            await expect
+                .soft(example.locator('table'))
+                .toHaveScreenshot(`resized-${dir}.png`);
+            await expect
+                .poll(async () => (await header.boundingBox())!.width)
+                .toBeGreaterThan(width + 45);
+        });
 
         test(`table range inputs meet in the middle in ${dir}`, async ({page}) => {
             await tuiGoto(page, DemoRoute.Table);

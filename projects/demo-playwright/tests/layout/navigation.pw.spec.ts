@@ -3,6 +3,24 @@ import {TuiDocumentationPagePO, tuiGoto} from '@demo-playwright/utils';
 import {expect, test} from '@playwright/test';
 
 test.describe('Navigation', () => {
+    test('drawer slides from the right in RTL', async ({page}) => {
+        await page.emulateMedia({reducedMotion: 'no-preference'});
+        await page.goto(DemoRoute.Navigation);
+        const example = new TuiDocumentationPagePO(page).getExample('#full');
+
+        await example.evaluate((el) => el.setAttribute('dir', 'rtl'));
+        await page.addStyleTag({
+            content: '.custom-portal > * { animation-play-state: paused !important; }',
+        });
+        await example.locator('[tuiNavigationDrawer]').click();
+
+        const offset = await example
+            .locator('.custom-portal > [tuiTheme]')
+            .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+
+        expect(offset).toBeGreaterThan(0);
+    });
+
     test('Show settings in aside', async ({page, browserName}) => {
         test.skip(
             browserName !== 'chromium',

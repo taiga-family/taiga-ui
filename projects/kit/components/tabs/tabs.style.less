@@ -146,7 +146,7 @@ tui-tabs[data-vertical]:where(*&) {
             inline-size: 0.125rem;
             background: var(--tui-background-accent-1);
             transform: scaleX(0);
-            transform-origin: right;
+            transform-origin: var(--tui-inline-end);
             margin: 0;
         }
 
@@ -172,7 +172,7 @@ tui-tabs[data-vertical]:where(*&) {
 
             &::after {
                 inset-inline: 0 auto;
-                transform-origin: left;
+                transform-origin: var(--tui-inline-start);
             }
 
             &:hover {

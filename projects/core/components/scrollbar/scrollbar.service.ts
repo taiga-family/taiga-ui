@@ -1,7 +1,6 @@
 import {inject, Injectable} from '@angular/core';
-import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {tuiTypedFromEvent, tuiZonefree} from '@taiga-ui/cdk/observables';
-import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
+import {tuiInjectElement, tuiIsRtl} from '@taiga-ui/cdk/utils/dom';
 import {filter, map, merge, Observable, switchMap, takeUntil} from 'rxjs';
 
 import {TUI_SCROLL_REF} from './scroll-ref.directive';
@@ -46,16 +45,11 @@ export class TuiScrollbarService extends Observable<
         const rect = this.el.parentElement!.getBoundingClientRect();
         const {top, left, right, width, height} = rect;
         const {offsetHeight, offsetWidth} = this.el;
-        const rtl = this.el.matches(TUI_RTL_SELECTOR);
-        const inline = rtl ? right : left;
-        const multiplier = rtl ? -1 : 1;
+        const start = tuiIsRtl(this.element) ? right - offsetWidth : left;
         const maxTop = this.element.scrollHeight - height;
-        const maxLeft = this.element.scrollWidth - width;
+        const maxLeft = this.element.scrollWidth - this.element.clientWidth;
         const y = (clientY - top - offsetHeight * offsetY) / (height - offsetHeight);
-
-        const x =
-            (clientX - inline - offsetWidth * offsetX * multiplier) /
-            (width - offsetWidth);
+        const x = (clientX - start - offsetWidth * offsetX) / (width - offsetWidth);
 
         return [
             width > height ? undefined : maxTop * y,

@@ -19,6 +19,25 @@ describe('TuiRange', () => {
             );
         });
 
+        test('keyboard and pointer follow an LTR container inside RTL', async ({
+            page,
+        }) => {
+            example = new TuiDocumentationPagePO(page).getExample('#size');
+            range = new TuiRangeEO(example.locator(TUI_RANGE_LOCATORS.HOST).first());
+
+            await example.evaluate((element) => {
+                element.parentElement?.setAttribute('dir', 'rtl');
+                element.setAttribute('dir', 'ltr');
+            });
+
+            await range.start.press('ArrowRight');
+            await expect(range.start).toHaveValue('41');
+
+            await range.host.click({position: {x: 0, y: 0}});
+            await expect(range.start).toHaveValue('0');
+            await expect(range.end).toHaveValue('60');
+        });
+
         describe('change selected range on click', () => {
             beforeEach(({page}) => {
                 example = new TuiDocumentationPagePO(page).getExample('#size');

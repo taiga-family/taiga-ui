@@ -17,10 +17,9 @@ import {
     WaIntersectionObserver,
     WaIntersectionObserverDirective,
 } from '@ng-web-apis/intersection-observer';
-import {TUI_RTL_SELECTOR} from '@taiga-ui/cdk/constants';
 import {TuiItem} from '@taiga-ui/cdk/directives/item';
 import {tuiProvide} from '@taiga-ui/cdk/utils/di';
-import {tuiInjectElement} from '@taiga-ui/cdk/utils/dom';
+import {tuiInjectElement, tuiIsRtl} from '@taiga-ui/cdk/utils/dom';
 import {tuiClamp} from '@taiga-ui/cdk/utils/math';
 import {TUI_REDUCED_MOTION} from '@taiga-ui/core/tokens';
 import {debounceTime, filter, fromEvent} from 'rxjs';
@@ -107,7 +106,7 @@ export class TuiCarouselComponent {
     }
 
     private get d(): number {
-        return this.el.matches(TUI_RTL_SELECTOR) ? -1 : 1;
+        return tuiIsRtl(this.el) ? -1 : 1;
     }
 
     private get fallback(): boolean {

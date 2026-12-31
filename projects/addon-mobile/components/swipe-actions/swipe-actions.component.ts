@@ -7,8 +7,8 @@ import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[style.--t-actions-width]': 'actionsWidth()',
-        '[style.overscroll-behavior-x]': 'scrolled() ?  "contain" : "none"',
-        '(scroll.zoneless)': 'scrolled.set($event.target.scrollLeft > 0)',
+        '[style.overscroll-behavior-x]': 'scrolled() ? "contain" : "none"',
+        '(scroll.zoneless)': 'scrolled.set(!!$event.target.scrollLeft)',
     },
 })
 export class TuiSwipeActions {

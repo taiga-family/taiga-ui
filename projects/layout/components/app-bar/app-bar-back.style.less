@@ -5,7 +5,7 @@
 
     display: flex;
     align-items: center;
-    padding: 0 1rem 0 0;
+    padding-inline-end: 1rem;
     cursor: pointer;
 
     :host-context([data-platform='web'] tui-dialog) {
@@ -51,7 +51,9 @@
     }
 }
 
-.t-web {
+.t-web,
+.t-android,
+.t-ios {
     transform: scaleX(var(--tui-inline));
 }
 
