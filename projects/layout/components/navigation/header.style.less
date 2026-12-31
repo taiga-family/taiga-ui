@@ -1,16 +1,20 @@
 @import '@taiga-ui/styles/utils';
 
 header[tuiNavigationHeader][tuiNavigationHeader]:where(*&) {
+    @top: ~'env(safe-area-inset-top)';
+    @left: ~'calc(0.5rem + env(safe-area-inset-left))';
+    @right: ~'calc(0.5rem + env(safe-area-inset-right))';
+
     position: sticky;
     z-index: 2;
     display: flex;
     inset-block-start: 0;
     inset-inline-start: 0;
-    block-size: 3rem;
+    block-size: calc(3rem + @top);
     inline-size: 100vw;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.5rem;
+    padding: calc(0.5rem + @top) @right 0.5rem @left;
     box-sizing: border-box;
     font: var(--tui-typography-body-s);
     background: var(--tui-theme-color, #000);

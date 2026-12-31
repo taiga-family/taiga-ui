@@ -5,6 +5,8 @@
     inset-block-end: 0;
     background: var(--tui-theme-color, #000);
     inline-size: 14.375rem;
+    padding-block-end: env(safe-area-inset-bottom);
+    padding-inline-start: ~'calc((1 + var(--tui-inline)) / 2 * env(safe-area-inset-left) + (1 - var(--tui-inline)) / 2 * env(safe-area-inset-right))';
     color: var(--tui-text-primary);
     pointer-events: auto;
 
