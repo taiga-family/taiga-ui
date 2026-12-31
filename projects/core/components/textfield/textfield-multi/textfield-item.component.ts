@@ -29,8 +29,8 @@ export interface TuiTextfieldItem<T> {
     host: {
         '[class._disabled]': 'handlers.disabledItemHandler()(context.$implicit.item)',
         '[class._string]': '!textfield.item()',
-        '(keydown.arrowLeft.prevent)': 'focus(el.previousElementSibling)',
-        '(keydown.arrowRight.prevent)': 'focus(el.nextElementSibling)',
+        '(keydown.arrowLeft.prevent)': 'onArrow(true)',
+        '(keydown.arrowRight.prevent)': 'onArrow(false)',
         '(pointerdown.self)': 'prevent($event)',
     },
 })
@@ -46,7 +46,16 @@ export class TuiTextfieldItemComponent<T> {
             this.handlers.stringify()(this.context.$implicit.item),
     );
 
-    protected focus(sibling: Element | null): void {
+    protected onArrow(left: boolean): void {
+        const rtl = !!this.textfield.el
+            .closest('[dir="ltr"], [dir="rtl"]')
+            ?.matches('[dir="rtl"]');
+
+        const previous = left !== rtl;
+        const sibling = previous
+            ? this.el.previousElementSibling
+            : this.el.nextElementSibling;
+
         const element = sibling?.firstElementChild;
 
         if (tuiIsHTMLElement(element)) {

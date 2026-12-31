@@ -19,7 +19,8 @@
     }
     <span
         class="t-input"
-        (keydown.arrowLeft)="onLeft($event)"
+        (keydown.arrowLeft)="onArrow($event, true)"
+        (keydown.arrowRight)="onArrow($event, false)"
     >
         <ng-content select="input" />
         <ng-content select="select" />
