@@ -36,6 +36,8 @@ class Styles {}
         'data-tui-version': TUI_VERSION,
         '[attr.data-size]': 'size()',
         [`(${TUI_TAB_ACTIVATE}.stop)`]: 'onActivate($event.target)',
+        '(keydown.end.prevent)': 'onEdge(-1)',
+        '(keydown.home.prevent)': 'onEdge(1)',
     },
 })
 export class TuiTabsDirective implements AfterViewChecked {
@@ -78,6 +80,12 @@ export class TuiTabsDirective implements AfterViewChecked {
         if (index !== -1) {
             this.activeItemIndex.set(index);
         }
+    }
+
+    protected onEdge(step: number): void {
+        const {tabs} = this;
+
+        tuiMoveFocus(step > 0 ? -1 : tabs.length, tabs, step);
     }
 
     protected markTabAsActive(): void {
