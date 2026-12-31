@@ -1,6 +1,7 @@
 import {Component, signal} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
+import {By} from '@angular/platform-browser';
 import {provideTaiga, TuiDataList, TuiRoot} from '@taiga-ui/core';
 import {TuiComboBox} from '@taiga-ui/kit';
 
@@ -51,6 +52,27 @@ describe('TuiComboBoxDirective with identityMatcher', () => {
         await TestBed.compileComponents();
         fixture = TestBed.createComponent(Test);
         fixture.detectChanges();
+    });
+
+    it('clears a stale selection when no options remain', () => {
+        const {control} = fixture.componentInstance;
+        const input = fixture.debugElement.query(By.css('input[tuiComboBox]'))
+            .nativeElement as HTMLInputElement;
+
+        expect(input.value).toBe('Audi');
+
+        input.focus();
+        input.value = 'Audi X';
+        input.dispatchEvent(new Event('input', {bubbles: true}));
+        fixture.detectChanges();
+
+        expect(control.value).toBeNull();
+        expect(input.value).toBe('Audi X');
+
+        input.blur();
+        fixture.detectChanges();
+
+        expect(input.value).toBe('');
     });
 
     it('keeps the form value when an identical option arrives as another object', () => {

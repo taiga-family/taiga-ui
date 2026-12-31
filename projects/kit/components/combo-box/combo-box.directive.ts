@@ -75,7 +75,7 @@ export class TuiComboBoxDirective<T>
         const options = this.options();
         const matcher = this.matcher();
 
-        if (!options.length || !matcher) {
+        if (!this.datalist() || !matcher) {
             return;
         }
 
