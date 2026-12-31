@@ -56,6 +56,7 @@ export class TuiHintDirective<C>
     implements OnDestroy, OnChanges, TuiRectAccessor, TuiVehicle
 {
     private readonly service = inject(TuiPopupService);
+    private readonly hover = inject(TuiHintHover);
     private readonly ref = signal<
         ComponentRef<unknown> | EmbeddedViewRef<unknown> | null
     >(null);
@@ -107,7 +108,17 @@ export class TuiHintDirective<C>
         }
 
         if (this.component) {
-            this.ref.set(this.service.add(this.component));
+            const ref = this.service.add(this.component);
+            const tooltip: HTMLElement = ref.location.nativeElement;
+
+            // Use the actual portal host, including custom hint components without TuiHintAnchored.
+            this.hover.tooltip = tooltip;
+            ref.onDestroy(() => {
+                if (this.hover.tooltip === tooltip) {
+                    this.hover.tooltip = null;
+                }
+            });
+            this.ref.set(ref);
         } else if (content instanceof TemplateRef) {
             this.ref.set(this.service.add(content));
         }

@@ -1,4 +1,4 @@
-import {type AfterViewInit, Directive, inject} from '@angular/core';
+import {type AfterViewInit, DestroyRef, Directive, inject} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {WA_CSS} from '@ng-web-apis/common';
 import {EMPTY_CLIENT_RECT} from '@taiga-ui/cdk/constants';
@@ -73,6 +73,15 @@ export class TuiHintAnchored implements AfterViewInit {
     protected readonly sub = inject(TuiHoveredService)
         .pipe(takeUntilDestroyed())
         .subscribe((hover) => this.hover.toggle(hover));
+
+    constructor() {
+        this.hover.tooltip = this.el;
+        inject(DestroyRef).onDestroy(() => {
+            if (this.hover.tooltip === this.el) {
+                this.hover.tooltip = null;
+            }
+        });
+    }
 
     public ngAfterViewInit(): void {
         if (this.anchored) {

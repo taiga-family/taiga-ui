@@ -83,6 +83,9 @@ export class TuiHintHover extends TuiDriver {
     public readonly type = 'hint';
     public enabled = true;
 
+    /** @internal */
+    public tooltip: HTMLElement | null = null;
+
     constructor() {
         super((subscriber) => this.stream$.subscribe(subscriber));
 
@@ -100,7 +103,16 @@ export class TuiHintHover extends TuiDriver {
 
     public toggle(visible = !this.visible): void {
         this.toggle$.next(visible);
-        this.parent?.toggle(visible);
+
+        // Dropdown/dialog content inherits the host injector, so an ancestor
+        // hint is not necessarily a DOM ancestor. Only propagate to a hint
+        // whose host or rendered tooltip contains this hint.
+        if (
+            this.parent?.el.contains(this.el) ||
+            this.parent?.tooltip?.contains(this.el)
+        ) {
+            this.parent.toggle(visible);
+        }
     }
 
     /** @deprecated TODO remove in v6 */
