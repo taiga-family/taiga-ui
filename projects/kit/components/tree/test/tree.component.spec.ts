@@ -147,6 +147,28 @@ describe('Tree with async loader', () => {
         expect(loader.loaded).toEqual([{text: 'Topmost'}]);
     });
 
+    it('exposes expanded state of expandable items only', () => {
+        const {fixture} = createFixture({text: 'Topmost', children: true});
+
+        const getState = (selector: string): Array<string | null> =>
+            fixture.debugElement
+                .queryAll(By.css(selector))
+                .map(({nativeElement}) => nativeElement.getAttribute('aria-expanded'));
+
+        expect(getState('tui-tree-item')[0]).toBe('false');
+        expect(getState('button')).toEqual(['false']);
+
+        toggle(fixture, 0);
+
+        expect(getState('tui-tree-item')).toEqual(['true', null, null]);
+        expect(getState('button')).toEqual(['true']);
+
+        toggle(fixture, 0);
+
+        expect(getState('tui-tree-item')[0]).toBe('false');
+        expect(getState('button')).toEqual(['false']);
+    });
+
     it('renders children loaded for an item that is not the first among siblings', () => {
         const {fixture, loader} = createFixture(
             {text: 'Topmost', children: true},

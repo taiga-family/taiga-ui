@@ -37,6 +37,7 @@ import {TUI_TREE_CONTENT} from '../tree-item-content/tree-item-content.component
     ],
     host: {
         role: 'treeitem',
+        '[attr.aria-expanded]': 'isExpandable ? expanded() : null',
         '[class._expandable]': 'isExpandable',
     },
 })
