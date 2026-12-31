@@ -7,7 +7,7 @@ import {tuiAsRectAccessor, TuiRectAccessor} from '@taiga-ui/core/classes';
 import {TUI_HINT_ANCHOR} from './hint-anchor.directive';
 
 @Directive({
-    selector: '[tuiHint][tuiHintHost]',
+    selector: '[tuiHint][tuiHintHost]:not([tuiHintPointer])',
     providers: [tuiAsRectAccessor(TuiHintHost), tuiProvide(TUI_HINT_ANCHOR, TuiHintHost)],
     host: {
         '[attr.data-tui-anchor]': 'delegated() ? null : id',

@@ -1,9 +1,10 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component, type ElementRef} from '@angular/core';
 import {type ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {EMPTY_CLIENT_RECT} from '@taiga-ui/cdk';
 import {provideTaiga, TuiRoot} from '@taiga-ui/core';
 import {
+    TUI_DROPDOWN_ANCHOR,
     TuiDropdownDirective,
     TuiDropdownSelection,
 } from '@taiga-ui/core/portals/dropdown';
@@ -29,6 +30,7 @@ describe('TuiDropdownSelection', () => {
 
     let fixture: ComponentFixture<Test>;
     let directive: TuiDropdownSelection;
+    let anchor: ElementRef<HTMLElement>;
     let host: HTMLElement;
     let textarea: HTMLTextAreaElement;
     let selection$: Subject<void>;
@@ -89,6 +91,7 @@ describe('TuiDropdownSelection', () => {
         const element = fixture.debugElement.query(By.directive(TuiDropdownSelection));
 
         directive = element.injector.get(TuiDropdownSelection);
+        anchor = element.injector.get(TUI_DROPDOWN_ANCHOR);
         host = element.nativeElement;
         textarea = host.querySelector('textarea')!;
         jest.spyOn(host, 'getBoundingClientRect').mockReturnValue(rect(20, 100, 200, 40));
@@ -111,7 +114,7 @@ describe('TuiDropdownSelection', () => {
         const sizesDuringReads: string[] = [];
 
         jest.spyOn(Range.prototype, 'getBoundingClientRect').mockImplementation(() => {
-            sizesDuringReads.push(directive.nativeElement.style.blockSize);
+            sizesDuringReads.push(anchor.nativeElement.style.blockSize);
 
             return caret;
         });
@@ -121,8 +124,8 @@ describe('TuiDropdownSelection', () => {
         expect(visible).toEqual([true]);
         expect(sizesDuringReads.length).toBeGreaterThan(0);
         expect(sizesDuringReads.every((size) => size === '')).toBe(true);
-        expect(directive.nativeElement.style.blockSize).toBe('20px');
-        expect(directive.nativeElement.style.inlineSize).toBe('10px');
+        expect(anchor.nativeElement.style.blockSize).toBe('20px');
+        expect(anchor.nativeElement.style.inlineSize).toBe('10px');
     });
 
     it.each([
@@ -137,7 +140,9 @@ describe('TuiDropdownSelection', () => {
         selection$.next();
 
         expect(visible).toEqual([expected]);
-        expect(directive.nativeElement.style.blockSize).toBe('20px');
+        expect(fixture.nativeElement.querySelectorAll('tui-anchor')).toHaveLength(
+            expected ? 1 : 0,
+        );
     });
 
     it('updates visibility on scroll without changing the selection', fakeAsync(() => {
@@ -148,11 +153,12 @@ describe('TuiDropdownSelection', () => {
 
         expect(visible).toEqual([true, false]);
 
-        caret = rect(30, 110, 10, 20);
+        caret = rect(30, 110, 15, 20);
         textarea.dispatchEvent(new Event('scroll'));
         tick(16);
 
         expect(visible).toEqual([true, false, true]);
+        expect(anchor.nativeElement.style.inlineSize).toBe('15px');
     }));
 
     it('does not reopen from a stale range when selection is cleared', () => {
