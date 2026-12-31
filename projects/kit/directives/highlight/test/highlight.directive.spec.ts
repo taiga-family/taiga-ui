@@ -72,6 +72,7 @@ describe('TuiHighlight directive', () => {
         ['aİ bİ c', 'c', 6, 7],
         ['İx', '\u0307', 0, 1],
         ['a😀x', 'x', 3, 4],
+        ['😀İx', 'x', 3, 4],
     ])(
         'highlights %s with query %s using original node offsets',
         (text, query, start, end) => {
