@@ -2,6 +2,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    effect,
     inject,
     input,
     LOCALE_ID,
@@ -56,6 +57,14 @@ export class TuiFile {
     protected readonly preview = computed(() =>
         this.size() === 'l' ? this.createPreview(this.file()) : '',
     );
+
+    protected readonly previewCleanup = effect((onCleanup) => {
+        const preview = this.preview();
+
+        if (preview && preview !== this.file().src) {
+            onCleanup(() => URL.revokeObjectURL(preview));
+        }
+    });
 
     protected readonly name = computed(() => {
         const dot = this.file().name.lastIndexOf('.');
