@@ -1,5 +1,5 @@
 import {Location} from '@angular/common';
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {WA_ANIMATION_FRAME} from '@ng-web-apis/common';
@@ -21,14 +21,16 @@ describe('PieChart', () => {
                 <tui-pie-chart
                     tuiHintAppearance="error"
                     tuiHintContent="Hint"
-                    [value]="value"
+                    [value]="value()"
+                    [(activeItemIndex)]="activeItemIndex"
                 />
             </tui-root>
         `,
         changeDetection: ChangeDetectionStrategy.OnPush,
     })
     class Test {
-        public readonly value = [1, 2, 3];
+        public readonly value = signal([1, 2, 3]);
+        public readonly activeItemIndex = signal(Number.NaN);
     }
 
     let fixture: ComponentFixture<Test>;
@@ -85,5 +87,88 @@ describe('PieChart', () => {
 
         expect(segment?.nativeElement.style.transform).toBe('scale(1.15)');
         expect(segment?.nativeElement.hasAttribute('transform')).toBe(false);
+    });
+
+    it('restores the open pointer hint on blur', async () => {
+        const [first, second] = pageObject.getAllByAutomationId('tui-pie-chart__segment');
+        const hint = fixture.debugElement
+            .query(By.directive(TuiHintDirective))
+            .injector.get(TuiHintDirective);
+
+        first?.nativeElement.dispatchEvent(new Event('mouseover'));
+        fixture.detectChanges();
+        hint.toggle(true);
+        fixture.detectChanges();
+
+        expect(document.querySelector('tui-hint')).not.toBeNull();
+
+        second?.nativeElement.dispatchEvent(new Event('focus'));
+        fixture.detectChanges();
+
+        expect(document.querySelector('tui-hint')).toBeNull();
+
+        second?.nativeElement.dispatchEvent(new Event('blur'));
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(document.querySelector('tui-hint')).not.toBeNull();
+    });
+
+    it('restores hover when the focused segment is removed without blur', () => {
+        const [first, , last] = pageObject.getAllByAutomationId('tui-pie-chart__segment');
+
+        last?.nativeElement.dispatchEvent(new Event('focus'));
+        first?.nativeElement.dispatchEvent(new Event('mouseover'));
+        fixture.detectChanges();
+
+        expect(last?.nativeElement.style.transform).toBe('scale(1.15)');
+        expect(first?.nativeElement.style.transform).toBe('');
+
+        fixture.componentInstance.value.set([1, 2]);
+        fixture.detectChanges();
+
+        expect(first?.nativeElement.style.transform).toBe('scale(1.15)');
+        expect(fixture.componentInstance.activeItemIndex()).toBe(0);
+
+        const [, second] = pageObject.getAllByAutomationId('tui-pie-chart__segment');
+
+        second?.nativeElement.dispatchEvent(new Event('mouseover'));
+        fixture.detectChanges();
+
+        expect(second?.nativeElement.style.transform).toBe('scale(1.15)');
+    });
+
+    it('keeps focus priority when the focused segment survives a value change', () => {
+        const [first, second] = pageObject.getAllByAutomationId('tui-pie-chart__segment');
+
+        second?.nativeElement.dispatchEvent(new Event('focus'));
+        first?.nativeElement.dispatchEvent(new Event('mouseover'));
+
+        fixture.componentInstance.value.set([2, 3]);
+        fixture.detectChanges();
+
+        expect(second?.nativeElement.style.transform).toBe('scale(1.15)');
+        expect(first?.nativeElement.style.transform).toBe('');
+    });
+
+    it('clears stale focus and hover when all segments become hidden', () => {
+        const [first, second] = pageObject.getAllByAutomationId('tui-pie-chart__segment');
+
+        second?.nativeElement.dispatchEvent(new Event('focus'));
+        first?.nativeElement.dispatchEvent(new Event('mouseover'));
+        fixture.detectChanges();
+
+        fixture.componentInstance.value.set([0, 0, 0]);
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance.activeItemIndex()).toBe(-1);
+
+        fixture.componentInstance.value.set([1, 2, 3]);
+        fixture.detectChanges();
+
+        first?.nativeElement.dispatchEvent(new Event('mouseover'));
+        fixture.detectChanges();
+
+        expect(first?.nativeElement.style.transform).toBe('scale(1.15)');
     });
 });
