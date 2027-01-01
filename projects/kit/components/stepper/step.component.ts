@@ -21,6 +21,7 @@ import {TuiStepperComponent} from './stepper.component';
     hostDirectives: [{directive: TuiCell, inputs: ['tuiCell: size']}, TuiWithAppearance],
     host: {
         type: 'button',
+        '[attr.aria-current]': 'isActive() && !routed ? "step" : null',
         '[class._active]': 'isActive()',
         '[class._vertical]': 'stepper.orientation() === "vertical"',
         '[tabIndex]': 'isActive() ? 0 : -1',
@@ -37,6 +38,9 @@ export class TuiStep {
     );
 
     protected readonly stepper = inject(TuiStepperComponent);
+
+    // RouterLinkActive writes aria-current on each navigation, see ariaCurrentWhenActive
+    protected readonly routed = !!inject(RouterLinkActive, {self: true, optional: true});
 
     protected readonly $ = (
         inject(RouterLinkActive, {optional: true})?.isActiveChange.asObservable() ?? EMPTY
