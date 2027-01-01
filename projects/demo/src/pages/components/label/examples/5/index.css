@@ -1,0 +1,3 @@
+label[tuiLabel].reverse {
+    flex-direction: row-reverse;
+}

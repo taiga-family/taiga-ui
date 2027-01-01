@@ -40,6 +40,23 @@
         }
     }
 
+    @control: ~"input:is([type='checkbox'], [type='radio'])";
+
+    // Keep the smaller item gap in labels with separate content such as text and a link.
+    &:not([data-orientation='vertical']):where(
+            :has(> @{control}:only-child, > @{control}:first-child + :is(span, small):last-child)
+        ) {
+        column-gap: 0.75rem;
+
+        &:has(> @{control}[data-size='s']) {
+            column-gap: 0.5rem;
+        }
+
+        > @{control} {
+            margin-inline-end: 0;
+        }
+    }
+
     small {
         font: var(--tui-typography-body-s);
     }
