@@ -72,6 +72,26 @@ export class TuiDropdownHover extends TuiDriver {
             ),
             map((element) => tuiIsElement(element) && this.isHovered(element)),
         ),
+        tuiTypedFromEvent(this.doc, 'focusout').pipe(
+            filter(
+                ({target, relatedTarget}) =>
+                    tuiIsElement(target) &&
+                    this.isHovered(target) &&
+                    (!tuiIsElement(relatedTarget) || !this.isHovered(relatedTarget)) &&
+                    !this.detached,
+            ),
+            map(() => 'focusout' as const),
+        ),
+        tuiTypedFromEvent(this.doc, 'focusin').pipe(
+            filter(
+                ({target}) =>
+                    this.hovered() &&
+                    !!this.directive.ref() &&
+                    tuiIsElement(target) &&
+                    this.isHovered(target),
+            ),
+            map(() => 'focusin' as const),
+        ),
         merge(
             tuiTypedFromEvent(this.doc, 'mouseover').pipe(map(tuiGetActualTarget)),
             tuiTypedFromEvent(this.doc, 'mouseout').pipe(map((e) => e.relatedTarget)),
@@ -81,12 +101,16 @@ export class TuiDropdownHover extends TuiDriver {
         ),
     ).pipe(
         distinctUntilChanged(),
-        switchMap((v) =>
-            of(v).pipe(
-                delay(v ? this.tuiDropdownShowDelay() : this.tuiDropdownHideDelay()),
+        switchMap((v) => {
+            const show = v === true || v === 'focusin';
+            const state$ = of(show);
+            const delayed$ = state$.pipe(
+                delay(show ? this.tuiDropdownShowDelay() : this.tuiDropdownHideDelay()),
                 takeUntil(this.open ? fromEvent(this.el, 'pointerdown') : EMPTY),
-            ),
-        ),
+            );
+
+            return typeof v === 'boolean' ? delayed$ : state$;
+        }),
         tuiZoneOptimized(),
         tap((hovered) => {
             (this.hovered as WritableSignal<boolean>).set(hovered);
