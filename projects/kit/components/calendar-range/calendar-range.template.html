@@ -48,13 +48,6 @@
                     (pointerdown.prevent.zoneless)="(0)"
                 >
                     {{ item }}
-                    @if (isItemActive(item)) {
-                        <tui-icon
-                            automation-id="tui-calendar-range__checkmark"
-                            class="t-check"
-                            [icon]="icons.check"
-                        />
-                    }
                 </button>
             }
         </tui-data-list>

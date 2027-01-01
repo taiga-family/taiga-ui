@@ -31,10 +31,8 @@ import {
     type TuiMarkerHandler,
 } from '@taiga-ui/core/components/calendar';
 import {TuiDataList} from '@taiga-ui/core/components/data-list';
-import {TuiIcon} from '@taiga-ui/core/components/icon';
 import {TUI_TEXTFIELD_OPTIONS} from '@taiga-ui/core/components/textfield';
 import {
-    TUI_COMMON_ICONS,
     TUI_DATE_FORMAT,
     TUI_TEXTFIELD_VALUE,
     tuiAsAuxiliary,
@@ -48,7 +46,7 @@ import {type TuiDayRangePeriod} from './day-range-period';
 
 @Component({
     selector: 'tui-calendar-range',
-    imports: [TuiCalendar, TuiDataList, TuiIcon, TuiMapperPipe],
+    imports: [TuiCalendar, TuiDataList, TuiMapperPipe],
     templateUrl: './calendar-range.template.html',
     styleUrl: './calendar-range.style.less',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,7 +70,6 @@ export class TuiCalendarRange
 
     protected hoveredItem: TuiDay | null = null;
     protected readonly otherDateText = inject(TUI_OTHER_DATE_TEXT);
-    protected readonly icons = inject(TUI_COMMON_ICONS);
     protected readonly capsMapper = TUI_DAY_CAPS_MAPPER;
     protected readonly mobile = inject(WA_IS_MOBILE);
     protected readonly options = inject(TUI_TEXTFIELD_OPTIONS);

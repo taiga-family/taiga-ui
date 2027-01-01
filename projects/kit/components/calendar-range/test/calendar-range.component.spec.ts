@@ -102,7 +102,7 @@ describe('rangeCalendarComponent', () => {
             expect(items.length).toBe(7);
         });
 
-        it('if the value fit any range, check the box next to appropriate range', () => {
+        it('if the value fit any range, appropriate range is checked', () => {
             const today = TuiDay.currentLocal();
 
             testComponent.value = new TuiDayRange(today, today);
@@ -110,15 +110,28 @@ describe('rangeCalendarComponent', () => {
 
             const items = getItems();
 
-            expect(items[1]?.nativeElement.contains(getCheckmark())).toBe(true);
+            expect(getAriaChecked(items[1])).toBe('true');
         });
 
-        it('if the value does not fit any range, check the box next to "Other date..."', () => {
-            expect(getItems()[6]?.nativeElement.contains(getCheckmark())).toBe(true);
+        it('if the value does not fit any range, "Other date..." is checked', () => {
+            expect(getAriaChecked(getItems()[6])).toBe('true');
         });
 
-        it('if the value does not fit the range, the range has no tick', () => {
-            expect(getItems()[5]?.nativeElement.contains(getCheckmark())).toBe(false);
+        it('if the value does not fit the range, the range is not checked', () => {
+            expect(getAriaChecked(getItems()[5])).toBe('false');
+        });
+
+        it('does not render checkmark icons for presets', () => {
+            const today = TuiDay.currentLocal();
+
+            testComponent.value = new TuiDayRange(today, today);
+            fixture.detectChanges();
+
+            expect(
+                getItems().filter((item) =>
+                    pageObject.getByAutomationId('tui-calendar-range__checkmark', item),
+                ).length,
+            ).toBe(0);
         });
 
         it('interval selection takes into account min / max', () => {
@@ -202,11 +215,11 @@ describe('rangeCalendarComponent', () => {
             const items = getItems();
 
             expect(items[0]?.nativeElement.textContent.trim()).toBe(title);
-            expect(items[0]?.nativeElement.contains(getCheckmark())).toBe(false);
-            expect(items[1]?.nativeElement.contains(getCheckmark())).toBe(true);
+            expect(getAriaChecked(items[0])).toBe('false');
+            expect(getAriaChecked(items[1])).toBe('true');
         });
 
-        it('if there are ranges with same range dates, displays appropriate checkbox when switching between them', () => {
+        it('if there are ranges with same range dates, displays appropriate checked state when switching between them', () => {
             const today = TuiDay.currentLocal();
             const previousMonth = today.append({month: -1});
 
@@ -227,8 +240,8 @@ describe('rangeCalendarComponent', () => {
 
             const items = getItems();
 
-            expect(items[0]?.nativeElement.contains(getCheckmark())).toBe(false);
-            expect(items[1]?.nativeElement.contains(getCheckmark())).toBe(true);
+            expect(getAriaChecked(items[0])).toBe('false');
+            expect(getAriaChecked(items[1])).toBe('true');
         });
 
         it('show item if it matches with minLength and maxLength', () => {
@@ -430,9 +443,8 @@ describe('rangeCalendarComponent', () => {
         return pageObject.getByAutomationId('tui-calendar-range__calendar');
     }
 
-    function getCheckmark(): HTMLElement {
-        return pageObject.getByAutomationId('tui-calendar-range__checkmark')!
-            .nativeElement;
+    function getAriaChecked(item: DebugElement | undefined): string | null {
+        return item?.nativeElement.getAttribute('aria-checked') ?? null;
     }
 
     function getItems(): DebugElement[] {
