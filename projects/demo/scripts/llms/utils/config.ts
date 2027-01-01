@@ -46,6 +46,7 @@ export async function loadConfig(file = CONFIG_FILE): Promise<LlmsConfig> {
             `Required configuration file not found or invalid: ${file}. Ensure llms-config.json exists and is valid JSON. Original error: ${String(
                 error,
             )}`,
+            {cause: error},
         );
     }
 }
